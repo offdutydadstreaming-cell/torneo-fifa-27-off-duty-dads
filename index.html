@@ -4,9 +4,113 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TORNEO FIFA 27 · OFF DUTY DADS</title>
+  <meta name="theme-color" content="#111827" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="OFF DUTY DADS" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-512.png" />
+  <link rel="icon" type="image/png" href="./icon-512.png" />
   <link rel="stylesheet" href="style.css" />
+  <style>
+    #pre-install-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 20px 12px;
+      text-align: center;
+      background: #111827;
+      color: #ffffff;
+      overflow-y: auto;
+    }
+
+    #gate-logo {
+      width: calc(100% - 8px);
+      max-width: 520px;
+      max-height: 36vh;
+      height: auto;
+      border-radius: 20px;
+      object-fit: contain;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 8px;
+    }
+
+    #gate-brand-name {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #e5e7eb;
+    }
+
+    #pre-install-gate h1 {
+      margin: 0;
+      font-size: 32px;
+      letter-spacing: 1px;
+    }
+
+    #gate-install-btn {
+      width: 184px;
+      height: 184px;
+      border-radius: 28px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      background: #22c55e;
+      color: #052e16;
+      font-size: 21px;
+      font-weight: 800;
+      line-height: 1.25;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    #gate-install-btn img {
+      width: 68px;
+      height: 68px;
+      border-radius: 14px;
+      object-fit: cover;
+    }
+
+    #gate-ios-hint {
+      display: none;
+      max-width: 340px;
+      margin: 0;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #f9fafb;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+  </style>
 </head>
 <body>
+  <div id="pre-install-gate" aria-live="polite">
+    <img
+      id="gate-logo"
+      src="./OFF%20DUTY%20DADS%20LOGO.png"
+      alt="OFF DUTY DADS LOGO"
+      onerror="if (!this.dataset.triedJpg) { this.dataset.triedJpg = '1'; this.src = './OFF%20DUTY%20DADS%20LOGO.jpg'; } else if (!this.dataset.triedJpeg) { this.dataset.triedJpeg = '1'; this.src = './OFF%20DUTY%20DADS%20LOGO.jpeg'; } else if (!this.dataset.triedIcon) { this.dataset.triedIcon = '1'; this.src = './icon-512.png'; } else { this.style.display = 'none'; }"
+    />
+    <p id="gate-brand-name">Off Duty Dads</p>
+    <h1>TORNEO FIFA 27</h1>
+    <button id="gate-install-btn" type="button">
+      <img src="./icon-512.png" alt="" onerror="this.style.display='none'" />
+      <span>Installa app</span>
+    </button>
+    <p id="gate-ios-hint">
+      Su iPhone/iPad: tocca <strong>Condividi</strong> in basso e poi <strong>Aggiungi a schermata Home</strong>. Su Android: se non parte subito, tocca i <strong>tre puntini</strong> in alto e scegli <strong>Installa app</strong>.
+    </p>
+  </div>
+
   <header class="top-header">
     <div class="admin-bar">
       <div class="channel-brand" aria-label="Canale Twitch OFF DUTY DADS">
@@ -320,5 +424,74 @@
   </header>
 
   <script src="app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+      });
+    }
+
+    let deferredPrompt = null;
+    const gate = document.getElementById("pre-install-gate");
+    const mainHeader = document.querySelector(".top-header");
+    const gateBtn = document.getElementById("gate-install-btn");
+    const gateIosHint = document.getElementById("gate-ios-hint");
+
+    function isInstalledApp() {
+      return (
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.matchMedia("(display-mode: fullscreen)").matches ||
+        Boolean(window.navigator.standalone) ||
+        document.referrer.startsWith("android-app://")
+      );
+    }
+
+    function applyAppMode() {
+      if (isInstalledApp()) {
+        if (gate) gate.style.display = "none";
+        if (mainHeader) mainHeader.style.display = "";
+      } else {
+        if (gate) gate.style.display = "flex";
+        if (mainHeader) mainHeader.style.display = "none";
+      }
+    }
+
+    applyAppMode();
+    window.addEventListener("load", applyAppMode);
+    window.matchMedia("(display-mode: standalone)").addEventListener("change", applyAppMode);
+
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      deferredPrompt = event;
+      applyAppMode();
+    });
+
+    if (gateBtn) {
+      gateBtn.addEventListener("click", async () => {
+        if (isInstalledApp()) {
+          applyAppMode();
+          return;
+        }
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          const choice = await deferredPrompt.userChoice;
+          deferredPrompt = null;
+          if (choice && choice.outcome === "accepted") {
+            applyAppMode();
+          }
+          return;
+        }
+        if (gateIosHint) {
+          gateIosHint.style.display =
+            gateIosHint.style.display === "block" ? "none" : "block";
+        }
+      });
+    }
+
+    window.addEventListener("appinstalled", () => {
+      deferredPrompt = null;
+      applyAppMode();
+    });
+  </script>
 </body>
 </html>
