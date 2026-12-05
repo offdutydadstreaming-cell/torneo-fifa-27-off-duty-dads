@@ -1,4 +1,6 @@
 const STORAGE_KEY = "torneo_fc_25_gironi_v2";
+const FIREBASE_DB_URL = "https://torneo-fifa-27-default-rtdb.europe-west1.firebasedatabase.app";
+const FIREBASE_TOURNAMENT_ENDPOINT = `${FIREBASE_DB_URL}/tournament.json`;
 
 function formatGroupNumber(num) {
   return String(num).padStart(2, "0");
@@ -28,12 +30,16 @@ function createInitialData() {
   return groups;
 }
 
+function isValidTournamentData(data) {
+  return Array.isArray(data) && data.length === 25;
+}
+
 function loadData() {
   const saved = localStorage.getItem(STORAGE_KEY);
   if (saved) {
     try {
       const parsed = JSON.parse(saved);
-      if (Array.isArray(parsed) && parsed.length === 25) {
+      if (isValidTournamentData(parsed)) {
         return parsed;
       }
     } catch (e) {
@@ -43,8 +49,40 @@ function loadData() {
   return createInitialData();
 }
 
-function saveData() {
+function saveLocalData() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(tournamentData));
+}
+
+async function fetchRemoteData() {
+  try {
+    const response = await fetch(FIREBASE_TOURNAMENT_ENDPOINT, { cache: "no-store" });
+    if (!response.ok) return null;
+    const remoteData = await response.json();
+    if (isValidTournamentData(remoteData)) {
+      return remoteData;
+    }
+    return null;
+  } catch (e) {
+    return null;
+  }
+}
+
+async function pushRemoteData(data) {
+  const response = await fetch(FIREBASE_TOURNAMENT_ENDPOINT, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(data)
+  });
+  if (!response.ok) {
+    throw new Error(`Errore salvataggio Firebase (${response.status})`);
+  }
+}
+
+async function saveData() {
+  saveLocalData();
+  await pushRemoteData(tournamentData);
 }
 
 let tournamentData = loadData();
@@ -117,6 +155,18 @@ function escapeHtml(value) {
     .replace(/"/g, "&quot;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
+}
+
+function startEditingGroup(groupId, focusFirstInput = true) {
+  if (!isAdminModeActive()) return;
+  editingGroupId = groupId;
+  renderGroups(searchInput.value, groupJumpSelect.value);
+  if (focusFirstInput) {
+    const firstInput = document.getElementById(`inline-name-${groupId}-0`);
+    if (firstInput) {
+      firstInput.focus();
+    }
+  }
 }
 
 function renderGroups(filterText = "", selectedGroupId = "all") {
@@ -235,19 +285,14 @@ function renderGroups(filterText = "", selectedGroupId = "all") {
     if (adminActive) {
       if (!isEditingThis) {
         card.addEventListener("click", () => {
-          editingGroupId = group.id;
-          renderGroups(searchInput.value, groupJumpSelect.value);
-          const firstInput = document.getElementById(`inline-name-${group.id}-0`);
-          if (firstInput) {
-            firstInput.focus();
-          }
+          startEditingGroup(group.id, true);
         });
       } else {
         const saveInlineBtn = card.querySelector(".btn-save-inline");
         const cancelInlineBtn = card.querySelector(".btn-cancel-inline");
 
         if (saveInlineBtn) {
-          saveInlineBtn.addEventListener("click", (event) => {
+          saveInlineBtn.addEventListener("click", async (event) => {
             event.stopPropagation();
 
             group.players.forEach((pl, pIdx) => {
@@ -264,10 +309,16 @@ function renderGroups(filterText = "", selectedGroupId = "all") {
               }
             });
 
-            saveData();
-            editingGroupId = null;
-            renderGroups(searchInput.value, groupJumpSelect.value);
-            alert(`${group.name} salvato!`);
+            try {
+              await saveData();
+              editingGroupId = null;
+              renderGroups(searchInput.value, groupJumpSelect.value);
+              alert(`${group.name} salvato online!`);
+            } catch (err) {
+              editingGroupId = null;
+              renderGroups(searchInput.value, groupJumpSelect.value);
+              alert(`${group.name} salvato in locale, ma errore di rete verso Firebase.`);
+            }
           });
         }
 
@@ -291,9 +342,10 @@ if (adminPanel) {
 }
 
 if (btnAdmin) {
-  btnAdmin.addEventListener("click", () => {
+  btnAdmin.addEventListener("admin-auth-changed", (event) => {
+    const active = Boolean(event.detail && event.detail.active);
     openNavSection("panel-gironi", true);
-    if (!isAdminModeActive()) {
+    if (!active) {
       editingGroupId = null;
     }
     renderGroups(searchInput.value, groupJumpSelect.value);
@@ -305,14 +357,28 @@ searchInput.addEventListener("input", (e) => {
 });
 
 groupJumpSelect.addEventListener("change", (e) => {
-  renderGroups(searchInput.value, e.target.value);
+  const val = e.target.value;
+  renderGroups(searchInput.value, val);
+  if (isAdminModeActive() && val && val !== "all") {
+    startEditingGroup(val, false);
+  }
 });
 
 resetFilterBtn.addEventListener("click", () => {
   searchInput.value = "";
   groupJumpSelect.value = "all";
+  editingGroupId = null;
   renderGroups("", "all");
 });
 
 populateJumpSelect();
 renderGroups();
+
+fetchRemoteData().then((remoteData) => {
+  if (remoteData && JSON.stringify(remoteData) !== JSON.stringify(tournamentData)) {
+    tournamentData = remoteData;
+    saveLocalData();
+    populateJumpSelect();
+    renderGroups(searchInput.value, groupJumpSelect.value);
+  }
+});
