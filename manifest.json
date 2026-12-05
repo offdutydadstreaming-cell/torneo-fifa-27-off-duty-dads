@@ -1,0 +1,17 @@
+{
+  "name": "Torneo FIFA 27 - OFF DUTY DADS",
+  "short_name": "OFF DUTY DADS",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#111827",
+  "theme_color": "#111827",
+  "icons": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
