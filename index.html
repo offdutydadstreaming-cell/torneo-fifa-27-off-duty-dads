@@ -437,6 +437,10 @@
     const gateBtn = document.getElementById("gate-install-btn");
     const gateIosHint = document.getElementById("gate-ios-hint");
 
+    function isMobileDevice() {
+      return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    }
+
     function isInstalledApp() {
       return (
         window.matchMedia("(display-mode: standalone)").matches ||
@@ -447,7 +451,7 @@
     }
 
     function applyAppMode() {
-      if (isInstalledApp()) {
+      if (!isMobileDevice() || isInstalledApp()) {
         if (gate) gate.style.display = "none";
         if (mainHeader) mainHeader.style.display = "";
       } else {
@@ -461,6 +465,7 @@
     window.matchMedia("(display-mode: standalone)").addEventListener("change", applyAppMode);
 
     window.addEventListener("beforeinstallprompt", (event) => {
+      if (!isMobileDevice()) return;
       event.preventDefault();
       deferredPrompt = event;
       applyAppMode();
@@ -468,7 +473,7 @@
 
     if (gateBtn) {
       gateBtn.addEventListener("click", async () => {
-        if (isInstalledApp()) {
+        if (!isMobileDevice() || isInstalledApp()) {
           applyAppMode();
           return;
         }
