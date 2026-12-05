@@ -48,6 +48,7 @@ function saveData() {
 }
 
 let tournamentData = loadData();
+let editingGroupId = null;
 
 const groupsGrid = document.getElementById("groups-grid");
 const searchInput = document.getElementById("search-input");
@@ -55,12 +56,17 @@ const groupJumpSelect = document.getElementById("group-jump-select");
 const resetFilterBtn = document.getElementById("reset-filter-btn");
 const btnAdmin = document.getElementById("btn-admin");
 const adminPanel = document.getElementById("admin-panel");
-const adminGroupSelect = document.getElementById("admin-group-select");
-const adminPlayersInputs = document.getElementById("admin-players-inputs");
-const saveGroupBtn = document.getElementById("save-group-btn");
 
 const navButtons = Array.from(document.querySelectorAll(".home-nav-btn"));
 const navPanels = Array.from(document.querySelectorAll(".nav-panel"));
+
+function isAdminModeActive() {
+  if (window.__isAdminAuthenticated === true) return true;
+  if (btnAdmin && btnAdmin.textContent && btnAdmin.textContent.toLowerCase().includes("esci")) {
+    return true;
+  }
+  return false;
+}
 
 function openNavSection(targetId, forceOpen = false) {
   const targetPanel = document.getElementById(targetId);
@@ -105,9 +111,22 @@ function populateJumpSelect() {
   groupJumpSelect.innerHTML = `<option value="all">Tutti i 25 gironi</option>${optionsHtml}`;
 }
 
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
 function renderGroups(filterText = "", selectedGroupId = "all") {
   const query = filterText.trim().toLowerCase();
   groupsGrid.innerHTML = "";
+
+  const adminActive = isAdminModeActive();
+  if (!adminActive) {
+    editingGroupId = null;
+  }
 
   tournamentData.forEach((group, idx) => {
     if (selectedGroupId !== "all" && group.id !== selectedGroupId) return;
@@ -123,95 +142,163 @@ function renderGroups(filterText = "", selectedGroupId = "all") {
     if (query && !matchesGroup && !matchesPlayer) return;
 
     const isOrangeTheme = idx % 2 === 1;
+    const isEditingThis = adminActive && editingGroupId === group.id;
+
     const card = document.createElement("div");
     card.id = group.id;
-    card.className = `group-card ${isOrangeTheme ? "theme-orange" : ""}`;
+    card.className = `group-card ${isOrangeTheme ? "theme-orange" : ""} ${isEditingThis ? "is-editing" : ""}`;
+    if (adminActive && !isEditingThis) {
+      card.style.cursor = "pointer";
+    }
 
     const rowsHtml = ordered
       .map((pl, rowIdx) => {
         const isQualified = hasPoints && rowIdx < 2;
         return `
           <div class="player-row ${isQualified ? "qual" : ""}">
-            <span class="player-name-wrap">${rowIdx + 1}. ${pl.name}</span>
+            <span class="player-name-wrap">${rowIdx + 1}. ${escapeHtml(pl.name)}</span>
             <span class="player-pts">${pl.points} pt</span>
           </div>
         `;
       })
       .join("");
 
+    const editorHtml = isEditingThis
+      ? `
+        <div class="inline-group-editor" style="margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.2); display: flex; flex-direction: column; gap: 10px;">
+          <div style="font-size: 13px; opacity: 0.9;">
+            Modifica giocatori di <strong>${escapeHtml(group.name)}</strong> (nome girone fisso)
+          </div>
+          ${group.players
+            .map(
+              (pl, pIdx) => `
+              <div class="inline-player-edit-row" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+                <label for="inline-name-${group.id}-${pIdx}" style="width: 100%; font-size: 12px; font-weight: 600;">
+                  Giocatore ${pIdx + 1}
+                </label>
+                <input
+                  type="text"
+                  id="inline-name-${group.id}-${pIdx}"
+                  data-player-name-idx="${pIdx}"
+                  value="${escapeHtml(pl.name)}"
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="words"
+                  enterkeyhint="next"
+                  style="flex: 1 1 180px; min-width: 0; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.3); background: rgba(17,24,39,0.85); color: #fff; font-size: 15px;"
+                />
+                <input
+                  type="number"
+                  id="inline-pts-${group.id}-${pIdx}"
+                  data-player-pts-idx="${pIdx}"
+                  inputmode="numeric"
+                  min="0"
+                  max="99"
+                  value="${pl.points}"
+                  enterkeyhint="done"
+                  aria-label="Punti Giocatore ${pIdx + 1}"
+                  style="width: 76px; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.3); background: rgba(17,24,39,0.85); color: #fff; font-size: 15px;"
+                />
+              </div>
+            `
+            )
+            .join("")}
+          <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px;">
+            <button
+              type="button"
+              class="btn-cancel-inline"
+              style="padding: 8px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.35); background: transparent; color: #fff; font-weight: 600; cursor: pointer;"
+            >
+              Annulla
+            </button>
+            <button
+              type="button"
+              class="btn-save btn-save-inline"
+              style="padding: 8px 16px; border-radius: 8px; border: none; background: #22c55e; color: #052e16; font-weight: 700; cursor: pointer;"
+            >
+              Salva
+            </button>
+          </div>
+        </div>
+      `
+      : "";
+
     card.innerHTML = `
       <div class="group-header">
-        <span class="group-title">${group.name}</span>
-        <span class="group-meta">Top 2</span>
+        <span class="group-title">${escapeHtml(group.name)}</span>
+        <span class="group-meta">${isEditingThis ? "Modifica attiva" : adminActive ? "Tocca per modificare" : "Top 2"}</span>
       </div>
       ${rowsHtml}
+      ${editorHtml}
     `;
+
+    if (adminActive) {
+      if (!isEditingThis) {
+        card.addEventListener("click", () => {
+          editingGroupId = group.id;
+          renderGroups(searchInput.value, groupJumpSelect.value);
+          const firstInput = document.getElementById(`inline-name-${group.id}-0`);
+          if (firstInput) {
+            firstInput.focus();
+          }
+        });
+      } else {
+        const saveInlineBtn = card.querySelector(".btn-save-inline");
+        const cancelInlineBtn = card.querySelector(".btn-cancel-inline");
+
+        if (saveInlineBtn) {
+          saveInlineBtn.addEventListener("click", (event) => {
+            event.stopPropagation();
+
+            group.players.forEach((pl, pIdx) => {
+              const nameEl = card.querySelector(`[data-player-name-idx="${pIdx}"]`);
+              const ptsEl = card.querySelector(`[data-player-pts-idx="${pIdx}"]`);
+
+              if (nameEl) {
+                const updatedName = nameEl.value.trim();
+                pl.name = updatedName || `[NOME GIOCATORE ${pIdx + 1}]`;
+              }
+              if (ptsEl) {
+                const parsedPts = Number(ptsEl.value);
+                pl.points = Number.isNaN(parsedPts) ? 0 : parsedPts;
+              }
+            });
+
+            saveData();
+            editingGroupId = null;
+            renderGroups(searchInput.value, groupJumpSelect.value);
+            alert(`${group.name} salvato!`);
+          });
+        }
+
+        if (cancelInlineBtn) {
+          cancelInlineBtn.addEventListener("click", (event) => {
+            event.stopPropagation();
+            editingGroupId = null;
+            renderGroups(searchInput.value, groupJumpSelect.value);
+          });
+        }
+      }
+    }
 
     groupsGrid.appendChild(card);
   });
 }
 
-function populateAdminSelect() {
-  adminGroupSelect.innerHTML = tournamentData
-    .map((g, index) => `<option value="${index}">${g.name}</option>`)
-    .join("");
-  renderAdminInputs();
+if (adminPanel) {
+  adminPanel.classList.add("hidden");
+  adminPanel.style.display = "none";
 }
 
-function renderAdminInputs() {
-  const groupIndex = Number(adminGroupSelect.value || 0);
-  const group = tournamentData[groupIndex];
-
-  adminPlayersInputs.innerHTML = group.players
-    .map(
-      (pl, idx) => `
-      <div class="admin-player-box">
-        <label for="name-${idx}">Giocatore ${idx + 1} (Nome / Tag)</label>
-        <input
-          type="text"
-          id="name-${idx}"
-          value="${pl.name.replace(/"/g, "&quot;")}"
-        />
-        <label for="pts-${idx}">Punti</label>
-        <input
-          type="number"
-          id="pts-${idx}"
-          inputmode="numeric"
-          min="0"
-          max="99"
-          value="${pl.points}"
-        />
-      </div>
-    `
-    )
-    .join("");
-}
-
-saveGroupBtn.addEventListener("click", () => {
-  const groupIndex = Number(adminGroupSelect.value || 0);
-  const group = tournamentData[groupIndex];
-
-  group.players.forEach((pl, idx) => {
-    const newName = document.getElementById(`name-${idx}`).value.trim();
-    const val = Number(document.getElementById(`pts-${idx}`).value);
-    pl.name = newName || `[NOME GIOCATORE ${idx + 1}]`;
-    pl.points = Number.isNaN(val) ? 0 : val;
+if (btnAdmin) {
+  btnAdmin.addEventListener("click", () => {
+    openNavSection("panel-gironi", true);
+    if (!isAdminModeActive()) {
+      editingGroupId = null;
+    }
+    renderGroups(searchInput.value, groupJumpSelect.value);
   });
-
-  saveData();
-  renderGroups(searchInput.value, groupJumpSelect.value);
-  alert(`${group.name} salvato!`);
-});
-
-btnAdmin.addEventListener("click", () => {
-  openNavSection("panel-gironi", true);
-  adminPanel.classList.toggle("hidden");
-  if (!adminPanel.classList.contains("hidden")) {
-    populateAdminSelect();
-  }
-});
-
-adminGroupSelect.addEventListener("change", renderAdminInputs);
+}
 
 searchInput.addEventListener("input", (e) => {
   renderGroups(e.target.value, groupJumpSelect.value);

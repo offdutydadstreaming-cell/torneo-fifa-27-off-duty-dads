@@ -338,31 +338,32 @@
       const ADMIN_PASSWORD = "FlavioDonato2026!!";
       const adminBtnEl = document.getElementById("btn-admin");
       const adminPanelEl = document.getElementById("admin-panel");
-      let unlockedOnce = false;
+      window.__isAdminAuthenticated = false;
 
       if (adminPanelEl) {
         adminPanelEl.classList.add("hidden");
+        adminPanelEl.style.display = "none";
       }
 
       if (adminBtnEl) {
         adminBtnEl.addEventListener("click", (event) => {
-          if (unlockedOnce) return;
-
           event.preventDefault();
           event.stopImmediatePropagation();
+
+          if (window.__isAdminAuthenticated) {
+            window.__isAdminAuthenticated = false;
+            adminBtnEl.textContent = "Area Admin";
+            adminBtnEl.dispatchEvent(new CustomEvent("admin-auth-changed", { detail: { active: false } }));
+            return;
+          }
 
           const entered = window.prompt("Inserisci la password Admin:");
           if (entered === null) return;
 
           if (entered === ADMIN_PASSWORD) {
-            unlockedOnce = true;
-            if (adminPanelEl) {
-              adminPanelEl.classList.remove("hidden");
-            }
-            const gironiBtn = document.getElementById("btn-nav-gironi");
-            if (gironiBtn) {
-              gironiBtn.click();
-            }
+            window.__isAdminAuthenticated = true;
+            adminBtnEl.textContent = "Esci Admin";
+            adminBtnEl.dispatchEvent(new CustomEvent("admin-auth-changed", { detail: { active: true } }));
           } else {
             window.alert("Password errata.");
           }
