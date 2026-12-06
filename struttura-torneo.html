@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Struttura del torneo · TORNEO FIFA 27</title>
+  <meta name="theme-color" content="#111827" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .channel-logo-img {
+      max-height: 44px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .nav-link-exact {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      box-sizing: border-box;
+      text-decoration: none;
+    }
+
+    .page-box {
+      width: 100%;
+      max-width: 780px;
+      margin: 14px auto 0;
+      box-sizing: border-box;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(6, 18, 38, 0.94);
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+
+    .home-nav-stack .nav-panel,
+    .page-box .nav-panel {
+      width: 100%;
+      box-sizing: border-box;
+      margin-top: -2px;
+      margin-bottom: 6px;
+    }
+
+    .nav-panel.hidden {
+      display: none !important;
+    }
+
+    .turno-grid-mobile {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .turno-grid-mobile {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .sfida-box {
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(8, 23, 46, 0.95);
+      padding: 10px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sfida-box.is-alt {
+      border-color: rgba(251, 146, 60, 0.55);
+    }
+
+    .sfida-edit-field {
+      width: 100%;
+      box-sizing: border-box;
+      border-radius: 7px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(15, 38, 72, 0.9);
+      color: #f8fafc;
+      font-family: inherit;
+      padding: 8px 10px;
+    }
+
+    .sfida-edit-field:focus {
+      outline: none;
+      border-color: #38bdf8;
+      background: rgba(12, 34, 66, 1);
+    }
+
+    .sfida-title-field {
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: #38bdf8;
+      background: rgba(5, 16, 34, 0.92);
+    }
+
+    .sfida-box.is-alt .sfida-title-field {
+      color: #fb923c;
+    }
+
+    .sfida-player-field {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .spareggi-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(8, 23, 46, 0.92);
+    }
+
+    .spareggi-table {
+      width: 100%;
+      min-width: 540px;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    .spareggi-table th,
+    .spareggi-table td {
+      padding: 7px 6px;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+      border-right: 1px solid rgba(56, 189, 248, 0.14);
+      text-align: left;
+      color: #f8fafc;
+    }
+
+    .spareggi-table th:last-child,
+    .spareggi-table td:last-child {
+      border-right: none;
+    }
+
+    .spareggi-table thead th.spareggi-banner-row {
+      background: rgba(14, 41, 78, 0.98);
+      color: #f8fafc;
+      text-align: center;
+      font-weight: 900;
+      font-size: 0.88rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .spareggi-table thead th.spareggi-col-header {
+      background: rgba(5, 16, 34, 0.95);
+      color: #38bdf8;
+      font-weight: 800;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .spareggi-table tbody tr:nth-child(even) {
+      background: rgba(12, 34, 66, 0.55);
+    }
+
+    .spareggi-input {
+      width: 100%;
+      box-sizing: border-box;
+      border-radius: 6px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(15, 38, 72, 0.9);
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 0.85rem;
+      padding: 6px 8px;
+    }
+
+    .spareggi-input:focus {
+      outline: none;
+      border-color: #38bdf8;
+      background: rgba(12, 34, 66, 1);
+    }
+  </style>
+</head>
+<body>
+  <header class="top-header">
+    <div class="admin-bar">
+      <div class="channel-brand" aria-label="Canale Twitch OFF DUTY DADS">
+        <img
+          id="channel-logo"
+          src="./OFF%20DUTY%20DADS%20LOGO.png"
+          alt="OFF DUTY DADS LOGO"
+          class="channel-logo-img"
+          onerror="if (!this.dataset.triedJpg) { this.dataset.triedJpg = '1'; this.src = './OFF%20DUTY%20DADS%20LOGO.jpg'; } else if (!this.dataset.triedJpeg) { this.dataset.triedJpeg = '1'; this.src = './OFF%20DUTY%20DADS%20LOGO.jpeg'; } else { this.style.display = 'none'; }"
+        />
+        <span class="channel-label">OFF DUTY DADS</span>
+      </div>
+    </div>
+
+    <div class="title-block">
+      <h1 class="main-title">TORNEO FIFA 27</h1>
+      <div class="brands-row">
+        <span class="ps5-brand">
+          <svg class="ps-svg" viewBox="0 0 36 28" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M14.2 3.2v21.6l6.4 2V6.3c0-1.1-.4-1.8-1.3-2.1-1-.3-2.9-.7-5.1-1zm8.4 13.7v8.7l5.8-2c1.2-.4 1.8-1.1 1.8-2.2 0-1.2-.8-1.9-2.3-2.4l-5.3-2.1zm-10.2 1.2L4.2 21c-1.8.6-2.7 1.4-2.7 2.4 0 1.2 1.2 2 3.6 2.7l7.3 2.1v-10.1z"
+            />
+          </svg>
+          <span class="ps5-text">PS5</span>
+        </span>
+        <span class="twitch-brand">twitch</span>
+      </div>
+    </div>
+
+    <nav class="home-nav-stack" aria-label="Navigazione">
+      <a href="index.html" class="home-nav-btn nav-link-exact">
+        <span>← Torna alla Home</span>
+        <span class="home-nav-indicator" aria-hidden="true">◂</span>
+      </a>
+    </nav>
+
+    <section class="page-box" aria-label="Struttura del torneo">
+      <div class="panel-header-bar">
+        <h2>Struttura del torneo</h2>
+      </div>
+      <div class="gironi-panel-body">
+        <!-- Inserisci qui dentro i contenuti della pagina -->
+        <article class="rule-card">
+          <h3>4. Struttura del torneo</h3>
+          <p>Il percorso si sviluppa in cinque fasi:</p>
+          <ul>
+            <li><strong>Fase a gironi (Online):</strong> 25 gironi composti da 4 giocatori ciascuno, con partite di sola andata. Accedono alla fase successiva i <strong>primi 2 di ogni girone</strong> (50 qualificati). In caso di parità di punti valgono nell'ordine:
+              <ol class="rule-sublist">
+                <li>Scontri diretti</li>
+                <li>Differenza reti generale</li>
+                <li>Gol fatti</li>
+                <li>Spareggio secco</li>
+              </ol>
+            </li>
+            <li><strong>Turno incrociato (Online):</strong> 25 sfide a eliminazione diretta, da cui escono <strong>25 qualificati</strong>.</li>
+            <li><strong>Spareggi (Online):</strong> i <strong>7 migliori vincitori</strong> del turno precedente (in base a differenza reti e gol fatti) volano direttamente agli ottavi. I restanti <strong>18 giocatori</strong> disputano 9 partite a eliminazione diretta, per un totale di <strong>16 qualificati</strong> agli ottavi.</li>
+            <li><strong>Ottavi di finale (Online):</strong> 16 giocatori in campo in 8 sfide a eliminazione diretta, da cui si ricavano gli <strong>8 finalisti</strong>.</li>
+            <li><strong>Fase Finale in Loco:</strong> gli 8 finalisti si affrontano dal vivo in 8 partite totali: 4 Quarti di finale, 2 Semifinali, la finale per il 3°/4° posto e la Finalissima.</li>
+          </ul>
+        </article>
+      </div>
+
+      <!-- 5. Gironi -->
+      <button
+        type="button"
+        id="btn-nav-gironi"
+        class="home-nav-btn"
+        data-target="panel-gironi"
+        aria-expanded="false"
+        aria-controls="panel-gironi"
+      >
+        <span>Gironi</span>
+        <span class="home-nav-indicator" aria-hidden="true">▸</span>
+      </button>
+
+      <section id="panel-gironi" class="nav-panel hidden" aria-label="Gironi e ricerca">
+        <div class="panel-header-bar">
+          <h2>Gironi – Ricerca e Classifiche</h2>
+        </div>
+
+        <div class="gironi-panel-body">
+          <section class="mobile-controls" aria-label="Filtri e ricerca">
+            <input
+              type="search"
+              id="search-input"
+              placeholder="Cerca giocatore o girone (es. 01 o Giocatore 5)..."
+            />
+            <div class="quick-filter-row">
+              <label for="group-jump-select" class="sr-only">Vai al girone</label>
+              <select id="group-jump-select">
+                <option value="all">Tutti i 25 gironi</option>
+              </select>
+              <button type="button" id="reset-filter-btn" class="btn-reset">Mostra tutti</button>
+            </div>
+          </section>
+
+          <section id="admin-panel" class="admin-panel hidden">
+            <h2>Pannello Admin</h2>
+            <p class="hint">
+              Scegli un girone, aggiorna nomi e punti (0–12) e tocca Salva Girone.
+            </p>
+            <div class="admin-row">
+              <select id="admin-group-select"></select>
+              <div id="admin-players-inputs" class="admin-players"></div>
+              <button type="button" id="save-group-btn" class="btn-save">Salva Girone</button>
+            </div>
+          </section>
+
+          <section id="groups-grid" class="groups-grid"></section>
+        </div>
+      </section>
+
+      <!-- Turno incrociato -->
+      <button
+        type="button"
+        id="btn-nav-turno-incrociato-struttura"
+        class="home-nav-btn"
+        data-target="panel-turno-incrociato-struttura"
+        aria-expanded="false"
+        aria-controls="panel-turno-incrociato-struttura"
+      >
+        <span>Turno incrociato</span>
+        <span class="home-nav-indicator" aria-hidden="true">▸</span>
+      </button>
+
+      <section id="panel-turno-incrociato-struttura" class="nav-panel hidden" aria-label="Turno incrociato">
+        <div class="panel-header-bar">
+        </div>
+        <div class="gironi-panel-body">
+          <div class="turno-intro-header" style="margin-bottom: 12px; padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(56, 189, 248, 0.35); background: rgba(8, 23, 46, 0.85);">
+            <h3 style="margin: 0 0 4px; font-size: 0.95rem; color: #38bdf8;">I 25 GIOCATORI CHE HANNO TERMINATO I GIRONI AL PRIMO POSTO, SI SCONTRERANNO CON I 25 GIOCATORI TERMINATI AL SECONDO POSTO SEGUENDO UNA STRUTTURA A SPIRALE, IL PRIMO DEL GIRONE 1 SI CONTRA CON IL SECONDO DEL GIRONE 2 E VIA DISCORRENDO</h3>
+            <p style="margin: 0; font-size: 0.85rem; color: #cbd5e1;"></p>
+          </div>
+          <div id="turno-incrociato-grid" class="turno-grid-mobile" aria-label="25 sfide turno incrociato"></div>
+        </div>
+      </section>
+
+      <!-- Spareggi -->
+      <button
+        type="button"
+        id="btn-nav-spareggi-struttura"
+        class="home-nav-btn"
+        data-target="panel-spareggi-struttura"
+        aria-expanded="false"
+        aria-controls="panel-spareggi-struttura"
+      >
+        <span>Spareggi</span>
+        <span class="home-nav-indicator" aria-hidden="true">▸</span>
+      </button>
+
+      <section id="panel-spareggi-struttura" class="nav-panel hidden" aria-label="Spareggi">
+        <div class="panel-header-bar">
+        </div>
+        <div class="gironi-panel-body">
+          <div class="spareggi-table-wrap">
+            <table class="spareggi-table" aria-label="Tabella spareggi 18 giocatori">
+              <thead>
+                <tr>
+                  <th colspan="4" class="spareggi-banner-row">CLASSIFICA</th>
+                </tr>
+                <tr>
+                  <th class="spareggi-col-header">NOME GIOCATORE</th>
+                  <th class="spareggi-col-header">PIAZZAMENTO NEL GIRONE</th>
+                  <th class="spareggi-col-header">DIFFERENZA RETI</th>
+                  <th class="spareggi-col-header">NUM DI GOL SUBITI</th>
+                </tr>
+              </thead>
+              <tbody id="spareggi-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </section>
+  </header>
+
+  <script>
+    document.querySelectorAll(".home-nav-btn[data-target]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const panel = document.getElementById(btn.dataset.target);
+        if (!panel) return;
+        const isOpen = !panel.classList.contains("hidden");
+        panel.classList.toggle("hidden", isOpen);
+        btn.classList.toggle("is-active", !isOpen);
+        btn.setAttribute("aria-expanded", String(!isOpen));
+        const indicator = btn.querySelector(".home-nav-indicator");
+        if (indicator) indicator.textContent = !isOpen ? "▾" : "▸";
+      });
+    });
+
+    (() => {
+      const STORAGE_KEY = "fifa27_turno_incrociato_v1";
+      const TOTAL_MATCHES = 25;
+      const gridEl = document.getElementById("turno-incrociato-grid");
+      if (!gridEl) return;
+
+      function loadSavedData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch (_) {
+          return {};
+        }
+      }
+
+      function saveData(data) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (_) {}
+      }
+
+      const saved = loadSavedData();
+
+      for (let i = 1; i <= TOTAL_MATCHES; i++) {
+        const num = String(i).padStart(2, "0");
+        const entry = saved[i] || {};
+
+        const card = document.createElement("div");
+        card.className = "sfida-box" + (i % 2 === 0 ? " is-alt" : "");
+
+        const titleInput = document.createElement("input");
+        titleInput.type = "text";
+        titleInput.className = "sfida-edit-field sfida-title-field";
+        titleInput.setAttribute("aria-label", `Titolo sfida ${num}`);
+        titleInput.value = entry.title ?? `Sfida ${num} · Girone ${num}`;
+
+        const p1Input = document.createElement("input");
+        p1Input.type = "text";
+        p1Input.className = "sfida-edit-field sfida-player-field";
+        p1Input.setAttribute("aria-label", `1° classificato sfida ${num}`);
+        p1Input.placeholder = `1° Classificato Girone ${num}`;
+        p1Input.value = entry.player1 ?? "";
+
+        const p2Input = document.createElement("input");
+        p2Input.type = "text";
+        p2Input.className = "sfida-edit-field sfida-player-field";
+        p2Input.setAttribute("aria-label", `2° classificato sfida ${num}`);
+        p2Input.placeholder = `2° Classificato Girone ${num}`;
+        p2Input.value = entry.player2 ?? "";
+
+        const persistRow = () => {
+          saved[i] = {
+            title: titleInput.value,
+            player1: p1Input.value,
+            player2: p2Input.value
+          };
+          saveData(saved);
+        };
+
+        titleInput.addEventListener("input", persistRow);
+        p1Input.addEventListener("input", persistRow);
+        p2Input.addEventListener("input", persistRow);
+
+        card.append(titleInput, p1Input, p2Input);
+        gridEl.appendChild(card);
+      }
+    })();
+
+    (() => {
+      const SPAREGGI_STORAGE_KEY = "fifa27_spareggi_18_v1";
+      const TOTAL_SPAREGGI_ROWS = 18;
+      const tbodyEl = document.getElementById("spareggi-tbody");
+      if (!tbodyEl) return;
+
+      function loadSpareggi() {
+        try {
+          const raw = localStorage.getItem(SPAREGGI_STORAGE_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch (_) {
+          return {};
+        }
+      }
+
+      function saveSpareggi(data) {
+        try {
+          localStorage.setItem(SPAREGGI_STORAGE_KEY, JSON.stringify(data));
+        } catch (_) {}
+      }
+
+      const savedRows = loadSpareggi();
+
+      for (let r = 1; r <= TOTAL_SPAREGGI_ROWS; r++) {
+        const idx = String(r).padStart(2, "0");
+        const rowData = savedRows[r] || {};
+
+        const tr = document.createElement("tr");
+
+        const fields = [
+          { key: "player", placeholder: `Giocatore ${idx}`, label: `Nome giocatore riga ${r}` },
+          { key: "placement", placeholder: "Es. 1° / 2°", label: `Piazzamento nel girone riga ${r}` },
+          { key: "gd", placeholder: "Es. +5", label: `Differenza reti riga ${r}` },
+          { key: "ga", placeholder: "Es. 2", label: `Minor num di gol subiti riga ${r}` }
+        ];
+
+        fields.forEach((f) => {
+          const td = document.createElement("td");
+          const input = document.createElement("input");
+          input.type = "text";
+          input.className = "spareggi-input";
+          input.placeholder = f.placeholder;
+          input.setAttribute("aria-label", f.label);
+          input.value = rowData[f.key] ?? "";
+
+          input.addEventListener("input", () => {
+            savedRows[r] = {
+              player: tr.querySelector('[data-field="player"]').value,
+              placement: tr.querySelector('[data-field="placement"]').value,
+              gd: tr.querySelector('[data-field="gd"]').value,
+              ga: tr.querySelector('[data-field="ga"]').value
+            };
+            saveSpareggi(savedRows);
+          });
+
+          input.dataset.field = f.key;
+          td.appendChild(input);
+          tr.appendChild(td);
+        });
+
+        tbodyEl.appendChild(tr);
+      }
+    })();
+  </script>
+</body>
+</html>

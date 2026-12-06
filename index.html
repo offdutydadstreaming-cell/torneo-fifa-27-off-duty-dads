@@ -17,6 +17,17 @@
       width: auto;
       object-fit: contain;
     }
+
+    .home-nav-stack .nav-panel {
+      width: 100%;
+      box-sizing: border-box;
+      margin-top: -2px;
+      margin-bottom: 6px;
+    }
+
+    .nav-panel.hidden {
+      display: none !important;
+    }
   </style>
 </head>
 <body>
@@ -52,8 +63,9 @@
       </div>
     </div>
 
-    <!-- Menu principale a 4 tasti impilati uno sotto l'altro -->
+    <!-- Menu principale a fisarmonica -->
     <nav class="home-nav-stack" aria-label="Sezioni del torneo">
+      <!-- 1. Regolamento Torneo -->
       <button
         type="button"
         id="btn-nav-regolamento"
@@ -66,6 +78,113 @@
         <span class="home-nav-indicator" aria-hidden="true">▾</span>
       </button>
 
+      <section id="panel-regolamento" class="nav-panel" aria-label="Regolamento ufficiale del torneo">
+        <div class="panel-header-bar">
+          <h2>Regolamento Ufficiale – Torneo EA Sports FC / FIFA PS5 (100 Giocatori)</h2>
+        </div>
+
+        <div id="rules-content" class="rules-content">
+          <article class="rule-card">
+            <h3>1. Requisiti di partecipazione</h3>
+            <p>Per prendere parte al torneo devi avere:</p>
+            <ul>
+              <li>Una <strong>PlayStation 5</strong> e un abbonamento <strong>PS Plus</strong> attivo per le fasi online.</li>
+              <li>Una connessione a internet (la connessione cablata è fortemente consigliata).</li>
+              <li>Il <strong>follow</strong> al canale Twitch <strong>offdutydadsstreaming</strong>.</li>
+              <li>La disponibilità a partecipare di persona alla fase finale in loco, prevista il giorno <strong>[DA DEFINIRE]</strong> presso <strong>Alba Adriatica</strong>.</li>
+              <li>La disponibilità a partecipare di persona alla fase finale in loco, prevista il giorno <strong>[DA DEFINIRE]</strong> presso <strong>Alba Adriatica</strong>.<br />
+              <li>La disponibilità a partecipare di persona alla fase finale in loco, prevista il giorno <strong>[DA DEFINIRE]</strong> presso <strong>Alba Adriatica</strong>.<br />
+                <a href="https://www.twitch.tv/offdutydadsstreaming" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; color: #c084fc; font-weight: 700; text-decoration: underline;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/>
+                  </svg>
+                  <span>twitch.tv/offdutydadsstreaming</span>
+                </a><br />
+                <a href="https://www.tiktok.com/@offdutydadstreaming" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; color: #38bdf8; font-weight: 700; text-decoration: underline;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+                  </svg>
+                  <span>tiktok.com/@offdutydadstreaming</span>
+                </a>
+              </li>
+            </ul>
+          </article>
+
+          <article class="rule-card">
+            <h3>2. Iscrizione e selezione (100 posti)</h3>
+            <ul>
+              <li>La <strong>pre-iscrizione è gratuita</strong> e si effettua compilando il modulo ufficiale.</li>
+              <li>I <strong>100 posti disponibili</strong> vengono assegnati in base all'ordine cronologico di arrivo del modulo (timestamp), dopo aver verificato che tu segua il canale Twitch indicato.</li>
+              <li>Dal <strong>101° iscritto</strong> in poi verrai inserito nella <strong>lista riserve</strong>.</li>
+            </ul>
+          </article>
+
+          <article class="rule-card">
+            <h3>3. Quota di partecipazione</h3>
+            <ul>
+              <li>Se rientri tra i <strong>100 selezionati</strong>, riceverai una notifica con le istruzioni per versare la quota di <strong>10,00 € entro 24 ore</strong> tramite il canale di pagamento ufficiale.</li>
+              <li>Se non effettui il pagamento entro 24 ore, perdi il posto e si passa a chiamare le riserve.</li>
+              <li>Una volta pubblicati i gironi, la quota <strong>non è rimborsabile</strong>, a meno che il torneo non venga annullato dall'organizzazione.</li>
+            </ul>
+          </article>
+
+          <article class="rule-card">
+            <h3>4. Struttura del torneo</h3>
+            <p>Il percorso si sviluppa in cinque fasi:</p>
+            <ul>
+              <li><strong>Fase a gironi (Online):</strong> 25 gironi composti da 4 giocatori ciascuno, con partite di sola andata. Accedono alla fase successiva i <strong>primi 2 di ogni girone</strong> (50 qualificati). In caso di parità di punti valgono nell'ordine:
+                <ol class="rule-sublist">
+                  <li>Scontri diretti</li>
+                  <li>Differenza reti generale</li>
+                  <li>Gol fatti</li>
+                  <li>Spareggio secco</li>
+                </ol>
+              </li>
+              <li><strong>Turno incrociato (Online):</strong> 25 sfide a eliminazione diretta, da cui escono <strong>25 qualificati</strong>.</li>
+              <li><strong>Spareggi (Online):</strong> i <strong>7 migliori vincitori</strong> del turno precedente (in base a differenza reti e gol fatti) volano direttamente agli ottavi. I restanti <strong>18 giocatori</strong> disputano 9 partite a eliminazione diretta, per un totale di <strong>16 qualificati</strong> agli ottavi.</li>
+              <li><strong>Ottavi di finale (Online):</strong> 16 giocatori in campo in 8 sfide a eliminazione diretta, da cui si ricavano gli <strong>8 finalisti</strong>.</li>
+              <li><strong>Fase Finale in Loco:</strong> gli 8 finalisti si affrontano dal vivo in 8 partite totali: 4 Quarti di finale, 2 Semifinali, la finale per il 3°/4° posto e la Finalissima.</li>
+            </ul>
+          </article>
+
+          <article class="rule-card">
+            <h3>5. Premi</h3>
+            <ul>
+              <li>È previsto un <strong>montepremi in denaro</strong> per i primi classificati <strong>[ES. 1° POSTO: 500 € / 2° POSTO: 250 €]</strong>, pagato tramite bonifico o altro metodo tracciato, previa compilazione dei dati identificativi e fiscali richiesti dalla legge.</li>
+              <li>Al <strong>3° e al 4° posto</strong> vanno <strong>gadget esclusivi</strong> legati al torneo.</li>
+            </ul>
+          </article>
+
+          <article class="rule-card">
+            <h3>6. Impostazioni di gioco</h3>
+            <p>Le partite devono rispettare queste regole:</p>
+            <ul>
+              <li><strong>Modalità:</strong> Amichevoli Online per le fasi online; Calcio d'inizio per la fase finale in loco.</li>
+              <li><strong>Squadre:</strong> Club o Nazionali standard (non sono ammesse squadre Soccer Aid o All-Star).</li>
+              <li><strong>Durata tempo:</strong> 6 minuti.</li>
+              <li><strong>Comandi:</strong> qualsiasi.</li>
+              <li><strong>Velocità di gioco:</strong> normale.</li>
+              <li><strong>Difesa:</strong> tattica o avanzata.</li>
+              <li><strong>Eliminazione diretta:</strong> in caso di parità si giocano tempi supplementari ed eventualmente i calci di rigore.</li>
+            </ul>
+          </article>
+
+          <article class="rule-card">
+            <h3>7. Orari, ritardi e disconnessioni</h3>
+            <ul>
+              <li>Hai a disposizione una tolleranza massima di <strong>10 minuti</strong> rispetto all'orario stabilito: oltre questo limite scatta la <strong>sconfitta a tavolino per 3-0</strong>.</li>
+              <li>Se subisci una <strong>disconnessione involontaria</strong>, si recuperano i minuti rimanenti mantenendo il punteggio già maturato, ma devi fornire una <strong>prova tramite video o screenshot</strong>.</li>
+            </ul>
+          </article>
+
+          <article class="rule-card">
+            <h3>8. Note legali</h3>
+            <p>Il torneo è organizzato da <strong>Flavio Barattucci</strong> e <strong>Donato Ciavattella</strong>. L'evento non è in alcun modo affiliato, sponsorizzato o approvato da <strong>Electronic Arts Inc.</strong> o dai suoi licenziatari.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 2. Scheda di iscrizione -->
       <button
         type="button"
         id="btn-nav-iscrizione"
@@ -78,6 +197,54 @@
         <span class="home-nav-indicator" aria-hidden="true">▸</span>
       </button>
 
+      <section id="panel-iscrizione" class="nav-panel hidden" aria-label="Scheda di iscrizione">
+        <div class="panel-header-bar">
+          <h2>Scheda di iscrizione</h2>
+        </div>
+        <div class="rules-content">
+          <article class="rule-card">
+            <h3>Come candidarti ai 100 posti</h3>
+            <ul>
+              <li>La <strong>pre-iscrizione è gratuita</strong> tramite il modulo ufficiale dell'organizzazione.</li>
+              <li>Assicurati di seguire il canale Twitch <strong>offdutydadsstreaming</strong> e di avere <strong>PS5 + PS Plus attivo</strong> per le fasi online.</li>
+              <li>I posti vengono assegnati in ordine cronologico di invio (timestamp), previa verifica del follow; dal <strong>101° iscritto</strong> si entra in <strong>lista riserve</strong>.</li>
+              <li>Una volta selezionato, dovrai versare la quota di <strong>10,00 € entro 24 ore</strong> dalla notifica tramite il canale ufficiale.</li>
+            </ul>
+          </article>
+          <article class="rule-card">
+            <h3>Dati da preparare per l'iscrizione</h3>
+            <ul>
+              <li><strong>Nome e Cognome</strong></li>
+              <li><strong>ID PSN / Tag di gioco</strong></li>
+              <li><strong>Nickname Twitch</strong> (con follow attivo su <strong>offdutydadsstreaming</strong>)</li>
+              <li><strong>Contatto Discord</strong> e recapito per le comunicazioni ufficiali</li>
+            </ul>
+          </article>
+          <div style="display: flex; justify-content: center; margin-top: 20px; width: 100%;">
+            <a
+              href="https://forms.gle/VEfcRLxgLmfXYLPd7"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-save"
+            >
+              Compila il modulo di iscrizione
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Struttura del torneo (apre pagina separata) -->
+      <a
+        href="struttura-torneo.html"
+        id="btn-nav-struttura-torneo"
+        class="home-nav-btn"
+        style="display: flex; align-items: center; justify-content: space-between; width: 100%; box-sizing: border-box; text-decoration: none;"
+      >
+        <span>Struttura del torneo</span>
+        <span class="home-nav-indicator" aria-hidden="true">▸</span>
+      </a>
+
+      <!-- 4. Svolgimento del torneo -->
       <button
         type="button"
         id="btn-nav-svolgimento"
@@ -90,6 +257,67 @@
         <span class="home-nav-indicator" aria-hidden="true">▸</span>
       </button>
 
+      <section id="panel-svolgimento" class="nav-panel hidden" aria-label="Svolgimento del torneo">
+        <div class="panel-header-bar">
+          <h2>Svolgimento del torneo (Partite Online, Scaglioni, Link e Screen)</h2>
+        </div>
+        <div class="rules-content">
+          <article class="rule-card">
+            <h3>1. Scaglioni, calendario e tempi di gioco</h3>
+            <ul>
+              <li>Il torneo si gioca <strong>a scaglioni</strong>: prima partono alcuni gironi (o turni), poi i successivi, seguendo il calendario pubblicato dall'organizzazione.</li>
+              <li>Ogni scaglione ha una <strong>finestra di tempo / numero di giornate prestabilito</strong> entro cui giocare tutte le partite.</li>
+              <li>Mettiti d'accordo per tempo con l'avversario e completa la partita prima della data e dell'ora limite; i match non giocati nei tempi senza un accordo o un motivo valido approvato dallo staff possono portare alla sconfitta a tavolino o all'esclusione.</li>
+            </ul>
+          </article>
+
+          <article class="rule-card">
+            <h3>2. Impostazioni, ritardi e disconnessioni</h3>
+            <ul>
+              <li>Rispetta sempre le impostazioni ufficiali (Amichevoli Online nelle fasi online, squadre Club o Nazionali standard, durata 6 minuti, velocità normale, difesa tattica o avanzata; nella fase a eliminazione diretta supplementari e rigori in caso di parità).</li>
+              <li>Hai fino a <strong>10 minuti di tolleranza</strong> sull'orario concordato: oltre i 10 minuti scatta la <strong>sconfitta a tavolino per 3-0</strong>.</li>
+              <li>In caso di <strong>disconnessione involontaria</strong>, si recuperano i minuti residui mantenendo il punteggio già maturato, ma devi fornire una <strong>prova tramite foto o video</strong>.</li>
+            </ul>
+          </article>
+
+          <article class="rule-card">
+            <h3>3. Regola della partita unica (niente rigiocate)</h3>
+            <ul>
+              <li>Ogni partita del torneo si disputa <strong>una sola volta e basta</strong>.</li>
+              <li>È vietato rigiocare una partita già conclusa per modificarne l'esito o mettersi d'accordo con l'avversario per rifarla.</li>
+              <li>Fa fede <strong>sempre il primo risultato inviato e validato</strong>; in caso di dubbi o versioni contrastanti, lo staff può richiedere video o clip salvate su PS5.</li>
+              <li>Chi si accorda per rigiocare partite o alterare risultati rischia la <strong>sconfitta a tavolino per entrambi (0-3)</strong> o l'<strong>esclusione dal torneo</strong>.</li>
+            </ul>
+          </article>
+
+          <article class="rule-card">
+            <h3>4. Link delle partite iniziate (chat privata / canale dedicato su Discord)</h3>
+            <ul>
+              <li>Lo streaming non è obbligatorio per tutti, ma <strong>chiunque stia streammando la partita</strong> deve mandare il link <code>https://www.twitch.tv/...</code> <strong>a inizio partita</strong> (appena inizia il match) nell'apposita <strong>chat privata / canale dedicato su Discord</strong> riservato ai link delle partite avviate, non mischiato ad altri messaggi.</li>
+              <li>Inviando il link all'avvio resta registrato l'orario del messaggio su Discord, così lo staff può fare un <strong>controllo incrociato sui tempi</strong> tra l'inizio della partita e l'arrivo del risultato finale.</li>
+              <li>Se lasci attivo il salvataggio delle dirette (VOD) o salvi una clip su PS5, aiuti ulteriormente lo staff in caso di verifiche.</li>
+            </ul>
+          </article>
+
+          <article class="rule-card">
+            <h3>5. Invio screen a fine partita e convalida su Discord</h3>
+            <ul>
+              <li>Appena termina la partita, invia lo <strong>screenshot del risultato finale</strong> nell'apposito canale risultati su <strong>Discord</strong>.</li>
+              <li>Lo screen deve essere <strong>chiaro, leggibile e non modificato</strong>, e deve mostrare risultato finale e nomi/ID dei due giocatori.</li>
+              <li>Scrivi insieme allo screen:
+                <ol class="rule-sublist">
+                  <li><strong>Girone o turno</strong> (es. <em>Girone 03</em> o <em>Turno Incrociato</em>)</li>
+                  <li><strong>Giocatori</strong> (es. <em>Giocatore A vs Giocatore B</em>)</li>
+                  <li><strong>Risultato finale</strong> (es. <em>2-1</em>)</li>
+                </ol>
+              </li>
+              <li>Lo staff controlla lo screen e, dove presente, incrocia l'orario di invio con il link della partita iniziata; i punti in classifica diventano ufficiali solo dopo la convalida dello staff.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- 5. Gironi -->
       <button
         type="button"
         id="btn-nav-gironi"
@@ -101,235 +329,47 @@
         <span>Gironi</span>
         <span class="home-nav-indicator" aria-hidden="true">▸</span>
       </button>
-    </nav>
 
-    <!-- 1. Regolamento Torneo (collegato al primo tasto) -->
-    <section id="panel-regolamento" class="nav-panel" aria-label="Regolamento ufficiale del torneo">
-      <div class="panel-header-bar">
-        <h2>Regolamento Ufficiale – Torneo EA Sports FC / FIFA PS5 (100 Giocatori)</h2>
-      </div>
-
-      <div id="rules-content" class="rules-content">
-        <article class="rule-card">
-          <h3>1. Requisiti di partecipazione</h3>
-          <p>Per prendere parte al torneo devi avere:</p>
-          <ul>
-            <li>Una <strong>PlayStation 5</strong> e un abbonamento <strong>PS Plus</strong> attivo per le fasi online.</li>
-            <li>Una connessione a internet (la connessione cablata è fortemente consigliata).</li>
-            <li>Il <strong>follow</strong> al canale Twitch <strong>offdutydadsstreaming</strong>.</li>
-            <li>La disponibilità a partecipare di persona alla fase finale in loco, prevista il giorno <strong>[DA DEFINIRE]</strong> presso <strong>Alba Adriatica</strong>.</li>
-          </ul>
-        </article>
-
-        <article class="rule-card">
-          <h3>2. Iscrizione e selezione (100 posti)</h3>
-          <ul>
-            <li>La <strong>pre-iscrizione è gratuita</strong> e si effettua compilando il modulo ufficiale.</li>
-            <li>I <strong>100 posti disponibili</strong> vengono assegnati in base all'ordine cronologico di arrivo del modulo (timestamp), dopo aver verificato che tu segua il canale Twitch indicato.</li>
-            <li>Dal <strong>101° iscritto</strong> in poi verrai inserito nella <strong>lista riserve</strong>.</li>
-          </ul>
-        </article>
-
-        <article class="rule-card">
-          <h3>3. Quota di partecipazione</h3>
-          <ul>
-            <li>Se rientri tra i <strong>100 selezionati</strong>, riceverai una notifica con le istruzioni per versare la quota di <strong>10,00 € entro 24 ore</strong> tramite il canale di pagamento ufficiale.</li>
-            <li>Se non effettui il pagamento entro 24 ore, perdi il posto e si passa a chiamare le riserve.</li>
-            <li>Una volta pubblicati i gironi, la quota <strong>non è rimborsabile</strong>, a meno che il torneo non venga annullato dall'organizzazione.</li>
-          </ul>
-        </article>
-
-        <article class="rule-card">
-          <h3>4. Struttura del torneo</h3>
-          <p>Il percorso si sviluppa in cinque fasi:</p>
-          <ul>
-            <li><strong>Fase a gironi (Online):</strong> 25 gironi composti da 4 giocatori ciascuno, con partite di sola andata. Accedono alla fase successiva i <strong>primi 2 di ogni girone</strong> (50 qualificati). In caso di parità di punti valgono nell'ordine:
-              <ol class="rule-sublist">
-                <li>Scontri diretti</li>
-                <li>Differenza reti generale</li>
-                <li>Gol fatti</li>
-                <li>Spareggio secco</li>
-              </ol>
-            </li>
-            <li><strong>Turno incrociato (Online):</strong> 25 sfide a eliminazione diretta, da cui escono <strong>25 qualificati</strong>.</li>
-            <li><strong>Spareggi (Online):</strong> i <strong>7 migliori vincitori</strong> del turno precedente (in base a differenza reti e gol fatti) volano direttamente agli ottavi. I restanti <strong>18 giocatori</strong> disputano 9 partite a eliminazione diretta, per un totale di <strong>16 qualificati</strong> agli ottavi.</li>
-            <li><strong>Ottavi di finale (Online):</strong> 16 giocatori in campo in 8 sfide a eliminazione diretta, da cui si ricavano gli <strong>8 finalisti</strong>.</li>
-            <li><strong>Fase Finale in Loco:</strong> gli 8 finalisti si affrontano dal vivo in 8 partite totali: 4 Quarti di finale, 2 Semifinali, la finale per il 3°/4° posto e la Finalissima.</li>
-          </ul>
-        </article>
-
-        <article class="rule-card">
-          <h3>5. Premi</h3>
-          <ul>
-            <li>È previsto un <strong>montepremi in denaro</strong> per i primi classificati <strong>[ES. 1° POSTO: 500 € / 2° POSTO: 250 €]</strong>, pagato tramite bonifico o altro metodo tracciato, previa compilazione dei dati identificativi e fiscali richiesti dalla legge.</li>
-            <li>Al <strong>3° e al 4° posto</strong> vanno <strong>gadget esclusivi</strong> legati al torneo.</li>
-          </ul>
-        </article>
-
-        <article class="rule-card">
-          <h3>6. Impostazioni di gioco</h3>
-          <p>Le partite devono rispettare queste regole:</p>
-          <ul>
-            <li><strong>Modalità:</strong> Amichevoli Online per le fasi online; Calcio d'inizio per la fase finale in loco.</li>
-            <li><strong>Squadre:</strong> Club o Nazionali standard (non sono ammesse squadre Soccer Aid o All-Star).</li>
-            <li><strong>Durata tempo:</strong> 6 minuti.</li>
-            <li><strong>Comandi:</strong> qualsiasi.</li>
-            <li><strong>Velocità di gioco:</strong> normale.</li>
-            <li><strong>Difesa:</strong> tattica o avanzata.</li>
-            <li><strong>Eliminazione diretta:</strong> in caso di parità si giocano tempi supplementari ed eventualmente i calci di rigore.</li>
-          </ul>
-        </article>
-
-        <article class="rule-card">
-          <h3>7. Orari, ritardi e disconnessioni</h3>
-          <ul>
-            <li>Hai a disposizione una tolleranza massima di <strong>10 minuti</strong> rispetto all'orario stabilito: oltre questo limite scatta la <strong>sconfitta a tavolino per 3-0</strong>.</li>
-            <li>Se subisci una <strong>disconnessione involontaria</strong>, si recuperano i minuti rimanenti mantenendo il punteggio già maturato, ma devi fornire una <strong>prova tramite video o screenshot</strong>.</li>
-          </ul>
-        </article>
-
-        <article class="rule-card">
-          <h3>8. Note legali</h3>
-          <p>Il torneo è organizzato da <strong>Flavio Barattucci</strong> e <strong>Donato Ciavattella</strong>. L'evento non è in alcun modo affiliato, sponsorizzato o approvato da <strong>Electronic Arts Inc.</strong> o dai suoi licenziatari.</p>
-        </article>
-      </div>
-    </section>
-
-    <!-- 2. Scheda di iscrizione (collegato al secondo tasto) -->
-    <section id="panel-iscrizione" class="nav-panel hidden" aria-label="Scheda di iscrizione">
-      <div class="panel-header-bar">
-        <h2>Scheda di iscrizione</h2>
-      </div>
-      <div class="rules-content">
-        <article class="rule-card">
-          <h3>Come candidarti ai 100 posti</h3>
-          <ul>
-            <li>La <strong>pre-iscrizione è gratuita</strong> tramite il modulo ufficiale dell'organizzazione.</li>
-            <li>Assicurati di seguire il canale Twitch <strong>offdutydadsstreaming</strong> e di avere <strong>PS5 + PS Plus attivo</strong> per le fasi online.</li>
-            <li>I posti vengono assegnati in ordine cronologico di invio (timestamp), previa verifica del follow; dal <strong>101° iscritto</strong> si entra in <strong>lista riserve</strong>.</li>
-            <li>Una volta selezionato, dovrai versare la quota di <strong>10,00 € entro 24 ore</strong> dalla notifica tramite il canale ufficiale.</li>
-          </ul>
-        </article>
-        <article class="rule-card">
-          <h3>Dati da preparare per l'iscrizione</h3>
-          <ul>
-            <li><strong>Nome e Cognome</strong></li>
-            <li><strong>ID PSN / Tag di gioco</strong></li>
-            <li><strong>Nickname Twitch</strong> (con follow attivo su <strong>offdutydadsstreaming</strong>)</li>
-            <li><strong>Contatto Discord</strong> e recapito per le comunicazioni ufficiali</li>
-          </ul>
-        </article>
-        <div style="display: flex; justify-content: center; margin-top: 20px; width: 100%;">
-          <a
-            href="https://forms.gle/VEfcRLxgLmfXYLPd7"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn-save"
-          >
-            Compila il modulo di iscrizione
-          </a>
+      <section id="panel-gironi" class="nav-panel hidden" aria-label="Gironi e ricerca">
+        <div class="panel-header-bar">
+          <h2>Gironi – Ricerca e Classifiche</h2>
         </div>
-      </div>
-    </section>
 
-    <!-- 3. Svolgimento del torneo (collegato al terzo tasto) -->
-    <section id="panel-svolgimento" class="nav-panel hidden" aria-label="Svolgimento del torneo">
-      <div class="panel-header-bar">
-        <h2>Svolgimento del torneo (Partite Online, Scaglioni, Link e Screen)</h2>
-      </div>
-      <div class="rules-content">
-        <article class="rule-card">
-          <h3>1. Scaglioni, calendario e tempi di gioco</h3>
-          <ul>
-            <li>Il torneo si gioca <strong>a scaglioni</strong>: prima partono alcuni gironi (o turni), poi i successivi, seguendo il calendario pubblicato dall'organizzazione.</li>
-            <li>Ogni scaglione ha una <strong>finestra di tempo / numero di giornate prestabilito</strong> entro cui giocare tutte le partite.</li>
-            <li>Mettiti d'accordo per tempo con l'avversario e completa la partita prima della data e dell'ora limite; i match non giocati nei tempi senza un accordo o un motivo valido approvato dallo staff possono portare alla sconfitta a tavolino o all'esclusione.</li>
-          </ul>
-        </article>
+        <div class="gironi-panel-body">
+          <section class="mobile-controls" aria-label="Filtri e ricerca">
+            <input
+              type="search"
+              id="search-input"
+              placeholder="Cerca giocatore o girone (es. 01 o Giocatore 5)..."
+            />
+            <div class="quick-filter-row">
+              <label for="group-jump-select" class="sr-only">Vai al girone</label>
+              <select id="group-jump-select">
+                <option value="all">Tutti i 25 gironi</option>
+              </select>
+              <button type="button" id="reset-filter-btn" class="btn-reset">Mostra tutti</button>
+            </div>
+          </section>
 
-        <article class="rule-card">
-          <h3>2. Impostazioni, ritardi e disconnessioni</h3>
-          <ul>
-            <li>Rispetta sempre le impostazioni ufficiali (Amichevoli Online nelle fasi online, squadre Club o Nazionali standard, durata 6 minuti, velocità normale, difesa tattica o avanzata; nella fase a eliminazione diretta supplementari e rigori in caso di parità).</li>
-            <li>Hai fino a <strong>10 minuti di tolleranza</strong> sull'orario concordato: oltre i 10 minuti scatta la <strong>sconfitta a tavolino per 3-0</strong>.</li>
-            <li>In caso di <strong>disconnessione involontaria</strong>, si recuperano i minuti residui mantenendo il punteggio già maturato, ma devi fornire una <strong>prova tramite foto o video</strong>.</li>
-          </ul>
-        </article>
+          <section id="admin-panel" class="admin-panel hidden">
+            <h2>Pannello Admin</h2>
+            <p class="hint">
+              Scegli un girone, aggiorna nomi e punti (0–12) e tocca Salva Girone.
+            </p>
+            <div class="admin-row">
+              <select id="admin-group-select"></select>
+              <div id="admin-players-inputs" class="admin-players"></div>
+              <button type="button" id="save-group-btn" class="btn-save">Salva Girone</button>
+            </div>
+          </section>
 
-        <article class="rule-card">
-          <h3>3. Regola della partita unica (niente rigiocate)</h3>
-          <ul>
-            <li>Ogni partita del torneo si disputa <strong>una sola volta e basta</strong>.</li>
-            <li>È vietato rigiocare una partita già conclusa per modificarne l'esito o mettersi d'accordo con l'avversario per rifarla.</li>
-            <li>Fa fede <strong>sempre il primo risultato inviato e validato</strong>; in caso di dubbi o versioni contrastanti, lo staff può richiedere video o clip salvate su PS5.</li>
-            <li>Chi si accorda per rigiocare partite o alterare risultati rischia la <strong>sconfitta a tavolino per entrambi (0-3)</strong> o l'<strong>esclusione dal torneo</strong>.</li>
-          </ul>
-        </article>
+          <section id="groups-grid" class="groups-grid"></section>
+        </div>
+      </section>
 
-        <article class="rule-card">
-          <h3>4. Link delle partite iniziate (chat privata / canale dedicato su Discord)</h3>
-          <ul>
-            <li>Lo streaming non è obbligatorio per tutti, ma <strong>chiunque stia streammando la partita</strong> deve mandare il link <code>https://www.twitch.tv/...</code> <strong>a inizio partita</strong> (appena inizia il match) nell'apposita <strong>chat privata / canale dedicato su Discord</strong> riservato ai link delle partite avviate, non mischiato ad altri messaggi.</li>
-            <li>Inviando il link all'avvio resta registrato l'orario del messaggio su Discord, così lo staff può fare un <strong>controllo incrociato sui tempi</strong> tra l'inizio della partita e l'arrivo del risultato finale.</li>
-            <li>Se lasci attivo il salvataggio delle dirette (VOD) o salvi una clip su PS5, aiuti ulteriormente lo staff in caso di verifiche.</li>
-          </ul>
-        </article>
 
-        <article class="rule-card">
-          <h3>5. Invio screen a fine partita e convalida su Discord</h3>
-          <ul>
-            <li>Appena termina la partita, invia lo <strong>screenshot del risultato finale</strong> nell'apposito canale risultati su <strong>Discord</strong>.</li>
-            <li>Lo screen deve essere <strong>chiaro, leggibile e non modificato</strong>, e deve mostrare risultato finale e nomi/ID dei due giocatori.</li>
-            <li>Scrivi insieme allo screen:
-              <ol class="rule-sublist">
-                <li><strong>Girone o turno</strong> (es. <em>Girone 03</em> o <em>Turno Incrociato</em>)</li>
-                <li><strong>Giocatori</strong> (es. <em>Giocatore A vs Giocatore B</em>)</li>
-                <li><strong>Risultato finale</strong> (es. <em>2-1</em>)</li>
-              </ol>
-            </li>
-            <li>Lo staff controlla lo screen e, dove presente, incrocia l'orario di invio con il link della partita iniziata; i punti in classifica diventano ufficiali solo dopo la convalida dello staff.</li>
-          </ul>
-        </article>
-      </div>
-    </section>
-
-    <!-- 4. Quarto tasto: Gironi (ricerca + tutti i 25 gironi) -->
-    <section id="panel-gironi" class="nav-panel hidden" aria-label="Gironi e ricerca">
-      <div class="panel-header-bar">
-        <h2>Gironi – Ricerca e Classifiche</h2>
-      </div>
-
-      <div class="gironi-panel-body">
-        <section class="mobile-controls" aria-label="Filtri e ricerca">
-          <input
-            type="search"
-            id="search-input"
-            placeholder="Cerca giocatore o girone (es. 01 o Giocatore 5)..."
-          />
-          <div class="quick-filter-row">
-            <label for="group-jump-select" class="sr-only">Vai al girone</label>
-            <select id="group-jump-select">
-              <option value="all">Tutti i 25 gironi</option>
-            </select>
-            <button type="button" id="reset-filter-btn" class="btn-reset">Mostra tutti</button>
-          </div>
-        </section>
-
-        <section id="admin-panel" class="admin-panel hidden">
-          <h2>Pannello Admin</h2>
-          <p class="hint">
-            Scegli un girone, aggiorna nomi e punti (0–12) e tocca Salva Girone.
-          </p>
-          <div class="admin-row">
-            <select id="admin-group-select"></select>
-            <div id="admin-players-inputs" class="admin-players"></div>
-            <button type="button" id="save-group-btn" class="btn-save">Salva Girone</button>
-          </div>
-        </section>
-
-        <section id="groups-grid" class="groups-grid"></section>
-      </div>
-    </section>
+      </section>
+    </nav>
   </header>
 
   <script src="app.js"></script>
