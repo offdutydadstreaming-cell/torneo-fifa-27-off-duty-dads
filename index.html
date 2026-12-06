@@ -69,16 +69,16 @@
       <button
         type="button"
         id="btn-nav-regolamento"
-        class="home-nav-btn is-active"
+        class="home-nav-btn"
         data-target="panel-regolamento"
-        aria-expanded="true"
+        aria-expanded="false"
         aria-controls="panel-regolamento"
       >
         <span>Regolamento Torneo</span>
-        <span class="home-nav-indicator" aria-hidden="true">▾</span>
+        <span class="home-nav-indicator" aria-hidden="true">▸</span>
       </button>
 
-      <section id="panel-regolamento" class="nav-panel" aria-label="Regolamento ufficiale del torneo">
+      <section id="panel-regolamento" class="nav-panel hidden" aria-label="Regolamento ufficiale del torneo">
         <div class="panel-header-bar">
           <h2>Regolamento Ufficiale – Torneo EA Sports FC / FIFA PS5 (100 Giocatori)</h2>
         </div>
@@ -367,7 +367,52 @@
         </div>
       </section>
 
+      <!-- 6. Acquista i biglietti per vedere la finale -->
+      <button
+        type="button"
+        id="btn-nav-biglietti"
+        class="home-nav-btn"
+        data-target="panel-biglietti"
+        aria-expanded="false"
+        aria-controls="panel-biglietti"
+      >
+        <span>Acquista i biglietti per vedere la finale</span>
+        <span class="home-nav-indicator" aria-hidden="true">▸</span>
+      </button>
 
+      <section id="panel-biglietti" class="nav-panel hidden" aria-label="Acquista i biglietti per vedere la finale">
+        <div class="panel-header-bar">
+          <h2>Acquista i biglietti per vedere la finale</h2>
+        </div>
+        <div class="rules-content">
+          <article class="rule-card">
+            <h3>Link biglietti Finale</h3>
+            <p>Inserisci o aggiorna qui il link ufficiale per acquistare i biglietti della finale:</p>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;">
+              <input
+                type="url"
+                id="ticket-link-input"
+                placeholder="https://..."
+                aria-label="Link per acquistare i biglietti della finale"
+                style="flex: 1 1 220px; min-width: 0; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.3); background: rgba(17,24,39,0.85); color: #fff; font-size: 14px;"
+              />
+              <button type="button" id="save-ticket-link-btn" class="btn-save">Salva link</button>
+            </div>
+            <div id="ticket-link-action" style="margin-top: 14px;">
+              <span id="ticket-link-empty-msg" style="opacity: 0.85;">Nessun link biglietti ancora impostato.</span>
+              <a
+                id="ticket-buy-link"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-save hidden"
+                style="display: inline-block; text-decoration: none;"
+              >
+                Acquista i biglietti per vedere la finale
+              </a>
+            </div>
+          </article>
+        </div>
       </section>
     </nav>
   </header>
@@ -409,6 +454,53 @@
           }
         }, true);
       }
+    })();
+
+    (() => {
+      const TICKET_LINK_KEY = "fifa27_finale_biglietti_url_v1";
+      const inputEl = document.getElementById("ticket-link-input");
+      const saveBtnEl = document.getElementById("save-ticket-link-btn");
+      const buyLinkEl = document.getElementById("ticket-buy-link");
+      const emptyMsgEl = document.getElementById("ticket-link-empty-msg");
+      if (!inputEl || !saveBtnEl || !buyLinkEl || !emptyMsgEl) return;
+
+      function normalizeUrl(raw) {
+        const trimmed = String(raw || "").trim();
+        if (!trimmed) return "";
+        if (/^https?:\/\//i.test(trimmed)) return trimmed;
+        return `https://${trimmed}`;
+      }
+
+      function applyUrl(url) {
+        const clean = normalizeUrl(url);
+        inputEl.value = clean;
+        if (clean) {
+          buyLinkEl.href = clean;
+          buyLinkEl.classList.remove("hidden");
+          emptyMsgEl.classList.add("hidden");
+        } else {
+          buyLinkEl.href = "#";
+          buyLinkEl.classList.add("hidden");
+          emptyMsgEl.classList.remove("hidden");
+        }
+      }
+
+      try {
+        const savedUrl = localStorage.getItem(TICKET_LINK_KEY) || "";
+        applyUrl(savedUrl);
+      } catch (_) {}
+
+      saveBtnEl.addEventListener("click", () => {
+        const clean = normalizeUrl(inputEl.value);
+        try {
+          if (clean) {
+            localStorage.setItem(TICKET_LINK_KEY, clean);
+          } else {
+            localStorage.removeItem(TICKET_LINK_KEY);
+          }
+        } catch (_) {}
+        applyUrl(clean);
+      });
     })();
 
     if ("serviceWorker" in navigator) {

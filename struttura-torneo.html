@@ -106,6 +106,40 @@
       font-weight: 600;
     }
 
+    .spareggi-intro-box {
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(8, 23, 46, 0.85);
+      color: #e2e8f0;
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+
+    .spareggi-intro-box h3 {
+      margin: 0 0 6px;
+      font-size: 0.95rem;
+      color: #38bdf8;
+    }
+
+    .spareggi-intro-box p {
+      margin: 0 0 6px;
+    }
+
+    .spareggi-intro-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    .spareggi-intro-box ol {
+      margin: 4px 0 8px 18px;
+      padding: 0;
+    }
+
+    .spareggi-intro-box li {
+      margin-bottom: 3px;
+    }
+
     .spareggi-table-wrap {
       width: 100%;
       overflow-x: auto;
@@ -113,6 +147,10 @@
       border-radius: 8px;
       border: 1px solid rgba(56, 189, 248, 0.35);
       background: rgba(8, 23, 46, 0.92);
+    }
+
+    .spareggi-table-wrap + .spareggi-table-wrap {
+      margin-top: 14px;
     }
 
     .spareggi-table {
@@ -177,6 +215,262 @@
       border-color: #38bdf8;
       background: rgba(12, 34, 66, 1);
     }
+
+    .spareggi-table-wrap.is-orange {
+      border-color: rgba(251, 146, 60, 0.55);
+      background: rgba(36, 18, 6, 0.92);
+    }
+
+    .spareggi-table.is-orange th,
+    .spareggi-table.is-orange td {
+      border-bottom: 1px solid rgba(251, 146, 60, 0.24);
+      border-right: 1px solid rgba(251, 146, 60, 0.16);
+    }
+
+    .spareggi-table.is-orange thead th.spareggi-banner-row {
+      background: rgba(124, 45, 18, 0.96);
+      border-bottom: 1px solid rgba(251, 146, 60, 0.45);
+    }
+
+    .spareggi-table.is-orange thead th.spareggi-col-header {
+      background: rgba(28, 12, 4, 0.96);
+      color: #fb923c;
+    }
+
+    .spareggi-table.is-orange tbody tr:nth-child(even) {
+      background: rgba(67, 27, 10, 0.55);
+    }
+
+    .spareggi-table.is-orange .spareggi-input {
+      border-color: rgba(251, 146, 60, 0.4);
+      background: rgba(54, 22, 8, 0.9);
+    }
+
+    .spareggi-table.is-orange .spareggi-input:focus {
+      border-color: #fb923c;
+      background: rgba(67, 27, 10, 1);
+    }
+
+    /* Tabellone Ottavi di Finale (Champions style: 8 SX -> 4 -> 2 -> 1 | COPPA | 1 <- 2 <- 4 <- 8 DX) */
+    :root {
+      --ottavi-bg-image: none;
+    }
+
+    .ottavi-stage {
+      position: relative;
+      width: 100%;
+      min-height: 440px;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background-color: #051024;
+      background-image:
+        radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.16), rgba(4, 12, 28, 0.92) 72%),
+        var(--ottavi-bg-image);
+      background-size: cover, cover;
+      background-position: center, center;
+      background-repeat: no-repeat, no-repeat;
+      padding: 8px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .ottavi-rotator {
+      width: 100%;
+      height: 100%;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      box-sizing: border-box;
+      writing-mode: horizontal-tb;
+    }
+
+    .ottavi-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 5px;
+      z-index: 2;
+      flex-shrink: 0;
+    }
+
+    .ottavi-stage-title {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #38bdf8;
+      background: rgba(5, 16, 34, 0.88);
+      padding: 3px 8px;
+      border-radius: 5px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      white-space: nowrap;
+    }
+
+    .ottavi-close-btn {
+      display: none;
+      border: 1px solid rgba(251, 146, 60, 0.85);
+      background: rgba(124, 45, 18, 0.95);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .ottavi-bracket {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: grid;
+      grid-template-columns:
+        minmax(0, 1.25fr)
+        minmax(0, 1.1fr)
+        minmax(0, 1fr)
+        minmax(0, 0.95fr)
+        minmax(58px, 0.85fr)
+        minmax(0, 0.95fr)
+        minmax(0, 1fr)
+        minmax(0, 1.1fr)
+        minmax(0, 1.25fr);
+      gap: 3px;
+      align-items: stretch;
+      z-index: 2;
+    }
+
+    .ottavi-col {
+      display: grid;
+      gap: 2px;
+      height: 100%;
+      min-height: 0;
+      align-items: center;
+    }
+
+    .ottavi-col.count-8 {
+      grid-template-rows: repeat(8, minmax(0, 1fr));
+    }
+
+    .ottavi-col.count-4 {
+      grid-template-rows: repeat(4, minmax(0, 1fr));
+    }
+
+    .ottavi-col.count-2 {
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+    }
+
+    .ottavi-col.count-1 {
+      grid-template-rows: minmax(0, 1fr);
+    }
+
+    .ottavi-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 1px;
+      text-align: center;
+      min-height: 0;
+      height: 100%;
+    }
+
+    .ottavi-trophy {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      background: rgba(245, 158, 11, 0.18);
+      border: 1.5px solid rgba(251, 191, 36, 0.8);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.3);
+      flex-shrink: 0;
+    }
+
+    .ottavi-final-label {
+      font-size: 0.52rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #fbbf24;
+      background: rgba(5, 16, 34, 0.88);
+      padding: 1px 4px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .ottavi-slot {
+      width: 100%;
+      height: 82%;
+      max-height: 36px;
+      min-width: 0;
+      box-sizing: border-box;
+      border-radius: 4px;
+      border: 1px solid rgba(56, 189, 248, 0.48);
+      background: rgba(7, 21, 44, 0.92);
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 0.58rem;
+      font-weight: 700;
+      padding: 1px 3px;
+      text-align: center;
+      writing-mode: horizontal-tb;
+    }
+
+    .ottavi-col.is-right .ottavi-slot {
+      border-color: rgba(251, 146, 60, 0.58);
+    }
+
+    .ottavi-slot.is-final {
+      height: auto;
+      max-height: 30px;
+      border-color: rgba(251, 191, 36, 0.85);
+      background: rgba(28, 18, 5, 0.92);
+      color: #fef08a;
+    }
+
+    .ottavi-slot:focus {
+      outline: none;
+      border-color: #38bdf8;
+      background: rgba(12, 34, 66, 0.98);
+    }
+
+    /* Overlay a tutto schermo bloccato */
+    .ottavi-stage.is-fullscreen-lock {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      max-width: none;
+      min-height: 0;
+      border-radius: 0;
+      border: none;
+      padding: 0;
+      z-index: 99999;
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .ottavi-stage.is-fullscreen-lock .ottavi-close-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    body.ottavi-lock-scroll {
+      overflow: hidden !important;
+      touch-action: none !important;
+      height: 100dvh !important;
+    }
   </style>
 </head>
 <body>
@@ -218,32 +512,43 @@
     </nav>
 
     <section class="page-box" aria-label="Struttura del torneo">
-      <div class="panel-header-bar">
-        <h2>Struttura del torneo</h2>
-      </div>
-      <div class="gironi-panel-body">
-        <!-- Inserisci qui dentro i contenuti della pagina -->
-        <article class="rule-card">
-          <h3>4. Struttura del torneo</h3>
-          <p>Il percorso si sviluppa in cinque fasi:</p>
-          <ul>
-            <li><strong>Fase a gironi (Online):</strong> 25 gironi composti da 4 giocatori ciascuno, con partite di sola andata. Accedono alla fase successiva i <strong>primi 2 di ogni girone</strong> (50 qualificati). In caso di parità di punti valgono nell'ordine:
-              <ol class="rule-sublist">
-                <li>Scontri diretti</li>
-                <li>Differenza reti generale</li>
-                <li>Gol fatti</li>
-                <li>Spareggio secco</li>
-              </ol>
-            </li>
-            <li><strong>Turno incrociato (Online):</strong> 25 sfide a eliminazione diretta, da cui escono <strong>25 qualificati</strong>.</li>
-            <li><strong>Spareggi (Online):</strong> i <strong>7 migliori vincitori</strong> del turno precedente (in base a differenza reti e gol fatti) volano direttamente agli ottavi. I restanti <strong>18 giocatori</strong> disputano 9 partite a eliminazione diretta, per un totale di <strong>16 qualificati</strong> agli ottavi.</li>
-            <li><strong>Ottavi di finale (Online):</strong> 16 giocatori in campo in 8 sfide a eliminazione diretta, da cui si ricavano gli <strong>8 finalisti</strong>.</li>
-            <li><strong>Fase Finale in Loco:</strong> gli 8 finalisti si affrontano dal vivo in 8 partite totali: 4 Quarti di finale, 2 Semifinali, la finale per il 3°/4° posto e la Finalissima.</li>
-          </ul>
-        </article>
-      </div>
+      <!-- 1. Struttura del torneo -->
+      <button
+        type="button"
+        id="btn-nav-struttura-torneo-box"
+        class="home-nav-btn"
+        data-target="panel-struttura-torneo-box"
+        aria-expanded="false"
+        aria-controls="panel-struttura-torneo-box"
+      >
+        <span>Struttura del torneo</span>
+        <span class="home-nav-indicator" aria-hidden="true">▸</span>
+      </button>
 
-      <!-- 5. Gironi -->
+      <section id="panel-struttura-torneo-box" class="nav-panel hidden" aria-label="Dettagli struttura del torneo">
+        <div class="gironi-panel-body">
+          <article class="rule-card">
+            <h3>4. Struttura del torneo</h3>
+            <p>Il percorso si sviluppa in cinque fasi:</p>
+            <ul>
+              <li><strong>Fase a gironi (Online):</strong> 25 gironi composti da 4 giocatori ciascuno, con partite di sola andata. Accedono alla fase successiva i <strong>primi 2 di ogni girone</strong> (50 qualificati). In caso di parità di punti valgono nell'ordine:
+                <ol class="rule-sublist">
+                  <li>Scontri diretti</li>
+                  <li>Differenza reti generale</li>
+                  <li>Gol fatti</li>
+                  <li>Spareggio secco</li>
+                </ol>
+              </li>
+              <li><strong>Turno incrociato (Online):</strong> 25 sfide a eliminazione diretta, da cui escono <strong>25 qualificati</strong>.</li>
+              <li><strong>Spareggi (Online):</strong> i <strong>7 migliori vincitori</strong> del turno precedente (in base a differenza reti e gol fatti) volano direttamente agli ottavi. I restanti <strong>18 giocatori</strong> disputano 9 partite a eliminazione diretta, per un totale di <strong>16 qualificati</strong> agli ottavi.</li>
+              <li><strong>Ottavi di finale (Online):</strong> 16 giocatori in campo in 8 sfide a eliminazione diretta, da cui si ricavano gli <strong>8 finalisti</strong>.</li>
+              <li><strong>Fase Finale in Loco:</strong> gli 8 finalisti si affrontano dal vivo in 8 partite totali: 4 Quarti di finale, 2 Semifinali, la finale per il 3°/4° posto e la Finalissima.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- 2. Gironi -->
       <button
         type="button"
         id="btn-nav-gironi"
@@ -293,7 +598,7 @@
         </div>
       </section>
 
-      <!-- Turno incrociato -->
+      <!-- 3. Turno incrociato -->
       <button
         type="button"
         id="btn-nav-turno-incrociato-struttura"
@@ -318,7 +623,7 @@
         </div>
       </section>
 
-      <!-- Spareggi -->
+      <!-- 4. Spareggi -->
       <button
         type="button"
         id="btn-nav-spareggi-struttura"
@@ -335,6 +640,34 @@
         <div class="panel-header-bar">
         </div>
         <div class="gironi-panel-body">
+          <div class="spareggi-intro-box">
+            <h3>Spareggi (Online)</h3>
+            <p>Dei 25 giocatori qualificati dal turno incrociato, i 7 migliori accedono direttamente agli ottavi di finale. La graduatoria dei 25 viene stilata seguendo, in ordine di priorità:</p>
+            <ol>
+              <li>Piazzamento nel girone (precedenza a chi ha chiuso al 1° posto rispetto al 2° posto)</li>
+              <li>Differenza reti (a scalare, dalla migliore alla peggiore)</li>
+              <li>Minor numero di gol subiti (a scalare, dal minor numero di gol subiti al maggiore)</li>
+            </ol>
+            <p>I restanti 18 giocatori disputano 9 sfide a eliminazione diretta per i rimanenti posti agli ottavi. In ciascuno di questi 9 spareggi, il giocatore meglio posizionato secondo gli stessi tre criteri (piazzamento nel girone, differenza reti e minor numero di gol subiti, in quest'ordine) gode del vantaggio in caso di parità: con un pareggio o una vittoria passa il turno, mentre l'avversario con il piazzamento/punteggio inferiore deve necessariamente vincere per qualificarsi.</p>
+          </div>
+
+          <div class="spareggi-table-wrap is-orange">
+            <table class="spareggi-table is-orange" aria-label="Tabella spareggi 7 giocatori">
+              <thead>
+                <tr>
+                  <th colspan="4" class="spareggi-banner-row">CLASSIFICA</th>
+                </tr>
+                <tr>
+                  <th class="spareggi-col-header">NOME GIOCATORE</th>
+                  <th class="spareggi-col-header">PIAZZAMENTO NEL GIRONE</th>
+                  <th class="spareggi-col-header">DIFFERENZA RETI</th>
+                  <th class="spareggi-col-header">NUM DI GOL SUBITI</th>
+                </tr>
+              </thead>
+              <tbody id="spareggi-tbody-7"></tbody>
+            </table>
+          </div>
+
           <div class="spareggi-table-wrap">
             <table class="spareggi-table" aria-label="Tabella spareggi 18 giocatori">
               <thead>
@@ -353,23 +686,41 @@
           </div>
         </div>
       </section>
+
+      <!-- 5. Ottavi di finale -->
+      <button
+        type="button"
+        id="btn-nav-ottavi-finale-struttura"
+        class="home-nav-btn"
+        data-target="panel-ottavi-finale-struttura"
+        aria-expanded="false"
+        aria-controls="panel-ottavi-finale-struttura"
+      >
+        <span>Ottavi di finale</span>
+        <span class="home-nav-indicator" aria-hidden="true">▸</span>
+      </button>
+
+      <section id="panel-ottavi-finale-struttura" class="nav-panel hidden" aria-label="Ottavi di finale">
+        <div class="panel-header-bar">
+          <h2>Ottavi di finale</h2>
+        </div>
+        <div class="gironi-panel-body">
+          <div id="ottavi-stage" class="ottavi-stage">
+            <div id="ottavi-rotator" class="ottavi-rotator">
+              <div class="ottavi-topbar">
+                <span class="ottavi-stage-title">Ottavi di Finale · 8 SX vs 8 DX</span>
+                <button type="button" id="ottavi-close-btn" class="ottavi-close-btn">✕ Chiudi</button>
+              </div>
+              <div id="ottavi-bracket" class="ottavi-bracket"></div>
+            </div>
+          </div>
+        </div>
+      </section>
     </section>
   </header>
 
+  <script src="app.js"></script>
   <script>
-    document.querySelectorAll(".home-nav-btn[data-target]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const panel = document.getElementById(btn.dataset.target);
-        if (!panel) return;
-        const isOpen = !panel.classList.contains("hidden");
-        panel.classList.toggle("hidden", isOpen);
-        btn.classList.toggle("is-active", !isOpen);
-        btn.setAttribute("aria-expanded", String(!isOpen));
-        const indicator = btn.querySelector(".home-nav-indicator");
-        if (indicator) indicator.textContent = !isOpen ? "▾" : "▸";
-      });
-    });
-
     (() => {
       const STORAGE_KEY = "fifa27_turno_incrociato_v1";
       const TOTAL_MATCHES = 25;
@@ -439,67 +790,230 @@
     })();
 
     (() => {
-      const SPAREGGI_STORAGE_KEY = "fifa27_spareggi_18_v1";
-      const TOTAL_SPAREGGI_ROWS = 18;
-      const tbodyEl = document.getElementById("spareggi-tbody");
-      if (!tbodyEl) return;
+      function initSpareggiTable(tbodyId, storageKey, totalRows) {
+        const tbodyEl = document.getElementById(tbodyId);
+        if (!tbodyEl) return;
 
-      function loadSpareggi() {
+        function loadSpareggi() {
+          try {
+            const raw = localStorage.getItem(storageKey);
+            return raw ? JSON.parse(raw) : {};
+          } catch (_) {
+            return {};
+          }
+        }
+
+        function saveSpareggi(data) {
+          try {
+            localStorage.setItem(storageKey, JSON.stringify(data));
+          } catch (_) {}
+        }
+
+        const savedRows = loadSpareggi();
+
+        for (let r = 1; r <= totalRows; r++) {
+          const idx = String(r).padStart(2, "0");
+          const rowData = savedRows[r] || {};
+
+          const tr = document.createElement("tr");
+
+          const fields = [
+            { key: "player", placeholder: `Giocatore ${idx}`, label: `Nome giocatore riga ${r}` },
+            { key: "placement", placeholder: "Es. 1° / 2°", label: `Piazzamento nel girone riga ${r}` },
+            { key: "gd", placeholder: "Es. +5", label: `Differenza reti riga ${r}` },
+            { key: "ga", placeholder: "Es. 2", label: `Minor num di gol subiti riga ${r}` }
+          ];
+
+          fields.forEach((f) => {
+            const td = document.createElement("td");
+            const input = document.createElement("input");
+            input.type = "text";
+            input.className = "spareggi-input";
+            input.placeholder = f.placeholder;
+            input.setAttribute("aria-label", f.label);
+            input.value = rowData[f.key] ?? "";
+
+            input.addEventListener("input", () => {
+              savedRows[r] = {
+                player: tr.querySelector('[data-field="player"]').value,
+                placement: tr.querySelector('[data-field="placement"]').value,
+                gd: tr.querySelector('[data-field="gd"]').value,
+                ga: tr.querySelector('[data-field="ga"]').value
+              };
+              saveSpareggi(savedRows);
+            });
+
+            input.dataset.field = f.key;
+            td.appendChild(input);
+            tr.appendChild(td);
+          });
+
+          tbodyEl.appendChild(tr);
+        }
+      }
+
+      initSpareggiTable("spareggi-tbody-7", "fifa27_spareggi_7_v1", 7);
+      initSpareggiTable("spareggi-tbody", "fifa27_spareggi_18_v1", 18);
+    })();
+
+    (() => {
+      const OTTAVI_KEY = "fifa27_ottavi_bracket_v1";
+      const btnOttavi = document.getElementById("btn-nav-ottavi-finale-struttura");
+      const panelOttavi = document.getElementById("panel-ottavi-finale-struttura");
+      const stageEl = document.getElementById("ottavi-stage");
+      const rotatorEl = document.getElementById("ottavi-rotator");
+      const bracketEl = document.getElementById("ottavi-bracket");
+      const closeBtnEl = document.getElementById("ottavi-close-btn");
+      if (!btnOttavi || !panelOttavi || !stageEl || !rotatorEl || !bracketEl) return;
+
+      function loadBracket() {
         try {
-          const raw = localStorage.getItem(SPAREGGI_STORAGE_KEY);
+          const raw = localStorage.getItem(OTTAVI_KEY);
           return raw ? JSON.parse(raw) : {};
         } catch (_) {
           return {};
         }
       }
 
-      function saveSpareggi(data) {
+      function saveBracket(data) {
         try {
-          localStorage.setItem(SPAREGGI_STORAGE_KEY, JSON.stringify(data));
+          localStorage.setItem(OTTAVI_KEY, JSON.stringify(data));
         } catch (_) {}
       }
 
-      const savedRows = loadSpareggi();
+      const savedBracket = loadBracket();
 
-      for (let r = 1; r <= TOTAL_SPAREGGI_ROWS; r++) {
-        const idx = String(r).padStart(2, "0");
-        const rowData = savedRows[r] || {};
-
-        const tr = document.createElement("tr");
-
-        const fields = [
-          { key: "player", placeholder: `Giocatore ${idx}`, label: `Nome giocatore riga ${r}` },
-          { key: "placement", placeholder: "Es. 1° / 2°", label: `Piazzamento nel girone riga ${r}` },
-          { key: "gd", placeholder: "Es. +5", label: `Differenza reti riga ${r}` },
-          { key: "ga", placeholder: "Es. 2", label: `Minor num di gol subiti riga ${r}` }
-        ];
-
-        fields.forEach((f) => {
-          const td = document.createElement("td");
-          const input = document.createElement("input");
-          input.type = "text";
-          input.className = "spareggi-input";
-          input.placeholder = f.placeholder;
-          input.setAttribute("aria-label", f.label);
-          input.value = rowData[f.key] ?? "";
-
-          input.addEventListener("input", () => {
-            savedRows[r] = {
-              player: tr.querySelector('[data-field="player"]').value,
-              placement: tr.querySelector('[data-field="placement"]').value,
-              gd: tr.querySelector('[data-field="gd"]').value,
-              ga: tr.querySelector('[data-field="ga"]').value
-            };
-            saveSpareggi(savedRows);
-          });
-
-          input.dataset.field = f.key;
-          td.appendChild(input);
-          tr.appendChild(td);
+      function makeSlot(key, placeholder, extraClass = "") {
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "ottavi-slot" + (extraClass ? ` ${extraClass}` : "");
+        input.placeholder = placeholder;
+        input.setAttribute("aria-label", placeholder);
+        input.value = savedBracket[key] ?? "";
+        input.addEventListener("input", () => {
+          savedBracket[key] = input.value;
+          saveBracket(savedBracket);
         });
-
-        tbodyEl.appendChild(tr);
+        return input;
       }
+
+      function makeColumn(slotsSpec, isRight = false) {
+        const col = document.createElement("div");
+        col.className = `ottavi-col count-${slotsSpec.length}` + (isRight ? " is-right" : "");
+        slotsSpec.forEach((s) => col.appendChild(makeSlot(s.key, s.ph)));
+        return col;
+      }
+
+      const left8 = Array.from({ length: 8 }, (_, i) => ({ key: `L8_${i + 1}`, ph: `Ottavo SX ${i + 1}` }));
+      const left4 = Array.from({ length: 4 }, (_, i) => ({ key: `L4_${i + 1}`, ph: `Quarto SX ${i + 1}` }));
+      const left2 = Array.from({ length: 2 }, (_, i) => ({ key: `L2_${i + 1}`, ph: `Semi SX ${i + 1}` }));
+      const left1 = [{ key: "L1_1", ph: "Finalista SX" }];
+
+      const right1 = [{ key: "R1_1", ph: "Finalista DX" }];
+      const right2 = Array.from({ length: 2 }, (_, i) => ({ key: `R2_${i + 1}`, ph: `Semi DX ${i + 1}` }));
+      const right4 = Array.from({ length: 4 }, (_, i) => ({ key: `R4_${i + 1}`, ph: `Quarto DX ${i + 1}` }));
+      const right8 = Array.from({ length: 8 }, (_, i) => ({ key: `R8_${i + 1}`, ph: `Ottavo DX ${i + 1}` }));
+
+      const centerBox = document.createElement("div");
+      centerBox.className = "ottavi-center";
+      centerBox.innerHTML = `<div class="ottavi-trophy" aria-hidden="true">🏆</div><div class="ottavi-final-label">FINALE</div>`;
+      centerBox.appendChild(makeSlot("FINAL_WINNER", "Campione", "is-final"));
+
+      bracketEl.append(
+        makeColumn(left8, false),
+        makeColumn(left4, false),
+        makeColumn(left2, false),
+        makeColumn(left1, false),
+        centerBox,
+        makeColumn(right1, true),
+        makeColumn(right2, true),
+        makeColumn(right4, true),
+        makeColumn(right8, true)
+      );
+
+      function layoutFullscreenBracket() {
+        if (!stageEl.classList.contains("is-fullscreen-lock")) {
+          rotatorEl.style.position = "";
+          rotatorEl.style.top = "";
+          rotatorEl.style.left = "";
+          rotatorEl.style.width = "";
+          rotatorEl.style.height = "";
+          rotatorEl.style.transform = "";
+          rotatorEl.style.padding = "";
+          return;
+        }
+
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const isPortrait = vh > vw;
+
+        if (isPortrait) {
+          rotatorEl.style.position = "absolute";
+          rotatorEl.style.top = "50%";
+          rotatorEl.style.left = "50%";
+          rotatorEl.style.width = `${vh}px`;
+          rotatorEl.style.height = `${vw}px`;
+          rotatorEl.style.transform = "translate(-50%, -50%) rotate(90deg)";
+          rotatorEl.style.transformOrigin = "center center";
+          rotatorEl.style.padding = "6px 8px";
+        } else {
+          rotatorEl.style.position = "relative";
+          rotatorEl.style.top = "0";
+          rotatorEl.style.left = "0";
+          rotatorEl.style.width = `${vw}px`;
+          rotatorEl.style.height = `${vh}px`;
+          rotatorEl.style.transform = "none";
+          rotatorEl.style.padding = "8px 12px";
+        }
+      }
+
+      function openFullscreenBracket() {
+        panelOttavi.classList.remove("hidden");
+        if (stageEl.parentElement !== document.body) {
+          document.body.appendChild(stageEl);
+        }
+        stageEl.classList.add("is-fullscreen-lock");
+        document.body.classList.add("ottavi-lock-scroll");
+        layoutFullscreenBracket();
+      }
+
+      function closeFullscreenBracket() {
+        stageEl.classList.remove("is-fullscreen-lock");
+        document.body.classList.remove("ottavi-lock-scroll");
+        layoutFullscreenBracket();
+        const targetBody = panelOttavi.querySelector(".gironi-panel-body");
+        if (targetBody && stageEl.parentElement !== targetBody) {
+          targetBody.appendChild(stageEl);
+        }
+      }
+
+      btnOttavi.addEventListener("click", () => {
+        setTimeout(openFullscreenBracket, 0);
+      });
+
+      if (closeBtnEl) {
+        closeBtnEl.addEventListener("click", closeFullscreenBracket);
+      }
+
+      let lastTap = 0;
+      stageEl.addEventListener("touchend", (e) => {
+        if (!stageEl.classList.contains("is-fullscreen-lock")) return;
+        if (e.target && e.target.tagName === "INPUT") return;
+        const now = Date.now();
+        if (now - lastTap < 320) {
+          closeFullscreenBracket();
+        }
+        lastTap = now;
+      });
+
+      stageEl.addEventListener("dblclick", (e) => {
+        if (!stageEl.classList.contains("is-fullscreen-lock")) return;
+        if (e.target && e.target.tagName === "INPUT") return;
+        closeFullscreenBracket();
+      });
+
+      window.addEventListener("resize", layoutFullscreenBracket);
+      window.addEventListener("orientationchange", () => setTimeout(layoutFullscreenBracket, 80));
     })();
   </script>
 </body>
