@@ -251,17 +251,25 @@
       background: rgba(67, 27, 10, 1);
     }
 
-    /* Tabellone Ottavi di Finale (Champions style: 8 SX -> 4 -> 2 -> 1 | COPPA | 1 <- 2 <- 4 <- 8 DX) */
+    /* Tabellone Ottavi di Finale (orizzontale a tutto schermo con zoom e pan persistenti) */
     :root {
       --ottavi-bg-image: none;
     }
 
     .ottavi-stage {
-      position: relative;
-      width: 100%;
-      min-height: 440px;
-      border-radius: 10px;
-      border: 1px solid rgba(56, 189, 248, 0.45);
+      display: none;
+    }
+
+    .ottavi-stage.is-fullscreen-lock {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      max-width: none;
+      min-height: 0;
+      border-radius: 0;
+      border: none;
+      padding: 0;
       background-color: #051024;
       background-image:
         radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.16), rgba(4, 12, 28, 0.92) 72%),
@@ -269,11 +277,13 @@
       background-size: cover, cover;
       background-position: center, center;
       background-repeat: no-repeat, no-repeat;
-      padding: 8px;
-      box-sizing: border-box;
       display: flex;
       flex-direction: column;
+      z-index: 99999;
       overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     .ottavi-rotator {
@@ -285,6 +295,7 @@
       flex-direction: column;
       box-sizing: border-box;
       writing-mode: horizontal-tb;
+      overflow: hidden;
     }
 
     .ottavi-topbar {
@@ -293,8 +304,14 @@
       justify-content: space-between;
       gap: 6px;
       margin-bottom: 5px;
-      z-index: 2;
+      z-index: 5;
       flex-shrink: 0;
+    }
+
+    .ottavi-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .ottavi-stage-title {
@@ -310,35 +327,69 @@
       white-space: nowrap;
     }
 
+    .ottavi-zoom-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      height: 24px;
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      background: rgba(7, 21, 44, 0.92);
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 0 7px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
     .ottavi-close-btn {
-      display: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       border: 1px solid rgba(251, 146, 60, 0.85);
       background: rgba(124, 45, 18, 0.95);
       color: #fff;
       font-family: inherit;
       font-size: 0.7rem;
       font-weight: 800;
-      padding: 3px 9px;
+      padding: 4px 10px;
       border-radius: 5px;
       cursor: pointer;
       white-space: nowrap;
     }
 
-    .ottavi-bracket {
+    .ottavi-viewport {
       flex: 1;
       min-height: 0;
       width: 100%;
+      position: relative;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .ottavi-canvas {
+      width: 100%;
+      height: 100%;
+      transform-origin: center center;
+      will-change: transform;
+    }
+
+    .ottavi-bracket {
+      width: 100%;
+      height: 100%;
       display: grid;
       grid-template-columns:
-        minmax(0, 1.25fr)
-        minmax(0, 1.1fr)
-        minmax(0, 1fr)
+        minmax(0, 1.2fr)
+        minmax(0, 1.05fr)
         minmax(0, 0.95fr)
-        minmax(58px, 0.85fr)
+        minmax(0, 0.9fr)
+        minmax(112px, 1.85fr)
+        minmax(0, 0.9fr)
         minmax(0, 0.95fr)
-        minmax(0, 1fr)
-        minmax(0, 1.1fr)
-        minmax(0, 1.25fr);
+        minmax(0, 1.05fr)
+        minmax(0, 1.2fr);
       gap: 3px;
       align-items: stretch;
       z-index: 2;
@@ -373,36 +424,36 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
-      padding: 1px;
+      gap: 6px;
+      padding: 4px;
       text-align: center;
       min-height: 0;
       height: 100%;
     }
 
     .ottavi-trophy {
-      width: 28px;
-      height: 28px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.95rem;
-      background: rgba(245, 158, 11, 0.18);
-      border: 1.5px solid rgba(251, 191, 36, 0.8);
-      box-shadow: 0 0 12px rgba(251, 191, 36, 0.3);
+      font-size: 1.15rem;
+      background: rgba(245, 158, 11, 0.2);
+      border: 2px solid rgba(251, 191, 36, 0.85);
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.35);
       flex-shrink: 0;
     }
 
     .ottavi-final-label {
-      font-size: 0.52rem;
+      font-size: 0.62rem;
       font-weight: 900;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       color: #fbbf24;
-      background: rgba(5, 16, 34, 0.88);
-      padding: 1px 4px;
-      border-radius: 3px;
+      background: rgba(5, 16, 34, 0.9);
+      padding: 2px 7px;
+      border-radius: 4px;
       flex-shrink: 0;
     }
 
@@ -429,11 +480,18 @@
     }
 
     .ottavi-slot.is-final {
-      height: auto;
-      max-height: 30px;
-      border-color: rgba(251, 191, 36, 0.85);
-      background: rgba(28, 18, 5, 0.92);
+      width: 100%;
+      height: 68px;
+      max-height: 92px;
+      border-width: 2px;
+      border-radius: 8px;
+      border-color: rgba(251, 191, 36, 0.95);
+      background: rgba(45, 28, 6, 0.95);
       color: #fef08a;
+      font-size: 0.88rem;
+      font-weight: 900;
+      padding: 6px 8px;
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.25);
     }
 
     .ottavi-slot:focus {
@@ -442,28 +500,9 @@
       background: rgba(12, 34, 66, 0.98);
     }
 
-    /* Overlay a tutto schermo bloccato */
-    .ottavi-stage.is-fullscreen-lock {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100dvh;
-      max-width: none;
-      min-height: 0;
-      border-radius: 0;
-      border: none;
-      padding: 0;
-      z-index: 99999;
-      overflow: hidden;
-      touch-action: none;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
-    .ottavi-stage.is-fullscreen-lock .ottavi-close-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+    .ottavi-slot.is-final:focus {
+      border-color: #fde047;
+      background: rgba(62, 38, 8, 0.98);
     }
 
     body.ottavi-lock-scroll {
@@ -701,17 +740,20 @@
       </button>
 
       <section id="panel-ottavi-finale-struttura" class="nav-panel hidden" aria-label="Ottavi di finale">
-        <div class="panel-header-bar">
-          <h2>Ottavi di finale</h2>
-        </div>
-        <div class="gironi-panel-body">
-          <div id="ottavi-stage" class="ottavi-stage">
-            <div id="ottavi-rotator" class="ottavi-rotator">
-              <div class="ottavi-topbar">
+        <div id="ottavi-stage" class="ottavi-stage">
+          <div id="ottavi-rotator" class="ottavi-rotator">
+            <div class="ottavi-topbar">
+              <div class="ottavi-topbar-left">
                 <span class="ottavi-stage-title">Ottavi di Finale · 8 SX vs 8 DX</span>
-                <button type="button" id="ottavi-close-btn" class="ottavi-close-btn">✕ Chiudi</button>
+                <button type="button" id="ottavi-zoom-out" class="ottavi-zoom-btn" aria-label="Riduci zoom">-</button>
+                <button type="button" id="ottavi-zoom-in" class="ottavi-zoom-btn" aria-label="Aumenta zoom">+</button>
               </div>
-              <div id="ottavi-bracket" class="ottavi-bracket"></div>
+              <button type="button" id="ottavi-close-btn" class="ottavi-close-btn">✕ Chiudi</button>
+            </div>
+            <div id="ottavi-viewport" class="ottavi-viewport">
+              <div id="ottavi-canvas" class="ottavi-canvas">
+                <div id="ottavi-bracket" class="ottavi-bracket"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -862,9 +904,13 @@
       const panelOttavi = document.getElementById("panel-ottavi-finale-struttura");
       const stageEl = document.getElementById("ottavi-stage");
       const rotatorEl = document.getElementById("ottavi-rotator");
+      const viewportEl = document.getElementById("ottavi-viewport");
+      const canvasEl = document.getElementById("ottavi-canvas");
       const bracketEl = document.getElementById("ottavi-bracket");
       const closeBtnEl = document.getElementById("ottavi-close-btn");
-      if (!btnOttavi || !panelOttavi || !stageEl || !rotatorEl || !bracketEl) return;
+      const zoomInBtn = document.getElementById("ottavi-zoom-in");
+      const zoomOutBtn = document.getElementById("ottavi-zoom-out");
+      if (!btnOttavi || !panelOttavi || !stageEl || !rotatorEl || !viewportEl || !canvasEl || !bracketEl) return;
 
       function loadBracket() {
         try {
@@ -916,8 +962,8 @@
 
       const centerBox = document.createElement("div");
       centerBox.className = "ottavi-center";
-      centerBox.innerHTML = `<div class="ottavi-trophy" aria-hidden="true">🏆</div><div class="ottavi-final-label">FINALE</div>`;
-      centerBox.appendChild(makeSlot("FINAL_WINNER", "Campione", "is-final"));
+      centerBox.innerHTML = `<div class="ottavi-trophy" aria-hidden="true">🏆</div><div class="ottavi-final-label">CAMPIONE</div>`;
+      centerBox.appendChild(makeSlot("FINAL_WINNER", "CAMPIONE", "is-final"));
 
       bracketEl.append(
         makeColumn(left8, false),
@@ -931,8 +977,145 @@
         makeColumn(right8, true)
       );
 
+      let scale = 1;
+      let panX = 0;
+      let panY = 0;
+      let isPortraitRotated = false;
+      const MIN_SCALE = 1;
+      const MAX_SCALE = 4;
+
+      function clampPan() {
+        const vw = viewportEl.clientWidth || 1;
+        const vh = viewportEl.clientHeight || 1;
+        const maxX = Math.max(0, ((scale - 1) * vw) / 2);
+        const maxY = Math.max(0, ((scale - 1) * vh) / 2);
+        panX = Math.min(maxX, Math.max(-maxX, panX));
+        panY = Math.min(maxY, Math.max(-maxY, panY));
+      }
+
+      function applyCanvasTransform() {
+        clampPan();
+        canvasEl.style.transform = `translate3d(${panX}px, ${panY}px, 0) scale(${scale})`;
+      }
+
+      function setZoom(nextScale) {
+        scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, Number(nextScale.toFixed(2))));
+        if (scale === 1) {
+          panX = 0;
+          panY = 0;
+        }
+        applyCanvasTransform();
+      }
+
+      if (zoomInBtn) {
+        zoomInBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          setZoom(scale + 0.4);
+        });
+      }
+
+      if (zoomOutBtn) {
+        zoomOutBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          setZoom(scale - 0.4);
+        });
+      }
+
+      function screenDeltaToCanvasDelta(screenDx, screenDy) {
+        if (isPortraitRotated) {
+          return {
+            dx: screenDy,
+            dy: -screenDx
+          };
+        }
+        return {
+          dx: screenDx,
+          dy: screenDy
+        };
+      }
+
+      let pinchStartDist = 0;
+      let pinchStartScale = 1;
+      let lastPinchCenter = null;
+      let isPanning = false;
+      let lastPanPoint = null;
+
+      function getTouchDistance(t1, t2) {
+        return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+      }
+
+      function getTouchCenter(t1, t2) {
+        return {
+          x: (t1.clientX + t2.clientX) / 2,
+          y: (t1.clientY + t2.clientY) / 2
+        };
+      }
+
+      viewportEl.addEventListener("touchstart", (e) => {
+        if (!stageEl.classList.contains("is-fullscreen-lock")) return;
+        if (e.touches.length === 2) {
+          e.preventDefault();
+          isPanning = false;
+          lastPanPoint = null;
+          pinchStartDist = getTouchDistance(e.touches[0], e.touches[1]);
+          pinchStartScale = scale;
+          lastPinchCenter = getTouchCenter(e.touches[0], e.touches[1]);
+        } else if (e.touches.length === 1 && scale > 1) {
+          isPanning = true;
+          lastPanPoint = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        }
+      }, { passive: false });
+
+      viewportEl.addEventListener("touchmove", (e) => {
+        if (!stageEl.classList.contains("is-fullscreen-lock")) return;
+        if (e.touches.length === 2 && pinchStartDist > 0) {
+          e.preventDefault();
+          const dist = getTouchDistance(e.touches[0], e.touches[1]);
+          const center = getTouchCenter(e.touches[0], e.touches[1]);
+          const nextScale = pinchStartScale * (dist / pinchStartDist);
+          scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, Number(nextScale.toFixed(2))));
+          if (lastPinchCenter) {
+            const delta = screenDeltaToCanvasDelta(
+              center.x - lastPinchCenter.x,
+              center.y - lastPinchCenter.y
+            );
+            panX += delta.dx;
+            panY += delta.dy;
+          }
+          lastPinchCenter = center;
+          applyCanvasTransform();
+        } else if (e.touches.length === 1 && isPanning && lastPanPoint && scale > 1) {
+          e.preventDefault();
+          const curX = e.touches[0].clientX;
+          const curY = e.touches[0].clientY;
+          const delta = screenDeltaToCanvasDelta(
+            curX - lastPanPoint.x,
+            curY - lastPanPoint.y
+          );
+          panX += delta.dx;
+          panY += delta.dy;
+          lastPanPoint = { x: curX, y: curY };
+          applyCanvasTransform();
+        }
+      }, { passive: false });
+
+      viewportEl.addEventListener("touchend", (e) => {
+        if (e.touches.length < 2) {
+          pinchStartDist = 0;
+          lastPinchCenter = null;
+        }
+        if (e.touches.length === 1 && scale > 1) {
+          isPanning = true;
+          lastPanPoint = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        } else if (e.touches.length === 0) {
+          isPanning = false;
+          lastPanPoint = null;
+        }
+      });
+
       function layoutFullscreenBracket() {
         if (!stageEl.classList.contains("is-fullscreen-lock")) {
+          isPortraitRotated = false;
           rotatorEl.style.position = "";
           rotatorEl.style.top = "";
           rotatorEl.style.left = "";
@@ -945,9 +1128,9 @@
 
         const vw = window.innerWidth;
         const vh = window.innerHeight;
-        const isPortrait = vh > vw;
+        isPortraitRotated = vh > vw;
 
-        if (isPortrait) {
+        if (isPortraitRotated) {
           rotatorEl.style.position = "absolute";
           rotatorEl.style.top = "50%";
           rotatorEl.style.left = "50%";
@@ -965,6 +1148,7 @@
           rotatorEl.style.transform = "none";
           rotatorEl.style.padding = "8px 12px";
         }
+        applyCanvasTransform();
       }
 
       function openFullscreenBracket() {
@@ -978,12 +1162,18 @@
       }
 
       function closeFullscreenBracket() {
+        scale = 1;
+        panX = 0;
+        panY = 0;
+        isPanning = false;
+        lastPanPoint = null;
+        applyCanvasTransform();
         stageEl.classList.remove("is-fullscreen-lock");
         document.body.classList.remove("ottavi-lock-scroll");
+        panelOttavi.classList.add("hidden");
         layoutFullscreenBracket();
-        const targetBody = panelOttavi.querySelector(".gironi-panel-body");
-        if (targetBody && stageEl.parentElement !== targetBody) {
-          targetBody.appendChild(stageEl);
+        if (stageEl.parentElement !== panelOttavi) {
+          panelOttavi.appendChild(stageEl);
         }
       }
 
@@ -992,25 +1182,11 @@
       });
 
       if (closeBtnEl) {
-        closeBtnEl.addEventListener("click", closeFullscreenBracket);
-      }
-
-      let lastTap = 0;
-      stageEl.addEventListener("touchend", (e) => {
-        if (!stageEl.classList.contains("is-fullscreen-lock")) return;
-        if (e.target && e.target.tagName === "INPUT") return;
-        const now = Date.now();
-        if (now - lastTap < 320) {
+        closeBtnEl.addEventListener("click", (e) => {
+          e.stopPropagation();
           closeFullscreenBracket();
-        }
-        lastTap = now;
-      });
-
-      stageEl.addEventListener("dblclick", (e) => {
-        if (!stageEl.classList.contains("is-fullscreen-lock")) return;
-        if (e.target && e.target.tagName === "INPUT") return;
-        closeFullscreenBracket();
-      });
+        });
+      }
 
       window.addEventListener("resize", layoutFullscreenBracket);
       window.addEventListener("orientationchange", () => setTimeout(layoutFullscreenBracket, 80));
