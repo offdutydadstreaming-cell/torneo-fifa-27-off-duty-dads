@@ -1,4 +1,173 @@
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Accesso Admin · TORNEO EA SPORTS FC 27</title>
+  <meta name="theme-color" content="#111827" />
+  <meta name="robots" content="noindex,nofollow" />
+  <style>
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      box-sizing: border-box;
+      background:
+        radial-gradient(circle at 50% 20%, rgba(56, 189, 248, 0.16), rgba(6, 18, 38, 0.96) 72%),
+        #061226;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    .admin-box {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(8, 23, 46, 0.95);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 14px;
+      padding: 24px 20px;
+      box-sizing: border-box;
+    }
+
+    .admin-title {
+      margin: 0 0 8px;
+      font-size: 1.35rem;
+      font-weight: 900;
+    }
+
+    .admin-sub {
+      margin: 0 0 18px;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .field input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 11px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: rgba(15, 23, 42, 0.95);
+      color: #fff;
+      font-size: 0.95rem;
+    }
+
+    .btn-main {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 9px;
+      background: #0284c7;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      margin-bottom: 10px;
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      box-sizing: border-box;
+    }
+
+    .btn-go {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 9px;
+      background: #22c55e;
+      color: #052e16;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      margin-bottom: 10px;
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      box-sizing: border-box;
+    }
+
+    .btn-out {
+      width: 100%;
+      padding: 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(248, 113, 113, 0.6);
+      background: rgba(127, 29, 29, 0.45);
+      color: #fecaca;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .msg {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      display: none;
+    }
+
+    .msg.show {
+      display: block;
+    }
+
+    .msg.ok {
+      background: rgba(20, 83, 45, 0.6);
+      border: 1px solid rgba(74, 222, 128, 0.5);
+      color: #bbf7d0;
+    }
+
+    .msg.err {
+      background: rgba(127, 29, 29, 0.6);
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      color: #fecaca;
+    }
+
+    #logged-box {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <main class="admin-box">
+    <h1 class="admin-title">Accesso Admin</h1>
+    <p class="admin-sub">Accedi con l'account amministratore per sbloccare il sito.</p>
+
+    <form id="login-form">
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" required autocomplete="username" placeholder="flavio.university7@gmail.com" />
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" required autocomplete="current-password" placeholder="Password" />
+      </div>
+      <button type="submit" id="btn-submit" class="btn-main">Accedi</button>
+    </form>
+
+    <div id="logged-box">
+      <p id="logged-email" style="margin: 0 0 14px; font-weight: 700; color: #38bdf8;"></p>
+      <a href="./index.html" class="btn-go">Apri il sito sbloccato</a>
+      <button type="button" id="btn-logout" class="btn-out">Esci</button>
+    </div>
+
+    <div id="msg" class="msg"></div>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script>
     (() => {
@@ -12,50 +181,76 @@
         appId: "1:325810974810:web:6e2cc03779eb609c276863"
       };
 
-      const ALLOWED_ADMIN_EMAILS = [
-        "flavio.university7@gmail.com"
-      ].map((e) => e.trim().toLowerCase());
+      const ADMIN_EMAIL = "flavio.university7@gmail.com";
 
       if (!firebase.apps.length) {
         firebase.initializeApp(firebaseConfig);
       }
       const auth = firebase.auth();
 
-      function applyAdminState(user) {
-        const isAdmin = Boolean(
-          user &&
-          user.email &&
-          ALLOWED_ADMIN_EMAILS.includes(user.email.trim().toLowerCase())
-        );
+      const form = document.getElementById("login-form");
+      const loggedBox = document.getElementById("logged-box");
+      const loggedEmail = document.getElementById("logged-email");
+      const msgEl = document.getElementById("msg");
+      const btnSubmit = document.getElementById("btn-submit");
+      const btnLogout = document.getElementById("btn-logout");
 
-        document.body.classList.toggle("is-admin-authenticated", isAdmin);
-        window.__isTorneoAdmin = isAdmin;
-        window.__isAdminAuthenticated = isAdmin;
-
-        document.querySelectorAll(".admin-only, [data-admin-only='true']").forEach((el) => {
-          if (el.tagName === "SECTION") {
-            if (!isAdmin) el.classList.add("hidden");
-            el.style.display = isAdmin ? "" : "none";
-          } else {
-            el.style.display = isAdmin ? "" : "none";
-          }
-        });
-
-        window.dispatchEvent(new CustomEvent("torneo-admin-auth-change", {
-          detail: { isAdmin, email: isAdmin ? user.email : "" }
-        }));
+      function showMsg(text, isOk) {
+        msgEl.textContent = text;
+        msgEl.className = "msg show " + (isOk ? "ok" : "err");
       }
 
-      document.addEventListener("click", (event) => {
-        const adminGuardedEl = event.target.closest(".admin-only, [data-admin-only='true']");
-        if (adminGuardedEl && !window.__isTorneoAdmin) {
-          event.preventDefault();
-          event.stopPropagation();
+      auth.onAuthStateChanged(async (user) => {
+        if (!user) {
+          form.style.display = "block";
+          loggedBox.style.display = "none";
+          return;
         }
-      }, true);
 
-      auth.onAuthStateChanged((user) => {
-        applyAdminState(user);
+        const email = (user.email || "").trim().toLowerCase();
+        if (email !== ADMIN_EMAIL) {
+          await auth.signOut();
+          form.style.display = "block";
+          loggedBox.style.display = "none";
+          showMsg("Account non autorizzato.", false);
+          return;
+        }
+
+        form.style.display = "none";
+        loggedBox.style.display = "block";
+        loggedEmail.textContent = "Connesso come: " + user.email;
+        showMsg("Accesso confermato. Clicca 'Apri il sito sbloccato'.", true);
+      });
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        msgEl.className = "msg";
+        const email = document.getElementById("email").value.trim().toLowerCase();
+        const password = document.getElementById("password").value;
+
+        if (email !== ADMIN_EMAIL) {
+          showMsg("Email admin non valida.", false);
+          return;
+        }
+
+        btnSubmit.disabled = true;
+        btnSubmit.textContent = "Accesso...";
+        try {
+          await auth.signInWithEmailAndPassword(email, password);
+          document.getElementById("password").value = "";
+        } catch (err) {
+          showMsg("Email o password errati.", false);
+        } finally {
+          btnSubmit.disabled = false;
+          btnSubmit.textContent = "Accedi";
+        }
+      });
+
+      btnLogout.addEventListener("click", async () => {
+        await auth.signOut();
+        showMsg("Disconnesso.", true);
       });
     })();
   </script>
+</body>
+</html>

@@ -759,7 +759,7 @@
     })();
   </script>
 
-  <!-- Stato autenticazione Firebase Admin (sincronizzato con dati-sensibili.html) -->
+  <!-- Stato autenticazione Firebase Admin (monta/smonta dinamicamente i link admin) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script>
@@ -783,6 +783,40 @@
       }
       const auth = firebase.auth();
 
+      const ADMIN_LINKS_CONTAINER_ID = "torneo-dynamic-admin-pages";
+
+      function removeAdminPageLinks() {
+        const existing = document.getElementById(ADMIN_LINKS_CONTAINER_ID);
+        if (existing) existing.remove();
+      }
+
+      function mountAdminPageLinks() {
+        if (document.getElementById(ADMIN_LINKS_CONTAINER_ID)) return;
+
+        const navStack = document.querySelector(".home-nav-stack");
+        if (!navStack) return;
+
+        const box = document.createElement("div");
+        box.id = ADMIN_LINKS_CONTAINER_ID;
+        box.style.cssText = "display:flex;flex-direction:column;gap:8px;width:100%;margin-top:4px;";
+
+        const datiLink = document.createElement("a");
+        datiLink.href = "./dati sensibili.html";
+        datiLink.className = "home-nav-btn";
+        datiLink.style.cssText = "display:flex;align-items:center;justify-content:space-between;width:100%;box-sizing:border-box;text-decoration:none;";
+        datiLink.innerHTML = '<span>Dati Sensibili</span><span class="home-nav-indicator" aria-hidden="true">▸</span>';
+
+        const bigliettiLink = document.createElement("a");
+        bigliettiLink.href = "./gestione admin biglietti.html";
+        bigliettiLink.className = "home-nav-btn";
+        bigliettiLink.style.cssText = "display:flex;align-items:center;justify-content:space-between;width:100%;box-sizing:border-box;text-decoration:none;";
+        bigliettiLink.innerHTML = '<span>Gestione Admin Biglietti</span><span class="home-nav-indicator" aria-hidden="true">▸</span>';
+
+        box.appendChild(datiLink);
+        box.appendChild(bigliettiLink);
+        navStack.appendChild(box);
+      }
+
       function applyAdminState(user) {
         const isAdmin = Boolean(
           user &&
@@ -793,7 +827,10 @@
         window.__isTorneoAdmin = isAdmin;
         window.__isAdminAuthenticated = isAdmin;
 
-        if (!isAdmin) {
+        if (isAdmin) {
+          mountAdminPageLinks();
+        } else {
+          removeAdminPageLinks();
           const adminTicketsBtn = document.getElementById("btn-nav-admin-biglietti");
           const adminTicketsPanel = document.getElementById("panel-admin-biglietti");
           if (adminTicketsBtn) adminTicketsBtn.setAttribute("aria-expanded", "false");
