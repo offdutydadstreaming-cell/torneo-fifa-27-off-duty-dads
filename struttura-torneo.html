@@ -529,251 +529,146 @@
       height: 100dvh !important;
     }
 
-/* Schermata Campione verticale a tutto schermo */
-  .campione-fullscreen {
-    position: fixed;
-    inset: 0;
-    width: 100vw;
-    height: 100dvh;
-    z-index: 999999;
-    background-color: #050d1c;
-    background-image:
-      radial-gradient(circle at 50% 25%, rgba(250, 204, 21, 0.16), rgba(5, 13, 28, 0.78) 68%),
-      linear-gradient(rgba(5, 13, 28, 0.48), rgba(5, 13, 28, 0.78)),
-      url("sfondo\ coppa.jpg");
-    background-size: cover, cover, cover;
-    background-position: center, center, center;
-    background-repeat: no-repeat, no-repeat, no-repeat;
-    color: #ffffff;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    align-items: center;
-    padding: 16px 14px 20px 14px;
-    box-sizing: border-box;
-    overflow-y: auto;
-  }
-
-  .campione-fullscreen.hidden {
-    display: none !important;
-  }
-
-  .campione-fx-layer {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    overflow: hidden;
-  }
-
-  .campione-fireworks-layer {
-    z-index: 1;
-  }
-
-  .campione-confetti-layer {
-    z-index: 2;
-  }
-
-  .campione-topbar {
-    position: relative;
-    z-index: 4;
-    width: 100%;
-    max-width: 480px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-
-  .campione-badge {
-    font-size: 0.75rem;
-    font-weight: 900;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: #facc15;
-    background: rgba(5, 16, 34, 0.75);
-    padding: 6px 10px;
-    border-radius: 999px;
-    border: 1px solid rgba(250, 204, 21, 0.35);
-  }
-
-  .campione-close-btn {
-    padding: 8px 15px;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    background: rgba(15, 23, 42, 0.92);
-    color: #ffffff;
-    font-weight: 800;
-    font-size: 0.8rem;
-    cursor: pointer;
-  }
-
-  .campione-center-stage {
-    position: relative;
-    z-index: 3;
-    width: 100%;
-    max-width: 480px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 14px;
-    margin: auto 0;
-    padding: 8px 0;
-  }
-
-  .campione-name-animated {
-    font-size: clamp(34px, 9.5vw, 54px);
-    font-weight: 900;
-    line-height: 1.08;
-    color: #ffffff;
-    text-shadow:
-      0 0 18px rgba(250, 204, 21, 0.35),
-      0 6px 24px rgba(0, 0, 0, 0.85);
-    animation: campioneGentleMove 2.6s ease-in-out infinite;
-    word-break: break-word;
-  }
-
-  .campione-trophy-img {
-    width: min(250px, 66vw);
-    max-height: 36dvh;
-    height: auto;
-    object-fit: contain;
-    display: block;
-    margin: 2px auto;
-    filter: drop-shadow(0 12px 28px rgba(250, 204, 21, 0.45));
-    animation: campioneTrophyPulse 3.2s ease-in-out infinite;
-  }
-
-  .campione-edit-box {
-    position: relative;
-    z-index: 4;
-    width: 100%;
-    max-width: 440px;
-    background: rgba(8, 23, 46, 0.9);
-    border: 1px solid rgba(56, 189, 248, 0.4);
-    border-radius: 12px;
-    padding: 10px 12px;
-    backdrop-filter: blur(4px);
-  }
-
-  @keyframes campioneGentleMove {
-    0%, 100% {
-      transform: translateY(0px) scale(1);
+    /* Schermata Campione verticale a tutto schermo (9:16) */
+    .campione-fullscreen {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      z-index: 999999;
+      background-color: #050d1c;
+      background-image:
+        radial-gradient(circle at 50% 28%, rgba(250, 204, 21, 0.2), rgba(5, 13, 28, 0.82) 72%),
+        linear-gradient(rgba(5, 13, 28, 0.45), rgba(5, 13, 28, 0.78)),
+        url("./sfondo%20coppa.jpg");
+      background-size: cover, cover, cover;
+      background-position: center, center, center;
+      background-repeat: no-repeat, no-repeat, no-repeat;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 14px 28px 14px;
+      box-sizing: border-box;
+      overflow: hidden;
     }
-    50% {
-      transform: translateY(-8px) scale(1.03);
-    }
-  }
 
-  @keyframes campioneTrophyPulse {
-    0%, 100% {
-      transform: scale(1);
+    .campione-fullscreen.hidden {
+      display: none !important;
     }
-    50% {
-      transform: scale(1.025);
-    }
-  }
 
-  @keyframes campioneConfettiFall {
-    0% {
-      transform: translate3d(0, -10vh, 0) rotate(0deg);
-      opacity: 0.98;
+    .campione-fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
     }
-    50% {
-      transform: translate3d(var(--drift-mid, 25px), 52vh, 0) rotate(360deg);
-      opacity: 0.92;
-    }
-    100% {
-      transform: translate3d(var(--drift-end, -25px), 112vh, 0) rotate(720deg);
-      opacity: 0.15;
-    }
-  }
 
-  @keyframes campioneSparkBurst {
-    0% {
-      transform: translate(-50%, -50%) translate3d(0, 0, 0) scale(0.35);
-      opacity: 1;
+    .campione-topbar {
+      position: relative;
+      z-index: 4;
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
-    70% {
-      opacity: 0.95;
+
+    .campione-badge {
+      font-size: 0.75rem;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #facc15;
+      background: rgba(5, 16, 34, 0.78);
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(250, 204, 21, 0.4);
     }
-    100% {
-      transform: translate(-50%, -50%) translate3d(var(--tx, 60px), var(--ty, -60px), 0) scale(0.1);
-      opacity: 0;
+
+    .campione-close-btn {
+      padding: 8px 15px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.8rem;
+      cursor: pointer;
     }
-  }
-</style>
+
+    .campione-center-stage {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 18px;
+      margin: auto 0;
+    }
+
+    .campione-name-animated {
+      font-size: clamp(36px, 10vw, 56px);
+      font-weight: 900;
+      line-height: 1.08;
+      color: #ffffff;
+      text-shadow:
+        0 0 20px rgba(250, 204, 21, 0.45),
+        0 6px 24px rgba(0, 0, 0, 0.9);
+      animation: campioneGentleMove 2.6s ease-in-out infinite;
+      cursor: text;
+      outline: none;
+      border-bottom: 2px dashed rgba(250, 204, 21, 0.55);
+      padding: 4px 10px;
+      border-radius: 8px;
+      min-width: 140px;
+      word-break: break-word;
+    }
+
+    .campione-name-animated:focus {
+      animation: none;
+      background: rgba(5, 16, 34, 0.65);
+      border-bottom-style: solid;
+      border-bottom-color: #facc15;
+    }
+
+    .campione-trophy-img {
+      width: min(260px, 68vw);
+      max-height: 40dvh;
+      height: auto;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+      filter: drop-shadow(0 14px 30px rgba(250, 204, 21, 0.45));
+      animation: campioneTrophyPulse 3.2s ease-in-out infinite;
+    }
+
+    @keyframes campioneGentleMove {
+      0%, 100% {
+        transform: translateY(0px) scale(1);
+      }
+      50% {
+        transform: translateY(-8px) scale(1.03);
+      }
+    }
+
+    @keyframes campioneTrophyPulse {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.025);
+      }
+    }
   </style>
 </head>
-<script>
-    (() => {
-      const STORAGE_KEY = "fifa27_gironi_direct_edit_v1";
-      const gridEl = document.getElementById("groups-grid");
-      if (!gridEl) return;
-
-      let saved = {};
-      try {
-        saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-      } catch (_) {
-        saved = {};
-      }
-
-      let isSyncing = false;
-
-      function saveState() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
-        } catch (_) {}
-      }
-
-      function getGroupId(table, index) {
-        const card = table.closest("[data-group], [id], .group-card, .girone-card");
-        return card?.dataset?.group || card?.id || table.id || `girone_${index}`;
-      }
-
-      function makeTablesEditable() {
-        if (isSyncing) return;
-        const tables = gridEl.querySelectorAll("table");
-        if (!tables.length) return;
-
-        isSyncing = true;
-        tables.forEach((table, tIdx) => {
-          const gId = getGroupId(table, tIdx);
-          const rows = table.querySelectorAll("tbody tr");
-
-          rows.forEach((tr, rIdx) => {
-            const cells = tr.querySelectorAll("td");
-            cells.forEach((td, cIdx) => {
-              if (td.querySelector("input, select, button")) return;
-
-              const cellKey = `${gId}_r${rIdx}_c${cIdx}`;
-              if (saved[cellKey] !== undefined && td.textContent !== saved[cellKey]) {
-                td.textContent = saved[cellKey];
-              }
-
-              td.setAttribute("contenteditable", "true");
-              td.setAttribute("spellcheck", "false");
-
-              if (!td.dataset.editBound) {
-                td.dataset.editBound = "1";
-                td.addEventListener("input", () => {
-                  saved[cellKey] = td.textContent;
-                  saveState();
-                });
-              }
-            });
-          });
-        });
-        isSyncing = false;
-      }
-
-      const observer = new MutationObserver(() => makeTablesEditable());
-      observer.observe(gridEl, { childList: true, subtree: true });
-      makeTablesEditable();
-    })();
-  </script>
 <body>
   <header class="top-header">
     <div class="admin-bar">
@@ -1021,7 +916,7 @@
         </div>
       </section>
 
-      <!-- 6. Campione (dopo Ottavi di finale, apre schermata verticale a tutto schermo) -->
+      <!-- 6. Campione -->
       <button
         type="button"
         id="btn-open-campione-screen"
@@ -1033,7 +928,7 @@
     </section>
   </header>
 
-  <!-- Schermata Campione a tutto schermo in verticale -->
+  <!-- Schermata Campione unica a tutto schermo -->
   <div
     id="campione-fullscreen-screen"
     class="campione-fullscreen hidden"
@@ -1041,7 +936,7 @@
     aria-modal="true"
     aria-label="Campione del torneo"
   >
-    <div id="campione-confetti-loop" class="campione-confetti-layer" aria-hidden="true"></div>
+    <canvas id="campione-fx-canvas" class="campione-fx-canvas" aria-hidden="true"></canvas>
 
     <div class="campione-topbar">
       <span class="campione-badge">CAMPIONE · TORNEO FIFA 27</span>
@@ -1051,35 +946,90 @@
     </div>
 
     <div class="campione-center-stage">
-      <div id="campione-display-name" class="campione-name-animated">
-        [DA ASSEGNARE]
-      </div>
+      <div
+        id="campione-display-name"
+        class="campione-name-animated"
+        contenteditable="true"
+        spellcheck="false"
+        title="Tocca per modificare il nome"
+      >[DA ASSEGNARE]</div>
+
       <img
         id="campione-cup-png"
-        src="./coppa-campione.png"
+        src="coppa off duty.png"
         alt="Coppa Campione"
         class="campione-trophy-img"
       />
     </div>
-
-    <div class="campione-edit-box">
-      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-        <input
-          type="text"
-          id="campione-name-input"
-          placeholder="Scrivi o modifica il nome del campione..."
-          style="flex: 1 1 190px; padding: 9px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25); background: #0f2648; color: #ffffff; font-size: 14px;"
-        />
-        <button type="button" id="btn-save-campione-screen" class="btn-save" style="padding: 9px 14px; font-size: 13px; cursor: pointer;">
-          Salva
-        </button>
-      </div>
-      <div id="campione-save-msg" style="margin-top: 6px; font-size: 12px; color: #38bdf8; min-height: 16px;"></div>
-    </div>
   </div>
-
   <script src="app.js"></script>
   <script>
+    (() => {
+      const STORAGE_KEY = "fifa27_gironi_direct_edit_v1";
+      const gridEl = document.getElementById("groups-grid");
+      if (!gridEl) return;
+
+      let saved = {};
+      try {
+        saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      } catch (_) {
+        saved = {};
+      }
+
+      let isSyncing = false;
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+        } catch (_) {}
+      }
+
+      function getGroupId(table, index) {
+        const card = table.closest("[data-group], [id], .group-card, .girone-card");
+        return card?.dataset?.group || card?.id || table.id || `girone_${index}`;
+      }
+
+      function makeTablesEditable() {
+        if (isSyncing) return;
+        const tables = gridEl.querySelectorAll("table");
+        if (!tables.length) return;
+
+        isSyncing = true;
+        tables.forEach((table, tIdx) => {
+          const gId = getGroupId(table, tIdx);
+          const rows = table.querySelectorAll("tbody tr");
+
+          rows.forEach((tr, rIdx) => {
+            const cells = tr.querySelectorAll("td");
+            cells.forEach((td, cIdx) => {
+              if (td.querySelector("input, select, button")) return;
+
+              const cellKey = `${gId}_r${rIdx}_c${cIdx}`;
+              if (saved[cellKey] !== undefined && td.textContent !== saved[cellKey]) {
+                td.textContent = saved[cellKey];
+              }
+
+              td.setAttribute("contenteditable", "true");
+              td.setAttribute("spellcheck", "false");
+
+              if (!td.dataset.editBound) {
+                td.dataset.editBound = "1";
+                td.addEventListener("input", () => {
+                  saved[cellKey] = td.textContent;
+                  saveState();
+                });
+              }
+            });
+          });
+        });
+        isSyncing = false;
+      }
+
+      const observer = new MutationObserver(() => makeTablesEditable());
+      observer.observe(gridEl, { childList: true, subtree: true });
+      makeTablesEditable();
+    })();
+
     (() => {
       const STORAGE_KEY = "fifa27_turno_incrociato_v1";
       const TOTAL_MATCHES = 25;
@@ -1528,128 +1478,321 @@
       const btnOpen = document.getElementById("btn-open-campione-screen");
       const btnClose = document.getElementById("btn-close-campione-screen");
       const screenEl = document.getElementById("campione-fullscreen-screen");
-      const confettiBox = document.getElementById("campione-confetti-loop");
-      const nameDisplay = document.getElementById("campione-display-name");
-      const nameInput = document.getElementById("campione-name-input");
-      const btnSave = document.getElementById("btn-save-campione-screen");
-      const saveMsg = document.getElementById("campione-save-msg");
+      const nameEl = document.getElementById("campione-display-name");
+      const canvas = document.getElementById("campione-fx-canvas");
+      const ctx = canvas && canvas.getContext ? canvas.getContext("2d") : null;
 
-      const colors = ["#facc15", "#22c55e", "#38bdf8", "#f97316", "#ec4899", "#a855f7"];
-      let confettiTimer = null;
+      if (!screenEl) return;
 
-      function applyChampionName(val) {
-        const clean = String(val || "").trim() || "[DA ASSEGNARE]";
-        if (nameDisplay) nameDisplay.textContent = clean;
-        if (nameInput && clean !== "[DA ASSEGNARE]") nameInput.value = clean;
+      const confettiColors = ["#facc15", "#22c55e", "#38bdf8", "#fb923c", "#f472b6", "#c084fc", "#f87171"];
+      const fireworkColors = [
+        ["#facc15", "#fef08a", "#fb923c"],
+        ["#38bdf8", "#bae6fd", "#818cf8"],
+        ["#4ade80", "#bbf7d0", "#facc15"],
+        ["#f472b6", "#fbcfe8", "#38bdf8"],
+        ["#fb7185", "#fde047", "#fb923c"],
+        ["#c084fc", "#e9d5ff", "#38bdf8"],
+        ["#2dd4bf", "#99f6e4", "#facc15"],
+        ["#fb923c", "#fed7aa", "#f472b6"]
+      ];
+
+      // 8 spari in loop distribuiti per lo schermo verticale 9:16
+      const spots916 = [
+        { x: 0.16, y: 0.15 },
+        { x: 0.84, y: 0.15 },
+        { x: 0.50, y: 0.11 },
+        { x: 0.14, y: 0.35 },
+        { x: 0.86, y: 0.36 },
+        { x: 0.22, y: 0.56 },
+        { x: 0.78, y: 0.57 },
+        { x: 0.50, y: 0.26 }
+      ];
+
+      let rafId = null;
+      let lastTime = 0;
+      let fireworkTimerAcc = 0;
+      let spotCursor = 0;
+      let confettiList = [];
+      let sparksList = [];
+      let saveTimeout = null;
+
+      function getViewportSize() {
+        const w = window.innerWidth || document.documentElement.clientWidth || 390;
+        const h = window.innerHeight || document.documentElement.clientHeight || 844;
+        return { w: Math.max(200, w), h: Math.max(300, h) };
       }
 
-      function emitConfetti() {
-        if (!confettiBox) return;
-        for (let i = 0; i < 16; i++) {
-          const piece = document.createElement("span");
-          const size = 7 + Math.random() * 8;
-          const leftPos = Math.random() * 100;
-          const fallSec = 2.6 + Math.random() * 2.2;
-          const driftX = (Math.random() - 0.5) * 150;
-          const rotDeg = (Math.random() > 0.5 ? 1 : -1) * (360 + Math.random() * 540);
+      function getCleanName() {
+        if (!nameEl) return "[DA ASSEGNARE]";
+        const raw = (nameEl.textContent || "").replace(/\s+/g, " ").trim();
+        return raw || "[DA ASSEGNARE]";
+      }
 
-          piece.style.position = "absolute";
-          piece.style.top = "-18px";
-          piece.style.left = leftPos + "%";
-          piece.style.width = size + "px";
-          piece.style.height = (size * 0.65) + "px";
-          piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-          piece.style.borderRadius = "2px";
-          piece.style.opacity = "0.95";
-          piece.style.transition = `transform ${fallSec}s linear, opacity ${fallSec}s ease-in`;
+      function setDisplayName(val) {
+        if (!nameEl) return;
+        const clean = String(val || "").replace(/\s+/g, " ").trim() || "[DA ASSEGNARE]";
+        if (nameEl.textContent !== clean) {
+          nameEl.textContent = clean;
+        }
+      }
 
-          confettiBox.appendChild(piece);
+      async function persistChampionName(val) {
+        const clean = String(val || "").replace(/\s+/g, " ").trim();
+        if (!clean || clean === "[DA ASSEGNARE]") return;
 
-          requestAnimationFrame(() => {
-            piece.style.transform = `translate3d(${driftX}px, 108vh, 0) rotate(${rotDeg}deg)`;
-            piece.style.opacity = "0.25";
+        try {
+          localStorage.setItem(CHAMPION_KEY, clean);
+        } catch (_) {}
+
+        try {
+          await fetch(CHAMPION_DB_URL, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name: clean, updatedAt: new Date().toISOString() })
           });
+        } catch (_) {}
+      }
 
-          setTimeout(() => {
-            if (piece.parentNode) piece.parentNode.removeChild(piece);
-          }, fallSec * 1000 + 150);
+      if (nameEl) {
+        nameEl.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            nameEl.blur();
+          }
+        });
+
+        nameEl.addEventListener("input", () => {
+          clearTimeout(saveTimeout);
+          const current = getCleanName();
+          saveTimeout = setTimeout(() => persistChampionName(current), 350);
+        });
+
+        nameEl.addEventListener("blur", () => {
+          const current = getCleanName();
+          setDisplayName(current);
+          persistChampionName(current);
+        });
+      }
+
+      function resizeCanvas() {
+        if (!canvas || !ctx) return;
+        const { w, h } = getViewportSize();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.style.width = w + "px";
+        canvas.style.height = h + "px";
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function makeConfetto(randomY = false) {
+        const { w, h } = getViewportSize();
+        const isPortrait = h >= w;
+        const size = isPortrait ? (8 + Math.random() * 8) : (7 + Math.random() * 7);
+        return {
+          x: Math.random() * w,
+          y: randomY ? Math.random() * h : -15 - Math.random() * 60,
+          w: size,
+          h: size * (0.55 + Math.random() * 0.65),
+          vy: (isPortrait ? 95 : 110) + Math.random() * 115,
+          vx: (Math.random() - 0.5) * 45,
+          swayPhase: Math.random() * Math.PI * 2,
+          swaySpeed: 2 + Math.random() * 2.5,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 7,
+          color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+          circle: Math.random() < 0.25
+        };
+      }
+
+      function spawnFireworkBurst() {
+        const { w, h } = getViewportSize();
+        const isPortrait = h >= w;
+        const spot = spots916[spotCursor % spots916.length];
+        const palette = fireworkColors[spotCursor % fireworkColors.length];
+        spotCursor += 1;
+
+        const cx = spot.x * w + (Math.random() - 0.5) * 24;
+        const cy = spot.y * h + (Math.random() - 0.5) * 24;
+        const count = isPortrait ? 24 : 28;
+        const baseSpeed = isPortrait ? (95 + Math.random() * 65) : (120 + Math.random() * 85);
+
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+          const speed = baseSpeed * (0.65 + Math.random() * 0.45);
+          sparksList.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            life: 0,
+            maxLife: 0.95 + Math.random() * 0.4,
+            size: 3.2 + Math.random() * 2.8,
+            color: palette[i % palette.length]
+          });
         }
       }
 
-      function startConfettiLoop() {
-        if (confettiTimer) return;
-        if (confettiBox) confettiBox.innerHTML = "";
-        emitConfetti();
-        confettiTimer = setInterval(emitConfetti, 360);
-      }
+      function initParticles() {
+        const { w, h } = getViewportSize();
+        const isPortrait = h >= w;
+        const totalConfetti = isPortrait ? 135 : 100;
 
-      function stopConfettiLoop() {
-        if (confettiTimer) {
-          clearInterval(confettiTimer);
-          confettiTimer = null;
+        confettiList = [];
+        sparksList = [];
+        spotCursor = 0;
+        fireworkTimerAcc = 0;
+
+        for (let i = 0; i < totalConfetti; i++) {
+          confettiList.push(makeConfetto(true));
         }
-        if (confettiBox) confettiBox.innerHTML = "";
+
+        spawnFireworkBurst();
+        spawnFireworkBurst();
+        spawnFireworkBurst();
       }
 
-      function openChampionScreen() {
-        if (!screenEl) return;
+      function renderFrame(now) {
+        if (!screenEl || screenEl.classList.contains("hidden")) {
+          rafId = null;
+          return;
+        }
+
+        if (!lastTime) lastTime = now;
+        const dt = Math.min(Math.max((now - lastTime) / 1000, 0.001), 0.05);
+        lastTime = now;
+
+        const { w, h } = getViewportSize();
+
+        if (ctx) {
+          ctx.clearRect(0, 0, w, h);
+
+          fireworkTimerAcc += dt;
+          if (fireworkTimerAcc >= 0.42) {
+            fireworkTimerAcc = 0;
+            spawnFireworkBurst();
+          }
+
+          for (let i = sparksList.length - 1; i >= 0; i--) {
+            const s = sparksList[i];
+            s.life += dt;
+            if (s.life >= s.maxLife) {
+              sparksList.splice(i, 1);
+              continue;
+            }
+            s.vy += 125 * dt;
+            s.x += s.vx * dt;
+            s.y += s.vy * dt;
+
+            const alpha = Math.max(0, 1 - s.life / s.maxLife);
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = s.color;
+            ctx.shadowColor = s.color;
+            ctx.shadowBlur = 10;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          for (let j = 0; j < confettiList.length; j++) {
+            const c = confettiList[j];
+            c.swayPhase += c.swaySpeed * dt;
+            c.x += (c.vx + Math.sin(c.swayPhase) * 38) * dt;
+            c.y += c.vy * dt;
+            c.rot += c.vRot * dt;
+
+            if (c.y > h + 24 || c.x < -30 || c.x > w + 30) {
+              confettiList[j] = makeConfetto(false);
+              continue;
+            }
+
+            ctx.save();
+            ctx.translate(c.x, c.y);
+            ctx.rotate(c.rot);
+            ctx.fillStyle = c.color;
+            if (c.circle) {
+              ctx.beginPath();
+              ctx.arc(0, 0, c.w * 0.5, 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              ctx.fillRect(-c.w * 0.5, -c.h * 0.5, c.w, c.h);
+            }
+            ctx.restore();
+          }
+        }
+
+        rafId = requestAnimationFrame(renderFrame);
+      }
+
+      function startEffects() {
+        stopEffects();
+        resizeCanvas();
+        initParticles();
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(renderFrame);
+      }
+
+      function stopEffects() {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        if (ctx && canvas) {
+          const { w, h } = getViewportSize();
+          ctx.clearRect(0, 0, w, h);
+        }
+      }
+
+      function openChampion() {
         screenEl.classList.remove("hidden");
         document.body.style.overflow = "hidden";
-        startConfettiLoop();
+        startEffects();
       }
 
-      function closeChampionScreen() {
-        if (!screenEl) return;
+      function closeChampion() {
         screenEl.classList.add("hidden");
         document.body.style.overflow = "";
-        stopConfettiLoop();
+        stopEffects();
       }
 
-      if (btnOpen) btnOpen.addEventListener("click", openChampionScreen);
-      if (btnClose) btnClose.addEventListener("click", closeChampionScreen);
+      if (btnOpen) {
+        btnOpen.addEventListener("click", (e) => {
+          e.preventDefault();
+          openChampion();
+        });
+      }
+
+      if (btnClose) {
+        btnClose.addEventListener("click", (e) => {
+          e.preventDefault();
+          closeChampion();
+        });
+      }
+
+      window.addEventListener("resize", () => {
+        if (!screenEl.classList.contains("hidden")) {
+          resizeCanvas();
+        }
+      });
 
       try {
-        const localVal = localStorage.getItem(CHAMPION_KEY);
-        if (localVal) applyChampionName(localVal);
+        const savedLocal = localStorage.getItem(CHAMPION_KEY);
+        if (savedLocal) setDisplayName(savedLocal);
       } catch (_) {}
 
       fetch(CHAMPION_DB_URL, { cache: "no-store" })
         .then((r) => (r.ok ? r.json() : null))
         .then((data) => {
           if (data && typeof data.name === "string" && data.name.trim()) {
-            applyChampionName(data.name.trim());
+            setDisplayName(data.name.trim());
             try {
               localStorage.setItem(CHAMPION_KEY, data.name.trim());
             } catch (_) {}
           }
         })
         .catch(() => {});
-
-      if (btnSave) {
-        btnSave.addEventListener("click", async () => {
-          const val = (nameInput ? nameInput.value : "").trim();
-          if (!val) return;
-
-          applyChampionName(val);
-          try {
-            localStorage.setItem(CHAMPION_KEY, val);
-          } catch (_) {}
-
-          if (saveMsg) saveMsg.textContent = "Salvataggio in corso...";
-
-          try {
-            const res = await fetch(CHAMPION_DB_URL, {
-              method: "PUT",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ name: val, updatedAt: new Date().toISOString() })
-            });
-            if (!res.ok) throw new Error("HTTP " + res.status);
-            if (saveMsg) saveMsg.textContent = "Campione salvato!";
-          } catch (err) {
-            if (saveMsg) saveMsg.textContent = "Salvato in locale (" + err.message + ")";
-          }
-        });
-      }
     })();
   </script>
 </body>
