@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TORNEO EA SPORTS FC 27 · OFF DUTY DADS</title>
   <meta name="theme-color" content="#111827" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="OFF DUTY DADS" />
   <link rel="manifest" href="./manifest.json" />
@@ -29,13 +30,34 @@
       display: none !important;
     }
 
-    /* Nasconde qualsiasi elemento riservato agli admin per i visitatori non autenticati */
     body:not(.is-admin-authenticated) .admin-only,
-    body:not(.is-admin-authenticated) [data-admin-only="true"] {
+    body:not(.is-admin-authenticated) [data-admin-only="true"],
+    body:not(.is-admin-authenticated) .admin-hidden-nav,
+    body:not(.is-admin-authenticated) #torneo-admin-pages-links,
+    body:not(.is-admin-authenticated) [href*="dati-sensibili"],
+    body:not(.is-admin-authenticated) [href*="gestione_admin_biglietti"] {
       display: none !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+      height: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      overflow: hidden !important;
     }
 
-    /* Schermata fissa a tutto schermo stile "ottavi" per Crediti & Social, con contenuto scorrevole */
+    .admin-hidden-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      box-sizing: border-box;
+      text-decoration: none;
+      background: rgba(153, 27, 27, 0.95);
+      border: 1px solid rgba(248, 113, 113, 0.9);
+      color: #fee2e2;
+    }
+
     .credits-fullscreen {
       position: fixed;
       inset: 0;
@@ -241,10 +263,27 @@
       </div>
     </div>
 
-    <!-- Menu principale a fisarmonica (solo sezioni pubbliche) -->
     <nav class="home-nav-stack" aria-label="Sezioni del torneo">
+      <a
+        href="./dati-sensibili.html"
+        id="btn-admin-dati-sensibili"
+        class="home-nav-btn admin-hidden-nav admin-only"
+        data-admin-only="true"
+      >
+        <span>Dati sensibili (solo admin)</span>
+        <span class="home-nav-indicator" aria-hidden="true">▸</span>
+      </a>
 
-      <!-- 1. Regolamento Torneo -->
+      <a
+        href="./gestione_admin_biglietti.html"
+        id="btn-admin-gestione-biglietti"
+        class="home-nav-btn admin-hidden-nav admin-only"
+        data-admin-only="true"
+      >
+        <span>Gestione admin biglietti (solo admin)</span>
+        <span class="home-nav-indicator" aria-hidden="true">▸</span>
+      </a>
+
       <button
         type="button"
         id="btn-nav-regolamento"
@@ -362,7 +401,6 @@
         </div>
       </section>
 
-      <!-- 2. Scheda di iscrizione -->
       <button
         type="button"
         id="btn-nav-iscrizione"
@@ -422,7 +460,6 @@
         </div>
       </section>
 
-      <!-- 3. Struttura del torneo (apre pagina separata) -->
       <a
         href="struttura-torneo.html"
         id="btn-nav-struttura-torneo"
@@ -433,7 +470,6 @@
         <span class="home-nav-indicator" aria-hidden="true">▸</span>
       </a>
 
-      <!-- 4. Svolgimento del torneo -->
       <button
         type="button"
         id="btn-nav-svolgimento"
@@ -506,7 +542,6 @@
         </div>
       </section>
 
-      <!-- 5. Acquista i biglietti per vedere la finale -->
       <button
         type="button"
         id="btn-nav-biglietti"
@@ -591,7 +626,6 @@
         </div>
       </section>
 
-      <!-- Sezione interna all'app per controllare i biglietti (visibile solo ad admin autenticati) -->
       <button
         type="button"
         id="btn-nav-admin-biglietti"
@@ -644,7 +678,6 @@
         </div>
       </section>
 
-      <!-- 6. Crediti & Social (schermata bloccata a tutto schermo) -->
       <button
         type="button"
         id="btn-open-credits-screen"
@@ -656,7 +689,6 @@
     </nav>
   </header>
 
-  <!-- Schermata Crediti & Social bloccata a tutto schermo -->
   <div
     id="credits-fullscreen-screen"
     class="credits-fullscreen hidden"
@@ -684,7 +716,6 @@
 
       <h2 class="credits-heading">Team & Canale Ufficiale</h2>
 
-      <!-- Organizzatore / Creatore 1 -->
       <div class="credits-card">
         <div class="credits-role">Creazione Torneo · Sito · App (1/2)</div>
         <div class="credits-name">Flavio Barattucci</div>
@@ -695,7 +726,6 @@
         </div>
       </div>
 
-      <!-- Organizzatore / Creatore 2 -->
       <div class="credits-card">
         <div class="credits-role">Creazione Torneo · Sito · App (2/2)</div>
         <div class="credits-name">Donato Ciavattella</div>
@@ -706,7 +736,6 @@
         </div>
       </div>
 
-      <!-- Account Ufficiale Twitch del Canale -->
       <div class="credits-card is-twitch">
         <div class="credits-role">Account Twitch Ufficiale del Canale</div>
         <div class="credits-name">OFF DUTY DADS (@offdutydadsstreaming)</div>
@@ -759,7 +788,6 @@
     })();
   </script>
 
-  <!-- Stato autenticazione Firebase Admin (collegamento dinamico alle due pagine admin) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script>
@@ -783,45 +811,20 @@
       }
       const auth = firebase.auth();
 
-      const ADMIN_BOX_ID = "torneo-admin-pages-links";
-
-      function removeAdminLinks() {
-        const existing = document.getElementById(ADMIN_BOX_ID);
-        if (existing) existing.remove();
+      function stripIndexAdminButtons() {
+        document.querySelectorAll(
+          "#btn-admin-dati-sensibili, #btn-admin-gestione-biglietti, #torneo-admin-pages-links, [href*='dati-sensibili'], [href*='gestione_admin_biglietti']"
+        ).forEach((el) => el.remove());
       }
 
-      function mountAdminLinks() {
-        if (document.getElementById(ADMIN_BOX_ID)) return;
-
-        const navStack = document.querySelector(".home-nav-stack");
-        if (!navStack) return;
-
-        const box = document.createElement("div");
-        box.id = ADMIN_BOX_ID;
-        box.style.cssText = "display:flex;flex-direction:column;gap:8px;width:100%;margin-top:4px;";
-
-        const linkDati = document.createElement("a");
-        linkDati.href = "./dati-sensibili.html";
-        linkDati.className = "home-nav-btn";
-        linkDati.style.cssText =
-          "display:flex;align-items:center;justify-content:space-between;width:100%;box-sizing:border-box;text-decoration:none;background:rgba(127,29,29,0.92);border-color:rgba(248,113,113,0.85);color:#fecaca;";
-        linkDati.innerHTML =
-          '<span>Dati sensibili (solo admin)</span><span class="home-nav-indicator" aria-hidden="true">▸</span>';
-
-        const linkBiglietti = document.createElement("a");
-        linkBiglietti.href = "./gestione_admin_biglietti.html";
-        linkBiglietti.className = "home-nav-btn";
-        linkBiglietti.style.cssText =
-          "display:flex;align-items:center;justify-content:space-between;width:100%;box-sizing:border-box;text-decoration:none;background:rgba(127,29,29,0.92);border-color:rgba(248,113,113,0.85);color:#fecaca;";
-        linkBiglietti.innerHTML =
-          '<span>Gestione admin biglietti (solo admin)</span><span class="home-nav-indicator" aria-hidden="true">▸</span>';
-
-        box.appendChild(linkDati);
-        box.appendChild(linkBiglietti);
-        navStack.prepend(box);
-      }
+      stripIndexAdminButtons();
+      new MutationObserver(stripIndexAdminButtons).observe(document.body, {
+        childList: true,
+        subtree: true
+      });
 
       function applyAdminState(user) {
+        stripIndexAdminButtons();
         const isAdmin = Boolean(
           user &&
           user.email &&
@@ -832,28 +835,21 @@
         window.__isTorneoAdmin = isAdmin;
         window.__isAdminAuthenticated = isAdmin;
 
-        if (isAdmin) {
-          mountAdminLinks();
-        } else {
-          removeAdminLinks();
-          const adminTicketsBtn = document.getElementById("btn-nav-admin-biglietti");
-          const adminTicketsPanel = document.getElementById("panel-admin-biglietti");
-          if (adminTicketsBtn) adminTicketsBtn.setAttribute("aria-expanded", "false");
-          if (adminTicketsPanel) adminTicketsPanel.classList.add("hidden");
+        const adminTicketsBtn = document.getElementById("btn-nav-admin-biglietti");
+        const adminTicketsPanel = document.getElementById("panel-admin-biglietti");
+        if (adminTicketsBtn) {
+          adminTicketsBtn.style.setProperty("display", isAdmin ? "flex" : "none", "important");
+          if (!isAdmin) adminTicketsBtn.setAttribute("aria-expanded", "false");
+        }
+        if (adminTicketsPanel && !isAdmin) {
+          adminTicketsPanel.classList.add("hidden");
+          adminTicketsPanel.style.setProperty("display", "none", "important");
         }
 
         window.dispatchEvent(new CustomEvent("torneo-admin-auth-change", {
           detail: { isAdmin, email: isAdmin ? user.email : "" }
         }));
       }
-
-      document.addEventListener("click", (event) => {
-        const adminGuardedEl = event.target.closest(".admin-only, [data-admin-only='true']");
-        if (adminGuardedEl && !window.__isTorneoAdmin) {
-          event.preventDefault();
-          event.stopPropagation();
-        }
-      }, true);
 
       auth.onAuthStateChanged((user) => {
         applyAdminState(user);
@@ -866,3 +862,5 @@
       });
     }
   </script>
+</body>
+</html>
