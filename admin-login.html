@@ -1,24 +1,61 @@
-<button
-  type="button"
-  id="btn-nav-gironi"
-  class="home-nav-btn admin-only"
-  data-admin-only="true"
-  data-target="panel-gironi"
-  aria-expanded="false"
-  aria-controls="panel-gironi"
->
-  <span>Gestione Gironi (Admin)</span>
-  <span class="home-nav-indicator" aria-hidden="true">▸</span>
-</button>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script>
+    (() => {
+      const firebaseConfig = {
+        apiKey: "AIzaSyCC3LKplppOu2Ceig6oNzeGPgYbYQk1uzg",
+        authDomain: "torneo-fifa-27.firebaseapp.com",
+        databaseURL: "https://torneo-fifa-27-default-rtdb.europe-west1.firebasedatabase.app",
+        projectId: "torneo-fifa-27",
+        storageBucket: "torneo-fifa-27.firebasestorage.app",
+        messagingSenderId: "325810974810",
+        appId: "1:325810974810:web:6e2cc03779eb609c276863"
+      };
 
-<section id="panel-gironi" class="nav-panel hidden admin-only" data-admin-only="true" aria-label="Gestione Gironi Admin">
-  <div class="panel-header-bar">
-    <h2>Gestione Gironi (Admin)</h2>
-  </div>
-  <div style="display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0;">
-    <input type="search" id="search-input" placeholder="Cerca girone o giocatore..." />
-    <select id="group-jump-select"></select>
-    <button type="button" id="reset-filter-btn" class="btn-save">Reset</button>
-  </div>
-  <div id="groups-grid"></div>
-</section>
+      const ALLOWED_ADMIN_EMAILS = [
+        "flavio.university7@gmail.com"
+      ].map((e) => e.trim().toLowerCase());
+
+      if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+      }
+      const auth = firebase.auth();
+
+      function applyAdminState(user) {
+        const isAdmin = Boolean(
+          user &&
+          user.email &&
+          ALLOWED_ADMIN_EMAILS.includes(user.email.trim().toLowerCase())
+        );
+
+        document.body.classList.toggle("is-admin-authenticated", isAdmin);
+        window.__isTorneoAdmin = isAdmin;
+        window.__isAdminAuthenticated = isAdmin;
+
+        document.querySelectorAll(".admin-only, [data-admin-only='true']").forEach((el) => {
+          if (el.tagName === "SECTION") {
+            if (!isAdmin) el.classList.add("hidden");
+            el.style.display = isAdmin ? "" : "none";
+          } else {
+            el.style.display = isAdmin ? "" : "none";
+          }
+        });
+
+        window.dispatchEvent(new CustomEvent("torneo-admin-auth-change", {
+          detail: { isAdmin, email: isAdmin ? user.email : "" }
+        }));
+      }
+
+      document.addEventListener("click", (event) => {
+        const adminGuardedEl = event.target.closest(".admin-only, [data-admin-only='true']");
+        if (adminGuardedEl && !window.__isTorneoAdmin) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      }, true);
+
+      auth.onAuthStateChanged((user) => {
+        applyAdminState(user);
+      });
+    })();
+  </script>
