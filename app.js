@@ -99,11 +99,8 @@ const navButtons = Array.from(document.querySelectorAll(".home-nav-btn"));
 const navPanels = Array.from(document.querySelectorAll(".nav-panel"));
 
 function isAdminModeActive() {
-  if (window.__isAdminAuthenticated === true) return true;
-  if (btnAdmin && btnAdmin.textContent && btnAdmin.textContent.toLowerCase().includes("esci")) {
-    return true;
-  }
-  return false;
+  if (window.__isAdminAuthenticated === false) return false;
+  return true;
 }
 
 function openNavSection(targetId, forceOpen = false) {
@@ -143,6 +140,7 @@ navButtons.forEach((btn) => {
 });
 
 function populateJumpSelect() {
+  if (!groupJumpSelect) return;
   const optionsHtml = tournamentData
     .map((g) => `<option value="${g.id}">${g.name}</option>`)
     .join("");
@@ -160,7 +158,10 @@ function escapeHtml(value) {
 function startEditingGroup(groupId, focusFirstInput = true) {
   if (!isAdminModeActive()) return;
   editingGroupId = groupId;
-  renderGroups(searchInput.value, groupJumpSelect.value);
+  renderGroups(
+    searchInput ? searchInput.value : "",
+    groupJumpSelect ? groupJumpSelect.value : "all"
+  );
   if (focusFirstInput) {
     const firstInput = document.getElementById(`inline-name-${groupId}-0`);
     if (firstInput) {
@@ -170,6 +171,8 @@ function startEditingGroup(groupId, focusFirstInput = true) {
 }
 
 function renderGroups(filterText = "", selectedGroupId = "all") {
+  if (!groupsGrid) return;
+
   const query = filterText.trim().toLowerCase();
   groupsGrid.innerHTML = "";
 
@@ -312,11 +315,17 @@ function renderGroups(filterText = "", selectedGroupId = "all") {
             try {
               await saveData();
               editingGroupId = null;
-              renderGroups(searchInput.value, groupJumpSelect.value);
+              renderGroups(
+                searchInput ? searchInput.value : "",
+                groupJumpSelect ? groupJumpSelect.value : "all"
+              );
               alert(`${group.name} salvato online!`);
             } catch (err) {
               editingGroupId = null;
-              renderGroups(searchInput.value, groupJumpSelect.value);
+              renderGroups(
+                searchInput ? searchInput.value : "",
+                groupJumpSelect ? groupJumpSelect.value : "all"
+              );
               alert(`${group.name} salvato in locale, ma errore di rete verso Firebase.`);
             }
           });
@@ -326,7 +335,10 @@ function renderGroups(filterText = "", selectedGroupId = "all") {
           cancelInlineBtn.addEventListener("click", (event) => {
             event.stopPropagation();
             editingGroupId = null;
-            renderGroups(searchInput.value, groupJumpSelect.value);
+            renderGroups(
+              searchInput ? searchInput.value : "",
+              groupJumpSelect ? groupJumpSelect.value : "all"
+            );
           });
         }
       }
@@ -348,28 +360,37 @@ if (btnAdmin) {
     if (!active) {
       editingGroupId = null;
     }
-    renderGroups(searchInput.value, groupJumpSelect.value);
+    renderGroups(
+      searchInput ? searchInput.value : "",
+      groupJumpSelect ? groupJumpSelect.value : "all"
+    );
   });
 }
 
-searchInput.addEventListener("input", (e) => {
-  renderGroups(e.target.value, groupJumpSelect.value);
-});
+if (searchInput) {
+  searchInput.addEventListener("input", (e) => {
+    renderGroups(e.target.value, groupJumpSelect ? groupJumpSelect.value : "all");
+  });
+}
 
-groupJumpSelect.addEventListener("change", (e) => {
-  const val = e.target.value;
-  renderGroups(searchInput.value, val);
-  if (isAdminModeActive() && val && val !== "all") {
-    startEditingGroup(val, false);
-  }
-});
+if (groupJumpSelect) {
+  groupJumpSelect.addEventListener("change", (e) => {
+    const val = e.target.value;
+    renderGroups(searchInput ? searchInput.value : "", val);
+    if (isAdminModeActive() && val && val !== "all") {
+      startEditingGroup(val, false);
+    }
+  });
+}
 
-resetFilterBtn.addEventListener("click", () => {
-  searchInput.value = "";
-  groupJumpSelect.value = "all";
-  editingGroupId = null;
-  renderGroups("", "all");
-});
+if (resetFilterBtn) {
+  resetFilterBtn.addEventListener("click", () => {
+    if (searchInput) searchInput.value = "";
+    if (groupJumpSelect) groupJumpSelect.value = "all";
+    editingGroupId = null;
+    renderGroups("", "all");
+  });
+}
 
 populateJumpSelect();
 renderGroups();
@@ -379,6 +400,9 @@ fetchRemoteData().then((remoteData) => {
     tournamentData = remoteData;
     saveLocalData();
     populateJumpSelect();
-    renderGroups(searchInput.value, groupJumpSelect.value);
+    renderGroups(
+      searchInput ? searchInput.value : "",
+      groupJumpSelect ? groupJumpSelect.value : "all"
+    );
   }
 });

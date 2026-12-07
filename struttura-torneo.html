@@ -253,7 +253,7 @@
 
     /* Tabellone Ottavi di Finale (orizzontale a tutto schermo con zoom e pan persistenti) */
     :root {
-      --ottavi-bg-image: none;
+      --ottavi-bg-image: url("./sfondo%20coppa.jpg");
     }
 
     .ottavi-stage {
@@ -270,9 +270,9 @@
       border-radius: 0;
       border: none;
       padding: 0;
-      background-color: #051024;
+      background-color: #091b38;
       background-image:
-        radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.16), rgba(4, 12, 28, 0.92) 72%),
+        radial-gradient(circle at 50% 50%, rgba(251, 191, 36, 0.14), rgba(6, 18, 38, 0.52) 76%),
         var(--ottavi-bg-image);
       background-size: cover, cover;
       background-position: center, center;
@@ -424,25 +424,43 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       padding: 4px;
       text-align: center;
       min-height: 0;
       height: 100%;
     }
 
-    .ottavi-trophy {
+    .ottavi-trophy-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 52px;
+      max-height: 82px;
+      width: 100%;
+      flex-shrink: 0;
+    }
+
+    .ottavi-trophy-png {
+      max-width: 100%;
+      max-height: 76px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.45));
+    }
+
+    .ottavi-trophy-fallback {
+      display: none;
       width: 34px;
       height: 34px;
       border-radius: 50%;
-      display: flex;
       align-items: center;
       justify-content: center;
       font-size: 1.15rem;
       background: rgba(245, 158, 11, 0.2);
       border: 2px solid rgba(251, 191, 36, 0.85);
       box-shadow: 0 0 16px rgba(251, 191, 36, 0.35);
-      flex-shrink: 0;
     }
 
     .ottavi-final-label {
@@ -512,6 +530,73 @@
     }
   </style>
 </head>
+<script>
+    (() => {
+      const STORAGE_KEY = "fifa27_gironi_direct_edit_v1";
+      const gridEl = document.getElementById("groups-grid");
+      if (!gridEl) return;
+
+      let saved = {};
+      try {
+        saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      } catch (_) {
+        saved = {};
+      }
+
+      let isSyncing = false;
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+        } catch (_) {}
+      }
+
+      function getGroupId(table, index) {
+        const card = table.closest("[data-group], [id], .group-card, .girone-card");
+        return card?.dataset?.group || card?.id || table.id || `girone_${index}`;
+      }
+
+      function makeTablesEditable() {
+        if (isSyncing) return;
+        const tables = gridEl.querySelectorAll("table");
+        if (!tables.length) return;
+
+        isSyncing = true;
+        tables.forEach((table, tIdx) => {
+          const gId = getGroupId(table, tIdx);
+          const rows = table.querySelectorAll("tbody tr");
+
+          rows.forEach((tr, rIdx) => {
+            const cells = tr.querySelectorAll("td");
+            cells.forEach((td, cIdx) => {
+              if (td.querySelector("input, select, button")) return;
+
+              const cellKey = `${gId}_r${rIdx}_c${cIdx}`;
+              if (saved[cellKey] !== undefined && td.textContent !== saved[cellKey]) {
+                td.textContent = saved[cellKey];
+              }
+
+              td.setAttribute("contenteditable", "true");
+              td.setAttribute("spellcheck", "false");
+
+              if (!td.dataset.editBound) {
+                td.dataset.editBound = "1";
+                td.addEventListener("input", () => {
+                  saved[cellKey] = td.textContent;
+                  saveState();
+                });
+              }
+            });
+          });
+        });
+        isSyncing = false;
+      }
+
+      const observer = new MutationObserver(() => makeTablesEditable());
+      observer.observe(gridEl, { childList: true, subtree: true });
+      makeTablesEditable();
+    })();
+  </script>
 <body>
   <header class="top-header">
     <div class="admin-bar">
@@ -962,7 +1047,19 @@
 
       const centerBox = document.createElement("div");
       centerBox.className = "ottavi-center";
-      centerBox.innerHTML = `<div class="ottavi-trophy" aria-hidden="true">🏆</div><div class="ottavi-final-label">CAMPIONE</div>`;
+      centerBox.innerHTML = `
+        <div class="ottavi-trophy-wrap">
+          <img
+            id="ottavi-trophy-img"
+            src="./coppa-campione.png"
+            alt="Coppa Campione"
+            class="ottavi-trophy-png"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          />
+          <div class="ottavi-trophy-fallback" aria-hidden="true">🏆</div>
+        </div>
+        <div class="ottavi-final-label">CAMPIONE</div>
+      `;
       centerBox.appendChild(makeSlot("FINAL_WINNER", "CAMPIONE", "is-final"));
 
       bracketEl.append(
