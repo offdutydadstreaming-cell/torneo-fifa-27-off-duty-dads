@@ -29,7 +29,7 @@
       display: none !important;
     }
 
-    /* Schermata bloccata a tutto schermo stile "ottavi" per Crediti & Social */
+    /* Schermata fissa a tutto schermo stile "ottavi" per Crediti & Social, con contenuto scorrevole */
     .credits-fullscreen {
       position: fixed;
       inset: 0;
@@ -47,13 +47,10 @@
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
-      padding: 18px 16px 28px;
+      padding: 18px 16px 24px;
       box-sizing: border-box;
       overflow: hidden;
       overscroll-behavior: none;
-      touch-action: none;
-      user-select: none;
-      -webkit-user-select: none;
     }
 
     .credits-fullscreen.hidden {
@@ -101,9 +98,14 @@
       min-height: 0;
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      justify-content: flex-start;
       gap: 10px;
-      touch-action: none;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+      padding-right: 2px;
+      padding-bottom: 12px;
     }
 
     .credits-note {
@@ -113,9 +115,10 @@
       background: rgba(8, 23, 46, 0.88);
       border: 1px solid rgba(56, 189, 248, 0.3);
       color: #e2e8f0;
-      font-size: clamp 11px;
+      font-size: clamp(9px, 3vw, 13px);
       line-height: 1.4;
       text-align: center;
+      flex-shrink: 0;
     }
 
     .credits-note strong {
@@ -131,6 +134,7 @@
       font-size: clamp(1.2rem, 4.8vw, 1.6rem);
       font-weight: 900;
       color: #ffffff;
+      flex-shrink: 0;
     }
 
     .credits-card {
@@ -138,6 +142,7 @@
       border: 1px solid rgba(56, 189, 248, 0.38);
       border-radius: 12px;
       padding: 12px 14px;
+      flex-shrink: 0;
     }
 
     .credits-card.is-twitch {
@@ -714,8 +719,11 @@
       const screenEl = document.getElementById("credits-fullscreen-screen");
       if (!btnOpen || !btnClose || !screenEl) return;
 
+      const contentEl = screenEl.querySelector(".credits-content");
+
       function openCreditsScreen(e) {
         if (e) e.preventDefault();
+        if (contentEl) contentEl.scrollTop = 0;
         screenEl.classList.remove("hidden");
         document.body.classList.add("credits-lock-scroll");
       }
@@ -730,7 +738,8 @@
       btnClose.addEventListener("click", closeCreditsScreen);
 
       screenEl.addEventListener("touchmove", (e) => {
-        if (!screenEl.classList.contains("hidden") && !e.target.closest("a, button")) {
+        if (screenEl.classList.contains("hidden")) return;
+        if (!contentEl || !contentEl.contains(e.target)) {
           e.preventDefault();
         }
       }, { passive: false });
