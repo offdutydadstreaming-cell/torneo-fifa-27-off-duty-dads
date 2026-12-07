@@ -399,7 +399,6 @@
       lastScannedCode = cleanCode;
       lastScanTimestamp = now;
 
-      // Assicura di avere la lista aggiornata prima di cercare il codice
       if (!allTickets.length) {
         await loadTickets();
       }
@@ -572,13 +571,20 @@
           "<td>" + escapeText(t.code) + "</td>" +
           "<td><img class='qr-mini' src='" + getQrUrl(t.code) + "' alt='QR' /></td>" +
           "<td><span class='" + (isIn ? "stato-ok" : "stato-wait") + "'>" + (isIn ? "ENTRATO" : "IN ATTESA") + "</span></td>" +
-          "<td><button type='button' class='" + (isIn ? "btn-amber" : "btn-green") + "'>" + (isIn ? "Annulla" : "Segna Entrato") + "</button></td>";
+          "<td><button type='button' class='" + (isIn ? "btn-amber" : "btn-green") + "'>" + (isIn ? "Rimuovi Entrata" : "Segna Entrato") + "</button></td>";
 
         tr.querySelector("button").addEventListener("click", async function (ev) {
           const btn = ev.currentTarget;
+          const currentlyIn = Boolean(t.checkedIn);
+
+          if (currentlyIn) {
+            const ok = window.confirm("Vuoi rimuovere l'entrata per " + (t.name || t.code) + "?");
+            if (!ok) return;
+          }
+
           btn.disabled = true;
           try {
-            await setTicketCheckedIn(t, !Boolean(t.checkedIn));
+            await setTicketCheckedIn(t, !currentlyIn);
           } catch (err) {
             alert("Errore aggiornamento: " + err.message);
             btn.disabled = false;

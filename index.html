@@ -28,6 +28,174 @@
     .nav-panel.hidden {
       display: none !important;
     }
+
+    /* Schermata bloccata a tutto schermo stile "ottavi" per Crediti & Social */
+    .credits-fullscreen {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      z-index: 999999;
+      background-color: #061226;
+      background-image:
+        radial-gradient(circle at 50% 25%, rgba(56, 189, 248, 0.18), rgba(6, 18, 38, 0.92) 72%),
+        url("./sfondo%20coppa.jpg");
+      background-size: cover, cover;
+      background-position: center, center;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 18px 16px 28px;
+      box-sizing: border-box;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .credits-fullscreen.hidden {
+      display: none !important;
+    }
+
+    .credits-topbar {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-shrink: 0;
+    }
+
+    .credits-badge {
+      font-size: 0.75rem;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #38bdf8;
+      background: rgba(5, 16, 34, 0.88);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+
+    .credits-close-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(251, 146, 60, 0.85);
+      background: rgba(124, 45, 18, 0.95);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .credits-content {
+      width: 100%;
+      max-width: 560px;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+      touch-action: none;
+    }
+
+    .credits-note {
+      margin: 0 0 2px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(8, 23, 46, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #e2e8f0;
+      font-size: clamp 11px;
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    .credits-note strong {
+      display: inline-block;
+      margin-top: 4px;
+      color: #38bdf8;
+      font-weight: 800;
+    }
+
+    .credits-heading {
+      margin: 0 0 2px;
+      text-align: center;
+      font-size: clamp(1.2rem, 4.8vw, 1.6rem);
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .credits-card {
+      background: rgba(8, 23, 46, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .credits-card.is-twitch {
+      border-color: rgba(168, 85, 247, 0.65);
+      background: rgba(24, 12, 46, 0.92);
+    }
+
+    .credits-role {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #38bdf8;
+      margin-bottom: 4px;
+    }
+
+    .credits-card.is-twitch .credits-role {
+      color: #c084fc;
+    }
+
+    .credits-name {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .credits-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .credits-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      background: rgba(15, 38, 72, 0.95);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: #e0f2fe;
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .credits-card.is-twitch .credits-link-btn {
+      background: rgba(88, 28, 135, 0.65);
+      border-color: rgba(192, 132, 252, 0.65);
+      color: #f3e8ff;
+    }
+
+    body.credits-lock-scroll {
+      overflow: hidden !important;
+      height: 100dvh !important;
+      touch-action: none !important;
+    }
   </style>
 </head>
 <body>
@@ -102,7 +270,8 @@
               <li>Una <strong>PlayStation 5</strong> e un abbonamento <strong>PS Plus</strong> attivo per le fasi online.</li>
               <li>Una connessione a internet (la connessione cablata è fortemente consigliata).</li>
               <li>Il <strong>follow</strong> al canale Twitch <strong>offdutydadsstreaming</strong>.</li>
-              <li>La disponibilità a partecipare di persona alla fase finale in loco, prevista il giorno <strong>[DA DEFINIRE]</strong> presso <strong>Alba Adriatica</strong>.</li>
+              <li>
+                La disponibilità a partecipare di persona alla fase finale in loco, prevista il giorno <strong>[DA DEFINIRE]</strong> presso <strong>Alba Adriatica</strong>.<br />
                 <a href="https://www.twitch.tv/offdutydadsstreaming" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; color: #c084fc; font-weight: 700; text-decoration: underline;">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/>
@@ -462,11 +631,117 @@
           </article>
         </div>
       </section>
+
+      <!-- 6. Crediti & Social (schermata bloccata a tutto schermo) -->
+      <button
+        type="button"
+        id="btn-open-credits-screen"
+        class="home-nav-btn"
+      >
+        <span>Crediti & Social</span>
+        <span class="home-nav-indicator" aria-hidden="true">▸</span>
+      </button>
     </nav>
   </header>
 
+  <!-- Schermata Crediti & Social bloccata a tutto schermo -->
+  <div
+    id="credits-fullscreen-screen"
+    class="credits-fullscreen hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Crediti e Social"
+  >
+    <div class="credits-topbar">
+      <span class="credits-badge">CREDITI · TORNEO FIFA 27</span>
+      <button type="button" id="btn-close-credits-screen" class="credits-close-btn">
+        Chiudi ✕
+      </button>
+    </div>
+
+    <div class="credits-content">
+      <p class="credits-note">
+        Grazie di cuore a tutti i partecipanti per aver reso vivo questo torneo! Ogni fase —
+        dall'organizzazione del format allo sviluppo del sito e dell'app — è stata progettata e
+        realizzata direttamente da noi: siamo una piccola realtà indipendente, quindi perdonateci se
+        qualcosa non è ancora perfetto al 100%. Per qualsiasi dubbio o imprevisto potete scriverci
+        nell'apposita sezione del nostro canale Discord ufficiale e faremo il possibile per darvi una
+        mano. Grazie ancora per il supporto!<br />
+        <strong>Flavio & Donato</strong>
+      </p>
+
+      <h2 class="credits-heading">Team & Canale Ufficiale</h2>
+
+      <!-- Organizzatore / Creatore 1 -->
+      <div class="credits-card">
+        <div class="credits-role">Creazione Torneo · Sito · App (1/2)</div>
+        <div class="credits-name">Flavio Barattucci</div>
+        <div class="credits-links">
+          <a href="https://www.twitch.tv/" target="_blank" rel="noopener noreferrer" class="credits-link-btn">Twitch ↗</a>
+          <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" class="credits-link-btn">Instagram ↗</a>
+          <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" class="credits-link-btn">TikTok ↗</a>
+        </div>
+      </div>
+
+      <!-- Organizzatore / Creatore 2 -->
+      <div class="credits-card">
+        <div class="credits-role">Creazione Torneo · Sito · App (2/2)</div>
+        <div class="credits-name">Donato Ciavattella</div>
+        <div class="credits-links">
+          <a href="https://www.twitch.tv/" target="_blank" rel="noopener noreferrer" class="credits-link-btn">Twitch ↗</a>
+          <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" class="credits-link-btn">Instagram ↗</a>
+          <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" class="credits-link-btn">TikTok ↗</a>
+        </div>
+      </div>
+
+      <!-- Account Ufficiale Twitch del Canale -->
+      <div class="credits-card is-twitch">
+        <div class="credits-role">Account Twitch Ufficiale del Canale</div>
+        <div class="credits-name">OFF DUTY DADS (@offdutydadsstreaming)</div>
+        <div class="credits-links">
+          <a href="https://www.twitch.tv/offdutydadsstreaming" target="_blank" rel="noopener noreferrer" class="credits-link-btn">Apri Canale Twitch ↗</a>
+          <a href="https://www.tiktok.com/@offdutydadstreaming" target="_blank" rel="noopener noreferrer" class="credits-link-btn">TikTok Ufficiale ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="app.js"></script>
   <script>
+    (() => {
+      const btnOpen = document.getElementById("btn-open-credits-screen");
+      const btnClose = document.getElementById("btn-close-credits-screen");
+      const screenEl = document.getElementById("credits-fullscreen-screen");
+      if (!btnOpen || !btnClose || !screenEl) return;
+
+      function openCreditsScreen(e) {
+        if (e) e.preventDefault();
+        screenEl.classList.remove("hidden");
+        document.body.classList.add("credits-lock-scroll");
+      }
+
+      function closeCreditsScreen(e) {
+        if (e) e.preventDefault();
+        screenEl.classList.add("hidden");
+        document.body.classList.remove("credits-lock-scroll");
+      }
+
+      btnOpen.addEventListener("click", openCreditsScreen);
+      btnClose.addEventListener("click", closeCreditsScreen);
+
+      screenEl.addEventListener("touchmove", (e) => {
+        if (!screenEl.classList.contains("hidden") && !e.target.closest("a, button")) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !screenEl.classList.contains("hidden")) {
+          closeCreditsScreen();
+        }
+      });
+    })();
+
     (() => {
       const ADMIN_PASSWORD = "FlavioDonato2026!!";
       const adminBtnEl = document.getElementById("btn-admin");
