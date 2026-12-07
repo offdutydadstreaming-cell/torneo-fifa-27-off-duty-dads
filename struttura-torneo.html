@@ -251,7 +251,7 @@
       background: rgba(67, 27, 10, 1);
     }
 
-    /* Tabellone Ottavi di Finale (orizzontale a tutto schermo con zoom e pan persistenti) */
+    /* Tabellone Ottavi di Finale */
     :root {
       --ottavi-bg-image: url("./sfondo%20coppa.jpg");
     }
@@ -528,6 +528,183 @@
       touch-action: none !important;
       height: 100dvh !important;
     }
+
+/* Schermata Campione verticale a tutto schermo */
+  .campione-fullscreen {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    z-index: 999999;
+    background-color: #050d1c;
+    background-image:
+      radial-gradient(circle at 50% 25%, rgba(250, 204, 21, 0.16), rgba(5, 13, 28, 0.78) 68%),
+      linear-gradient(rgba(5, 13, 28, 0.48), rgba(5, 13, 28, 0.78)),
+      url("sfondo\ coppa.jpg");
+    background-size: cover, cover, cover;
+    background-position: center, center, center;
+    background-repeat: no-repeat, no-repeat, no-repeat;
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 14px 20px 14px;
+    box-sizing: border-box;
+    overflow-y: auto;
+  }
+
+  .campione-fullscreen.hidden {
+    display: none !important;
+  }
+
+  .campione-fx-layer {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .campione-fireworks-layer {
+    z-index: 1;
+  }
+
+  .campione-confetti-layer {
+    z-index: 2;
+  }
+
+  .campione-topbar {
+    position: relative;
+    z-index: 4;
+    width: 100%;
+    max-width: 480px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .campione-badge {
+    font-size: 0.75rem;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #facc15;
+    background: rgba(5, 16, 34, 0.75);
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(250, 204, 21, 0.35);
+  }
+
+  .campione-close-btn {
+    padding: 8px 15px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(15, 23, 42, 0.92);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+
+  .campione-center-stage {
+    position: relative;
+    z-index: 3;
+    width: 100%;
+    max-width: 480px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 14px;
+    margin: auto 0;
+    padding: 8px 0;
+  }
+
+  .campione-name-animated {
+    font-size: clamp(34px, 9.5vw, 54px);
+    font-weight: 900;
+    line-height: 1.08;
+    color: #ffffff;
+    text-shadow:
+      0 0 18px rgba(250, 204, 21, 0.35),
+      0 6px 24px rgba(0, 0, 0, 0.85);
+    animation: campioneGentleMove 2.6s ease-in-out infinite;
+    word-break: break-word;
+  }
+
+  .campione-trophy-img {
+    width: min(250px, 66vw);
+    max-height: 36dvh;
+    height: auto;
+    object-fit: contain;
+    display: block;
+    margin: 2px auto;
+    filter: drop-shadow(0 12px 28px rgba(250, 204, 21, 0.45));
+    animation: campioneTrophyPulse 3.2s ease-in-out infinite;
+  }
+
+  .campione-edit-box {
+    position: relative;
+    z-index: 4;
+    width: 100%;
+    max-width: 440px;
+    background: rgba(8, 23, 46, 0.9);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    border-radius: 12px;
+    padding: 10px 12px;
+    backdrop-filter: blur(4px);
+  }
+
+  @keyframes campioneGentleMove {
+    0%, 100% {
+      transform: translateY(0px) scale(1);
+    }
+    50% {
+      transform: translateY(-8px) scale(1.03);
+    }
+  }
+
+  @keyframes campioneTrophyPulse {
+    0%, 100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.025);
+    }
+  }
+
+  @keyframes campioneConfettiFall {
+    0% {
+      transform: translate3d(0, -10vh, 0) rotate(0deg);
+      opacity: 0.98;
+    }
+    50% {
+      transform: translate3d(var(--drift-mid, 25px), 52vh, 0) rotate(360deg);
+      opacity: 0.92;
+    }
+    100% {
+      transform: translate3d(var(--drift-end, -25px), 112vh, 0) rotate(720deg);
+      opacity: 0.15;
+    }
+  }
+
+  @keyframes campioneSparkBurst {
+    0% {
+      transform: translate(-50%, -50%) translate3d(0, 0, 0) scale(0.35);
+      opacity: 1;
+    }
+    70% {
+      opacity: 0.95;
+    }
+    100% {
+      transform: translate(-50%, -50%) translate3d(var(--tx, 60px), var(--ty, -60px), 0) scale(0.1);
+      opacity: 0;
+    }
+  }
+</style>
   </style>
 </head>
 <script>
@@ -843,8 +1020,63 @@
           </div>
         </div>
       </section>
+
+      <!-- 6. Campione (dopo Ottavi di finale, apre schermata verticale a tutto schermo) -->
+      <button
+        type="button"
+        id="btn-open-campione-screen"
+        class="home-nav-btn"
+      >
+        <span>Campione</span>
+        <span class="home-nav-indicator" aria-hidden="true">▸</span>
+      </button>
     </section>
   </header>
+
+  <!-- Schermata Campione a tutto schermo in verticale -->
+  <div
+    id="campione-fullscreen-screen"
+    class="campione-fullscreen hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Campione del torneo"
+  >
+    <div id="campione-confetti-loop" class="campione-confetti-layer" aria-hidden="true"></div>
+
+    <div class="campione-topbar">
+      <span class="campione-badge">CAMPIONE · TORNEO FIFA 27</span>
+      <button type="button" id="btn-close-campione-screen" class="campione-close-btn">
+        Chiudi ✕
+      </button>
+    </div>
+
+    <div class="campione-center-stage">
+      <div id="campione-display-name" class="campione-name-animated">
+        [DA ASSEGNARE]
+      </div>
+      <img
+        id="campione-cup-png"
+        src="./coppa-campione.png"
+        alt="Coppa Campione"
+        class="campione-trophy-img"
+      />
+    </div>
+
+    <div class="campione-edit-box">
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <input
+          type="text"
+          id="campione-name-input"
+          placeholder="Scrivi o modifica il nome del campione..."
+          style="flex: 1 1 190px; padding: 9px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25); background: #0f2648; color: #ffffff; font-size: 14px;"
+        />
+        <button type="button" id="btn-save-campione-screen" class="btn-save" style="padding: 9px 14px; font-size: 13px; cursor: pointer;">
+          Salva
+        </button>
+      </div>
+      <div id="campione-save-msg" style="margin-top: 6px; font-size: 12px; color: #38bdf8; min-height: 16px;"></div>
+    </div>
+  </div>
 
   <script src="app.js"></script>
   <script>
@@ -1287,6 +1519,137 @@
 
       window.addEventListener("resize", layoutFullscreenBracket);
       window.addEventListener("orientationchange", () => setTimeout(layoutFullscreenBracket, 80));
+    })();
+
+    (() => {
+      const CHAMPION_KEY = "fifa27_campione_nome_v1";
+      const CHAMPION_DB_URL = "https://torneo-fifa-27-default-rtdb.europe-west1.firebasedatabase.app/champion.json";
+
+      const btnOpen = document.getElementById("btn-open-campione-screen");
+      const btnClose = document.getElementById("btn-close-campione-screen");
+      const screenEl = document.getElementById("campione-fullscreen-screen");
+      const confettiBox = document.getElementById("campione-confetti-loop");
+      const nameDisplay = document.getElementById("campione-display-name");
+      const nameInput = document.getElementById("campione-name-input");
+      const btnSave = document.getElementById("btn-save-campione-screen");
+      const saveMsg = document.getElementById("campione-save-msg");
+
+      const colors = ["#facc15", "#22c55e", "#38bdf8", "#f97316", "#ec4899", "#a855f7"];
+      let confettiTimer = null;
+
+      function applyChampionName(val) {
+        const clean = String(val || "").trim() || "[DA ASSEGNARE]";
+        if (nameDisplay) nameDisplay.textContent = clean;
+        if (nameInput && clean !== "[DA ASSEGNARE]") nameInput.value = clean;
+      }
+
+      function emitConfetti() {
+        if (!confettiBox) return;
+        for (let i = 0; i < 16; i++) {
+          const piece = document.createElement("span");
+          const size = 7 + Math.random() * 8;
+          const leftPos = Math.random() * 100;
+          const fallSec = 2.6 + Math.random() * 2.2;
+          const driftX = (Math.random() - 0.5) * 150;
+          const rotDeg = (Math.random() > 0.5 ? 1 : -1) * (360 + Math.random() * 540);
+
+          piece.style.position = "absolute";
+          piece.style.top = "-18px";
+          piece.style.left = leftPos + "%";
+          piece.style.width = size + "px";
+          piece.style.height = (size * 0.65) + "px";
+          piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+          piece.style.borderRadius = "2px";
+          piece.style.opacity = "0.95";
+          piece.style.transition = `transform ${fallSec}s linear, opacity ${fallSec}s ease-in`;
+
+          confettiBox.appendChild(piece);
+
+          requestAnimationFrame(() => {
+            piece.style.transform = `translate3d(${driftX}px, 108vh, 0) rotate(${rotDeg}deg)`;
+            piece.style.opacity = "0.25";
+          });
+
+          setTimeout(() => {
+            if (piece.parentNode) piece.parentNode.removeChild(piece);
+          }, fallSec * 1000 + 150);
+        }
+      }
+
+      function startConfettiLoop() {
+        if (confettiTimer) return;
+        if (confettiBox) confettiBox.innerHTML = "";
+        emitConfetti();
+        confettiTimer = setInterval(emitConfetti, 360);
+      }
+
+      function stopConfettiLoop() {
+        if (confettiTimer) {
+          clearInterval(confettiTimer);
+          confettiTimer = null;
+        }
+        if (confettiBox) confettiBox.innerHTML = "";
+      }
+
+      function openChampionScreen() {
+        if (!screenEl) return;
+        screenEl.classList.remove("hidden");
+        document.body.style.overflow = "hidden";
+        startConfettiLoop();
+      }
+
+      function closeChampionScreen() {
+        if (!screenEl) return;
+        screenEl.classList.add("hidden");
+        document.body.style.overflow = "";
+        stopConfettiLoop();
+      }
+
+      if (btnOpen) btnOpen.addEventListener("click", openChampionScreen);
+      if (btnClose) btnClose.addEventListener("click", closeChampionScreen);
+
+      try {
+        const localVal = localStorage.getItem(CHAMPION_KEY);
+        if (localVal) applyChampionName(localVal);
+      } catch (_) {}
+
+      fetch(CHAMPION_DB_URL, { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (data && typeof data.name === "string" && data.name.trim()) {
+            applyChampionName(data.name.trim());
+            try {
+              localStorage.setItem(CHAMPION_KEY, data.name.trim());
+            } catch (_) {}
+          }
+        })
+        .catch(() => {});
+
+      if (btnSave) {
+        btnSave.addEventListener("click", async () => {
+          const val = (nameInput ? nameInput.value : "").trim();
+          if (!val) return;
+
+          applyChampionName(val);
+          try {
+            localStorage.setItem(CHAMPION_KEY, val);
+          } catch (_) {}
+
+          if (saveMsg) saveMsg.textContent = "Salvataggio in corso...";
+
+          try {
+            const res = await fetch(CHAMPION_DB_URL, {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ name: val, updatedAt: new Date().toISOString() })
+            });
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            if (saveMsg) saveMsg.textContent = "Campione salvato!";
+          } catch (err) {
+            if (saveMsg) saveMsg.textContent = "Salvato in locale (" + err.message + ")";
+          }
+        });
+      }
     })();
   </script>
 </body>
