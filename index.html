@@ -65,6 +65,17 @@
 
     <!-- Menu principale a fisarmonica -->
     <nav class="home-nav-stack" aria-label="Sezioni del torneo">
+      <!-- 0. Gestione Admin Biglietti (in cima a tutti i tasti) -->
+      <a
+        href="gestione_admin_biglietti.html"
+        id="btn-nav-gestione-admin-biglietti"
+        class="home-nav-btn"
+        style="display: flex; align-items: center; justify-content: space-between; width: 100%; box-sizing: border-box; text-decoration: none;"
+      >
+        <span>Gestione Admin Biglietti</span>
+        <span class="home-nav-indicator" aria-hidden="true">▸</span>
+      </a>
+
       <!-- 1. Regolamento Torneo -->
       <button
         type="button"
@@ -336,30 +347,119 @@
         </div>
         <div class="rules-content">
           <article class="rule-card">
-            <h3>Link biglietti Finale</h3>
-            <p>Inserisci o aggiorna qui il link ufficiale per acquistare i biglietti della finale:</p>
-            <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;">
-              <input
-                type="url"
-                id="ticket-link-input"
-                placeholder="https://..."
-                aria-label="Link per acquistare i biglietti della finale"
-                style="flex: 1 1 220px; min-width: 0; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.3); background: rgba(17,24,39,0.85); color: #fff; font-size: 14px;"
+            <h3>Genera il tuo Biglietto Virtuale</h3>
+            <p>Inserisci i tuoi dati per generare il codice univoco, il QR code e scaricare il file del biglietto:</p>
+
+            <form id="inline-ticket-form" style="display: flex; flex-direction: column; gap: 10px; margin-top: 12px;">
+              <div>
+                <label for="ticket-buyer-name" style="display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px;">
+                  Nome e Cognome
+                </label>
+                <input
+                  type="text"
+                  id="ticket-buyer-name"
+                  required
+                  placeholder="Es. Marco Rossi"
+                  style="width: 100%; box-sizing: border-box; padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.3); background: rgba(17,24,39,0.85); color: #fff; font-size: 15px;"
+                />
+              </div>
+
+              <div>
+                <label for="ticket-buyer-email" style="display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px;">
+                  Email
+                </label>
+                <input
+                  type="email"
+                  id="ticket-buyer-email"
+                  required
+                  placeholder="marco@email.it"
+                  style="width: 100%; box-sizing: border-box; padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.3); background: rgba(17,24,39,0.85); color: #fff; font-size: 15px;"
+                />
+              </div>
+
+              <button type="submit" id="btn-generate-ticket" class="btn-save" style="margin-top: 6px; padding: 12px; font-size: 15px;">
+                Genera Biglietto e QR Code
+              </button>
+            </form>
+
+            <div id="ticket-status-msg" style="margin-top: 10px; font-size: 13px; color: #38bdf8;"></div>
+
+            <div
+              id="virtual-ticket-card"
+              class="hidden"
+              style="margin-top: 16px; padding: 16px; border-radius: 10px; background: rgba(5, 16, 34, 0.95); border: 2px solid #22c55e; text-align: center;"
+            >
+              <div style="font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #22c55e; font-weight: 800;">
+                Biglietto Ufficiale · Torneo FIFA 27
+              </div>
+              <div id="vt-name" style="font-size: 18px; font-weight: 800; margin-top: 6px; color: #fff;"></div>
+              <div id="vt-code" style="font-size: 15px; font-weight: 700; color: #38bdf8; margin-top: 4px;"></div>
+              <img
+                id="vt-qr"
+                crossorigin="anonymous"
+                alt="QR Code Biglietto"
+                style="width: 190px; height: 190px; background: #fff; padding: 8px; border-radius: 8px; margin: 12px auto; display: block;"
               />
-              <button type="button" id="save-ticket-link-btn" class="btn-save">Salva link</button>
-            </div>
-            <div id="ticket-link-action" style="margin-top: 14px;">
-              <span id="ticket-link-empty-msg" style="opacity: 0.85;">Nessun link biglietti ancora impostato.</span>
-              <a
-                id="ticket-buy-link"
-                href="#"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn-save hidden"
-                style="display: inline-block; text-decoration: none;"
+              <button
+                type="button"
+                id="btn-download-ticket"
+                class="btn-save"
+                style="width: 100%; padding: 11px; font-size: 14px; background: #0284c7; color: #fff;"
               >
-                Acquista i biglietti per vedere la finale
-              </a>
+                Scarica Biglietto (PNG)
+              </button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Sezione interna all'app per controllare i biglietti (visibile in modalità admin) -->
+      <button
+        type="button"
+        id="btn-nav-admin-biglietti"
+        class="home-nav-btn hidden"
+        data-target="panel-admin-biglietti"
+        aria-expanded="false"
+        aria-controls="panel-admin-biglietti"
+      >
+        <span>Controllo Biglietti & QR (Admin)</span>
+        <span class="home-nav-indicator" aria-hidden="true">▸</span>
+      </button>
+
+      <section id="panel-admin-biglietti" class="nav-panel hidden" aria-label="Controllo Biglietti Admin">
+        <div class="panel-header-bar">
+          <h2>Controllo Biglietti & QR (Admin)</h2>
+        </div>
+        <div class="rules-content">
+          <article class="rule-card">
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;">
+              <div id="admin-tickets-stats" style="font-size: 13px; color: #38bdf8; font-weight: 700;">
+                Caricamento biglietti...
+              </div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <input
+                  type="search"
+                  id="admin-ticket-search"
+                  placeholder="Cerca nome, email o TCK-..."
+                  style="padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.3); background: rgba(17,24,39,0.85); color: #fff; font-size: 14px;"
+                />
+                <button type="button" id="btn-refresh-tickets" class="btn-save">Aggiorna</button>
+              </div>
+            </div>
+
+            <div style="width: 100%; overflow-x: auto; margin-top: 14px;">
+              <table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 560px;">
+                <thead>
+                  <tr>
+                    <th style="padding: 8px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.2);">Nominativo</th>
+                    <th style="padding: 8px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.2);">Codice</th>
+                    <th style="padding: 8px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.2);">QR</th>
+                    <th style="padding: 8px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.2);">Stato</th>
+                    <th style="padding: 8px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.2);">Ingresso</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-tickets-tbody"></tbody>
+              </table>
             </div>
           </article>
         </div>

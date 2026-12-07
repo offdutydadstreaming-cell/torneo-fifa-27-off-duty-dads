@@ -406,3 +406,60 @@ fetchRemoteData().then((remoteData) => {
     );
   }
 });
+// --- GESTIONE GENERAZIONE BIGLIETTI VIRTUALI ---
+const inlineTicketForm = document.getElementById("inline-ticket-form");
+const btnGenerateTicket = document.getElementById("btn-generate-ticket");
+const ticketStatusMsg = document.getElementById("ticket-status-msg");
+const virtualTicketCard = document.getElementById("virtual-ticket-card");
+
+if (inlineTicketForm) {
+  inlineTicketForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const nameInput = document.getElementById("ticket-buyer-name");
+    const emailInput = document.getElementById("ticket-buyer-email");
+    const name = nameInput.value.trim();
+    const email = emailInput.value.trim();
+
+    if (!name || !email) return;
+
+    const randomDigits = Math.floor(100000 + Math.random() * 900000);
+    const ticketCode = `TCK-${randomDigits}`;
+
+    const ticketPayload = {
+      code: ticketCode,
+      name: name,
+      email: email,
+      checkedIn: false,
+      checkedInAt: null,
+      createdAt: new Date().toISOString()
+    };
+
+    btnGenerateTicket.disabled = true;
+    ticketStatusMsg.textContent = "Creazione biglietto su Firebase in corso...";
+
+    try {
+      const response = await fetch(`${FIREBASE_DB_URL}/tickets/${encodeURIComponent(ticketCode)}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(ticketPayload)
+      });
+
+      if (!response.ok) {
+        throw new Error(`Errore HTTP ${response.status}`);
+      }
+
+      document.getElementById("vt-name").textContent = name;
+      document.getElementById("vt-code").textContent = `Codice: ${ticketCode}`;
+      document.getElementById("vt-qr").src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(ticketCode)}`;
+
+      virtualTicketCard.classList.remove("hidden");
+      ticketStatusMsg.textContent = "Biglietto registrato con successo!";
+      inlineTicketForm.reset();
+    } catch (err) {
+      ticketStatusMsg.textContent = `Errore durante il salvataggio: ${err.message}`;
+    } finally {
+      btnGenerateTicket.disabled = false;
+    }
+  });
+}
