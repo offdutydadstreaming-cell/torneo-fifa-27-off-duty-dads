@@ -965,834 +965,934 @@
   <script src="app.js"></script>
   <script>
     (() => {
-      const STORAGE_KEY = "fifa27_gironi_direct_edit_v1";
-      const gridEl = document.getElementById("groups-grid");
-      if (!gridEl) return;
-
-      let saved = {};
-      try {
-        saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-      } catch (_) {
-        saved = {};
+      function isAdminActive() {
+        return Boolean(window.__isTorneoAdmin === true || window.__isAdminAuthenticated === true);
       }
 
-      let isSyncing = false;
+      const listeners = [];
+      function onAdminChange(fn) {
+        listeners.push(fn);
+      }
 
-      function saveState() {
+      function notifyAdminChange() {
+        const active = isAdminActive();
+        listeners.forEach((fn) => {
+          try {
+            fn(active);
+          } catch (_) {}
+        });
+      }
+
+      window.addEventListener("torneo-admin-auth-change", notifyAdminChange);
+      const adminBtn = document.getElementById("btn-admin");
+      if (adminBtn) {
+        adminBtn.addEventListener("admin-auth-changed", notifyAdminChange);
+      }
+
+      // 1. Gironi (#groups-grid): mai rendere editabili le celle al pubblico
+      (() => {
+        const STORAGE_KEY = "fifa27_gironi_direct_edit_v1";
+        const gridEl = document.getElementById("groups-grid");
+        if (!gridEl) return;
+
+        let saved = {};
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
-        } catch (_) {}
-      }
+          saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        } catch (_) {
+          saved = {};
+        }
 
-      function getGroupId(table, index) {
-        const card = table.closest("[data-group], [id], .group-card, .girone-card");
-        return card?.dataset?.group || card?.id || table.id || `girone_${index}`;
-      }
+        let isSyncing = false;
 
-      function makeTablesEditable() {
-        if (isSyncing) return;
-        const tables = gridEl.querySelectorAll("table");
-        if (!tables.length) return;
+        function saveState() {
+          if (!isAdminActive()) return;
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+          } catch (_) {}
+        }
 
-        isSyncing = true;
-        tables.forEach((table, tIdx) => {
-          const gId = getGroupId(table, tIdx);
-          const rows = table.querySelectorAll("tbody tr");
+        function getGroupId(table, index) {
+          const card = table.closest("[data-group], [id], .group-card, .girone-card");
+          return card?.dataset?.group || card?.id || table.id || `girone_${index}`;
+        }
 
-          rows.forEach((tr, rIdx) => {
-            const cells = tr.querySelectorAll("td");
-            cells.forEach((td, cIdx) => {
-              if (td.querySelector("input, select, button")) return;
+        function syncTablesMode() {
+          if (isSyncing) return;
+          const admin = isAdminActive();
+          const tables = gridEl.querySelectorAll("table");
+          if (!tables.length) return;
 
-              const cellKey = `${gId}_r${rIdx}_c${cIdx}`;
-              if (saved[cellKey] !== undefined && td.textContent !== saved[cellKey]) {
-                td.textContent = saved[cellKey];
-              }
+          isSyncing = true;
+          tables.forEach((table, tIdx) => {
+            const gId = getGroupId(table, tIdx);
+            const rows = table.querySelectorAll("tbody tr");
 
-              td.setAttribute("contenteditable", "true");
-              td.setAttribute("spellcheck", "false");
+            rows.forEach((tr, rIdx) => {
+              const cells = tr.querySelectorAll("td");
+              cells.forEach((td, cIdx) => {
+                if (td.querySelector("input, select, button")) return;
 
-              if (!td.dataset.editBound) {
-                td.dataset.editBound = "1";
-                td.addEventListener("input", () => {
-                  saved[cellKey] = td.textContent;
-                  saveState();
-                });
-              }
+                const cellKey = `${gId}_r${rIdx}_c${cIdx}`;
+                if (saved[cellKey] !== undefined && td.textContent !== saved[cellKey]) {
+                  td.textContent = saved[cellKey];
+                }
+
+                td.setAttribute("contenteditable", admin ? "true" : "false");
+                td.setAttribute("spellcheck", "false");
+
+                if (!td.dataset.editBound) {
+                  td.dataset.editBound = "1";
+                  td.addEventListener("input", () => {
+                    if (!isAdminActive()) return;
+                    saved[cellKey] = td.textContent;
+                    saveState();
+                  });
+                }
+              });
             });
           });
-        });
-        isSyncing = false;
-      }
-
-      const observer = new MutationObserver(() => makeTablesEditable());
-      observer.observe(gridEl, { childList: true, subtree: true });
-      makeTablesEditable();
-    })();
-
-    (() => {
-      const STORAGE_KEY = "fifa27_turno_incrociato_v1";
-      const TOTAL_MATCHES = 25;
-      const gridEl = document.getElementById("turno-incrociato-grid");
-      if (!gridEl) return;
-
-      function loadSavedData() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          return raw ? JSON.parse(raw) : {};
-        } catch (_) {
-          return {};
+          isSyncing = false;
         }
-      }
 
-      function saveData(data) {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-        } catch (_) {}
-      }
+        const observer = new MutationObserver(() => syncTablesMode());
+        observer.observe(gridEl, { childList: true, subtree: true });
+        onAdminChange(syncTablesMode);
+        syncTablesMode();
+      })();
 
-      const saved = loadSavedData();
+      // 2. Turno incrociato (25 sfide)
+      (() => {
+        const STORAGE_KEY = "fifa27_turno_incrociato_v1";
+        const TOTAL_MATCHES = 25;
+        const gridEl = document.getElementById("turno-incrociato-grid");
+        if (!gridEl) return;
 
-      for (let i = 1; i <= TOTAL_MATCHES; i++) {
-        const num = String(i).padStart(2, "0");
-        const entry = saved[i] || {};
-
-        const card = document.createElement("div");
-        card.className = "sfida-box" + (i % 2 === 0 ? " is-alt" : "");
-
-        const titleInput = document.createElement("input");
-        titleInput.type = "text";
-        titleInput.className = "sfida-edit-field sfida-title-field";
-        titleInput.setAttribute("aria-label", `Titolo sfida ${num}`);
-        titleInput.value = entry.title ?? `Sfida ${num} · Girone ${num}`;
-
-        const p1Input = document.createElement("input");
-        p1Input.type = "text";
-        p1Input.className = "sfida-edit-field sfida-player-field";
-        p1Input.setAttribute("aria-label", `1° classificato sfida ${num}`);
-        p1Input.placeholder = `1° Classificato Girone ${num}`;
-        p1Input.value = entry.player1 ?? "";
-
-        const p2Input = document.createElement("input");
-        p2Input.type = "text";
-        p2Input.className = "sfida-edit-field sfida-player-field";
-        p2Input.setAttribute("aria-label", `2° classificato sfida ${num}`);
-        p2Input.placeholder = `2° Classificato Girone ${num}`;
-        p2Input.value = entry.player2 ?? "";
-
-        const persistRow = () => {
-          saved[i] = {
-            title: titleInput.value,
-            player1: p1Input.value,
-            player2: p2Input.value
-          };
-          saveData(saved);
-        };
-
-        titleInput.addEventListener("input", persistRow);
-        p1Input.addEventListener("input", persistRow);
-        p2Input.addEventListener("input", persistRow);
-
-        card.append(titleInput, p1Input, p2Input);
-        gridEl.appendChild(card);
-      }
-    })();
-
-    (() => {
-      function initSpareggiTable(tbodyId, storageKey, totalRows) {
-        const tbodyEl = document.getElementById(tbodyId);
-        if (!tbodyEl) return;
-
-        function loadSpareggi() {
+        function loadSavedData() {
           try {
-            const raw = localStorage.getItem(storageKey);
+            const raw = localStorage.getItem(STORAGE_KEY);
             return raw ? JSON.parse(raw) : {};
           } catch (_) {
             return {};
           }
         }
 
-        function saveSpareggi(data) {
+        function saveData(data) {
+          if (!isAdminActive()) return;
           try {
-            localStorage.setItem(storageKey, JSON.stringify(data));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
           } catch (_) {}
         }
 
-        const savedRows = loadSpareggi();
+        const saved = loadSavedData();
+        const inputs = [];
 
-        for (let r = 1; r <= totalRows; r++) {
-          const idx = String(r).padStart(2, "0");
-          const rowData = savedRows[r] || {};
+        for (let i = 1; i <= TOTAL_MATCHES; i++) {
+          const num = String(i).padStart(2, "0");
+          const entry = saved[i] || {};
 
-          const tr = document.createElement("tr");
+          const card = document.createElement("div");
+          card.className = "sfida-box" + (i % 2 === 0 ? " is-alt" : "");
 
-          const fields = [
-            { key: "player", placeholder: `Giocatore ${idx}`, label: `Nome giocatore riga ${r}` },
-            { key: "placement", placeholder: "Es. 1° / 2°", label: `Piazzamento nel girone riga ${r}` },
-            { key: "gd", placeholder: "Es. +5", label: `Differenza reti riga ${r}` },
-            { key: "ga", placeholder: "Es. 2", label: `Minor num di gol subiti riga ${r}` }
-          ];
+          const titleInput = document.createElement("input");
+          titleInput.type = "text";
+          titleInput.className = "sfida-edit-field sfida-title-field";
+          titleInput.setAttribute("aria-label", `Titolo sfida ${num}`);
+          titleInput.value = entry.title ?? `Sfida ${num} · Girone ${num}`;
 
-          fields.forEach((f) => {
-            const td = document.createElement("td");
-            const input = document.createElement("input");
-            input.type = "text";
-            input.className = "spareggi-input";
-            input.placeholder = f.placeholder;
-            input.setAttribute("aria-label", f.label);
-            input.value = rowData[f.key] ?? "";
+          const p1Input = document.createElement("input");
+          p1Input.type = "text";
+          p1Input.className = "sfida-edit-field sfida-player-field";
+          p1Input.setAttribute("aria-label", `1° classificato sfida ${num}`);
+          p1Input.placeholder = `1° Classificato Girone ${num}`;
+          p1Input.value = entry.player1 ?? "";
 
-            input.addEventListener("input", () => {
-              savedRows[r] = {
-                player: tr.querySelector('[data-field="player"]').value,
-                placement: tr.querySelector('[data-field="placement"]').value,
-                gd: tr.querySelector('[data-field="gd"]').value,
-                ga: tr.querySelector('[data-field="ga"]').value
-              };
-              saveSpareggi(savedRows);
+          const p2Input = document.createElement("input");
+          p2Input.type = "text";
+          p2Input.className = "sfida-edit-field sfida-player-field";
+          p2Input.setAttribute("aria-label", `2° classificato sfida ${num}`);
+          p2Input.placeholder = `2° Classificato Girone ${num}`;
+          p2Input.value = entry.player2 ?? "";
+
+          const persistRow = () => {
+            if (!isAdminActive()) return;
+            saved[i] = {
+              title: titleInput.value,
+              player1: p1Input.value,
+              player2: p2Input.value
+            };
+            saveData(saved);
+          };
+
+          titleInput.addEventListener("input", persistRow);
+          p1Input.addEventListener("input", persistRow);
+          p2Input.addEventListener("input", persistRow);
+
+          inputs.push(titleInput, p1Input, p2Input);
+          card.append(titleInput, p1Input, p2Input);
+          gridEl.appendChild(card);
+        }
+
+        function applyTurnoLock() {
+          const admin = isAdminActive();
+          inputs.forEach((inp) => {
+            inp.readOnly = !admin;
+            inp.setAttribute("aria-readonly", String(!admin));
+          });
+        }
+
+        onAdminChange(applyTurnoLock);
+        applyTurnoLock();
+      })();
+
+      // 3. Spareggi (7 + 18)
+      (() => {
+        const allSpareggiInputs = [];
+
+        function initSpareggiTable(tbodyId, storageKey, totalRows) {
+          const tbodyEl = document.getElementById(tbodyId);
+          if (!tbodyEl) return;
+
+          function loadSpareggi() {
+            try {
+              const raw = localStorage.getItem(storageKey);
+              return raw ? JSON.parse(raw) : {};
+            } catch (_) {
+              return {};
+            }
+          }
+
+          function saveSpareggi(data) {
+            if (!isAdminActive()) return;
+            try {
+              localStorage.setItem(storageKey, JSON.stringify(data));
+            } catch (_) {}
+          }
+
+          const savedRows = loadSpareggi();
+
+          for (let r = 1; r <= totalRows; r++) {
+            const idx = String(r).padStart(2, "0");
+            const rowData = savedRows[r] || {};
+
+            const tr = document.createElement("tr");
+
+            const fields = [
+              { key: "player", placeholder: `Giocatore ${idx}`, label: `Nome giocatore riga ${r}` },
+              { key: "placement", placeholder: "Es. 1° / 2°", label: `Piazzamento nel girone riga ${r}` },
+              { key: "gd", placeholder: "Es. +5", label: `Differenza reti riga ${r}` },
+              { key: "ga", placeholder: "Es. 2", label: `Minor num di gol subiti riga ${r}` }
+            ];
+
+            fields.forEach((f) => {
+              const td = document.createElement("td");
+              const input = document.createElement("input");
+              input.type = "text";
+              input.className = "spareggi-input";
+              input.placeholder = f.placeholder;
+              input.setAttribute("aria-label", f.label);
+              input.value = rowData[f.key] ?? "";
+
+              input.addEventListener("input", () => {
+                if (!isAdminActive()) return;
+                savedRows[r] = {
+                  player: tr.querySelector('[data-field="player"]').value,
+                  placement: tr.querySelector('[data-field="placement"]').value,
+                  gd: tr.querySelector('[data-field="gd"]').value,
+                  ga: tr.querySelector('[data-field="ga"]').value
+                };
+                saveSpareggi(savedRows);
+              });
+
+              input.dataset.field = f.key;
+              allSpareggiInputs.push(input);
+              td.appendChild(input);
+              tr.appendChild(td);
             });
 
-            input.dataset.field = f.key;
-            td.appendChild(input);
-            tr.appendChild(td);
+            tbodyEl.appendChild(tr);
+          }
+        }
+
+        initSpareggiTable("spareggi-tbody-7", "fifa27_spareggi_7_v1", 7);
+        initSpareggiTable("spareggi-tbody", "fifa27_spareggi_18_v1", 18);
+
+        function applySpareggiLock() {
+          const admin = isAdminActive();
+          allSpareggiInputs.forEach((inp) => {
+            inp.readOnly = !admin;
+            inp.setAttribute("aria-readonly", String(!admin));
           });
-
-          tbodyEl.appendChild(tr);
         }
-      }
 
-      initSpareggiTable("spareggi-tbody-7", "fifa27_spareggi_7_v1", 7);
-      initSpareggiTable("spareggi-tbody", "fifa27_spareggi_18_v1", 18);
-    })();
+        onAdminChange(applySpareggiLock);
+        applySpareggiLock();
+      })();
 
-    (() => {
-      const OTTAVI_KEY = "fifa27_ottavi_bracket_v1";
-      const btnOttavi = document.getElementById("btn-nav-ottavi-finale-struttura");
-      const panelOttavi = document.getElementById("panel-ottavi-finale-struttura");
-      const stageEl = document.getElementById("ottavi-stage");
-      const rotatorEl = document.getElementById("ottavi-rotator");
-      const viewportEl = document.getElementById("ottavi-viewport");
-      const canvasEl = document.getElementById("ottavi-canvas");
-      const bracketEl = document.getElementById("ottavi-bracket");
-      const closeBtnEl = document.getElementById("ottavi-close-btn");
-      const zoomInBtn = document.getElementById("ottavi-zoom-in");
-      const zoomOutBtn = document.getElementById("ottavi-zoom-out");
-      if (!btnOttavi || !panelOttavi || !stageEl || !rotatorEl || !viewportEl || !canvasEl || !bracketEl) return;
+      // 4. Ottavi di finale + zoom/pan fullscreen
+      (() => {
+        const OTTAVI_KEY = "fifa27_ottavi_bracket_v1";
+        const btnOttavi = document.getElementById("btn-nav-ottavi-finale-struttura");
+        const panelOttavi = document.getElementById("panel-ottavi-finale-struttura");
+        const stageEl = document.getElementById("ottavi-stage");
+        const rotatorEl = document.getElementById("ottavi-rotator");
+        const viewportEl = document.getElementById("ottavi-viewport");
+        const canvasEl = document.getElementById("ottavi-canvas");
+        const bracketEl = document.getElementById("ottavi-bracket");
+        const closeBtnEl = document.getElementById("ottavi-close-btn");
+        const zoomInBtn = document.getElementById("ottavi-zoom-in");
+        const zoomOutBtn = document.getElementById("ottavi-zoom-out");
+        if (!btnOttavi || !panelOttavi || !stageEl || !rotatorEl || !viewportEl || !canvasEl || !bracketEl) return;
 
-      function loadBracket() {
-        try {
-          const raw = localStorage.getItem(OTTAVI_KEY);
-          return raw ? JSON.parse(raw) : {};
-        } catch (_) {
-          return {};
+        function loadBracket() {
+          try {
+            const raw = localStorage.getItem(OTTAVI_KEY);
+            return raw ? JSON.parse(raw) : {};
+          } catch (_) {
+            return {};
+          }
         }
-      }
 
-      function saveBracket(data) {
-        try {
-          localStorage.setItem(OTTAVI_KEY, JSON.stringify(data));
-        } catch (_) {}
-      }
-
-      const savedBracket = loadBracket();
-
-      function makeSlot(key, placeholder, extraClass = "") {
-        const input = document.createElement("input");
-        input.type = "text";
-        input.className = "ottavi-slot" + (extraClass ? ` ${extraClass}` : "");
-        input.placeholder = placeholder;
-        input.setAttribute("aria-label", placeholder);
-        input.value = savedBracket[key] ?? "";
-        input.addEventListener("input", () => {
-          savedBracket[key] = input.value;
-          saveBracket(savedBracket);
-        });
-        return input;
-      }
-
-      function makeColumn(slotsSpec, isRight = false) {
-        const col = document.createElement("div");
-        col.className = `ottavi-col count-${slotsSpec.length}` + (isRight ? " is-right" : "");
-        slotsSpec.forEach((s) => col.appendChild(makeSlot(s.key, s.ph)));
-        return col;
-      }
-
-      const left8 = Array.from({ length: 8 }, (_, i) => ({ key: `L8_${i + 1}`, ph: `Ottavo SX ${i + 1}` }));
-      const left4 = Array.from({ length: 4 }, (_, i) => ({ key: `L4_${i + 1}`, ph: `Quarto SX ${i + 1}` }));
-      const left2 = Array.from({ length: 2 }, (_, i) => ({ key: `L2_${i + 1}`, ph: `Semi SX ${i + 1}` }));
-      const left1 = [{ key: "L1_1", ph: "Finalista SX" }];
-
-      const right1 = [{ key: "R1_1", ph: "Finalista DX" }];
-      const right2 = Array.from({ length: 2 }, (_, i) => ({ key: `R2_${i + 1}`, ph: `Semi DX ${i + 1}` }));
-      const right4 = Array.from({ length: 4 }, (_, i) => ({ key: `R4_${i + 1}`, ph: `Quarto DX ${i + 1}` }));
-      const right8 = Array.from({ length: 8 }, (_, i) => ({ key: `R8_${i + 1}`, ph: `Ottavo DX ${i + 1}` }));
-
-      const centerBox = document.createElement("div");
-      centerBox.className = "ottavi-center";
-      centerBox.innerHTML = `
-        <div class="ottavi-trophy-wrap">
-          <img
-            id="ottavi-trophy-img"
-            src="./coppa-campione.png"
-            alt="Coppa Campione"
-            class="ottavi-trophy-png"
-            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-          />
-          <div class="ottavi-trophy-fallback" aria-hidden="true">🏆</div>
-        </div>
-        <div class="ottavi-final-label">CAMPIONE</div>
-      `;
-      centerBox.appendChild(makeSlot("FINAL_WINNER", "CAMPIONE", "is-final"));
-
-      bracketEl.append(
-        makeColumn(left8, false),
-        makeColumn(left4, false),
-        makeColumn(left2, false),
-        makeColumn(left1, false),
-        centerBox,
-        makeColumn(right1, true),
-        makeColumn(right2, true),
-        makeColumn(right4, true),
-        makeColumn(right8, true)
-      );
-
-      let scale = 1;
-      let panX = 0;
-      let panY = 0;
-      let isPortraitRotated = false;
-      const MIN_SCALE = 1;
-      const MAX_SCALE = 4;
-
-      function clampPan() {
-        const vw = viewportEl.clientWidth || 1;
-        const vh = viewportEl.clientHeight || 1;
-        const maxX = Math.max(0, ((scale - 1) * vw) / 2);
-        const maxY = Math.max(0, ((scale - 1) * vh) / 2);
-        panX = Math.min(maxX, Math.max(-maxX, panX));
-        panY = Math.min(maxY, Math.max(-maxY, panY));
-      }
-
-      function applyCanvasTransform() {
-        clampPan();
-        canvasEl.style.transform = `translate3d(${panX}px, ${panY}px, 0) scale(${scale})`;
-      }
-
-      function setZoom(nextScale) {
-        scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, Number(nextScale.toFixed(2))));
-        if (scale === 1) {
-          panX = 0;
-          panY = 0;
+        function saveBracket(data) {
+          if (!isAdminActive()) return;
+          try {
+            localStorage.setItem(OTTAVI_KEY, JSON.stringify(data));
+          } catch (_) {}
         }
-        applyCanvasTransform();
-      }
 
-      if (zoomInBtn) {
-        zoomInBtn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          setZoom(scale + 0.4);
-        });
-      }
+        const savedBracket = loadBracket();
+        const slotInputs = [];
 
-      if (zoomOutBtn) {
-        zoomOutBtn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          setZoom(scale - 0.4);
-        });
-      }
+        function makeSlot(key, placeholder, extraClass = "") {
+          const input = document.createElement("input");
+          input.type = "text";
+          input.className = "ottavi-slot" + (extraClass ? ` ${extraClass}` : "");
+          input.placeholder = placeholder;
+          input.setAttribute("aria-label", placeholder);
+          input.value = savedBracket[key] ?? "";
+          input.addEventListener("input", () => {
+            if (!isAdminActive()) return;
+            savedBracket[key] = input.value;
+            saveBracket(savedBracket);
+          });
+          slotInputs.push(input);
+          return input;
+        }
 
-      function screenDeltaToCanvasDelta(screenDx, screenDy) {
-        if (isPortraitRotated) {
+        function makeColumn(slotsSpec, isRight = false) {
+          const col = document.createElement("div");
+          col.className = `ottavi-col count-${slotsSpec.length}` + (isRight ? " is-right" : "");
+          slotsSpec.forEach((s) => col.appendChild(makeSlot(s.key, s.ph)));
+          return col;
+        }
+
+        const left8 = Array.from({ length: 8 }, (_, i) => ({ key: `L8_${i + 1}`, ph: `Ottavo SX ${i + 1}` }));
+        const left4 = Array.from({ length: 4 }, (_, i) => ({ key: `L4_${i + 1}`, ph: `Quarto SX ${i + 1}` }));
+        const left2 = Array.from({ length: 2 }, (_, i) => ({ key: `L2_${i + 1}`, ph: `Semi SX ${i + 1}` }));
+        const left1 = [{ key: "L1_1", ph: "Finalista SX" }];
+
+        const right1 = [{ key: "R1_1", ph: "Finalista DX" }];
+        const right2 = Array.from({ length: 2 }, (_, i) => ({ key: `R2_${i + 1}`, ph: `Semi DX ${i + 1}` }));
+        const right4 = Array.from({ length: 4 }, (_, i) => ({ key: `R4_${i + 1}`, ph: `Quarto DX ${i + 1}` }));
+        const right8 = Array.from({ length: 8 }, (_, i) => ({ key: `R8_${i + 1}`, ph: `Ottavo DX ${i + 1}` }));
+
+        const centerBox = document.createElement("div");
+        centerBox.className = "ottavi-center";
+        centerBox.innerHTML = `
+          <div class="ottavi-trophy-wrap">
+            <img
+              id="ottavi-trophy-img"
+              src="./coppa-campione.png"
+              alt="Coppa Campione"
+              class="ottavi-trophy-png"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            />
+            <div class="ottavi-trophy-fallback" aria-hidden="true">🏆</div>
+          </div>
+          <div class="ottavi-final-label">CAMPIONE</div>
+        `;
+        centerBox.appendChild(makeSlot("FINAL_WINNER", "CAMPIONE", "is-final"));
+
+        bracketEl.append(
+          makeColumn(left8, false),
+          makeColumn(left4, false),
+          makeColumn(left2, false),
+          makeColumn(left1, false),
+          centerBox,
+          makeColumn(right1, true),
+          makeColumn(right2, true),
+          makeColumn(right4, true),
+          makeColumn(right8, true)
+        );
+
+        function applyOttaviLock() {
+          const admin = isAdminActive();
+          slotInputs.forEach((inp) => {
+            inp.readOnly = !admin;
+            inp.setAttribute("aria-readonly", String(!admin));
+          });
+        }
+
+        onAdminChange(applyOttaviLock);
+        applyOttaviLock();
+
+        let scale = 1;
+        let panX = 0;
+        let panY = 0;
+        let isPortraitRotated = false;
+        const MIN_SCALE = 1;
+        const MAX_SCALE = 4;
+
+        function clampPan() {
+          const vw = viewportEl.clientWidth || 1;
+          const vh = viewportEl.clientHeight || 1;
+          const maxX = Math.max(0, ((scale - 1) * vw) / 2);
+          const maxY = Math.max(0, ((scale - 1) * vh) / 2);
+          panX = Math.min(maxX, Math.max(-maxX, panX));
+          panY = Math.min(maxY, Math.max(-maxY, panY));
+        }
+
+        function applyCanvasTransform() {
+          clampPan();
+          canvasEl.style.transform = `translate3d(${panX}px, ${panY}px, 0) scale(${scale})`;
+        }
+
+        function setZoom(nextScale) {
+          scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, Number(nextScale.toFixed(2))));
+          if (scale === 1) {
+            panX = 0;
+            panY = 0;
+          }
+          applyCanvasTransform();
+        }
+
+        if (zoomInBtn) {
+          zoomInBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            setZoom(scale + 0.4);
+          });
+        }
+
+        if (zoomOutBtn) {
+          zoomOutBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            setZoom(scale - 0.4);
+          });
+        }
+
+        function screenDeltaToCanvasDelta(screenDx, screenDy) {
+          if (isPortraitRotated) {
+            return {
+              dx: screenDy,
+              dy: -screenDx
+            };
+          }
           return {
-            dx: screenDy,
-            dy: -screenDx
+            dx: screenDx,
+            dy: screenDy
           };
         }
-        return {
-          dx: screenDx,
-          dy: screenDy
-        };
-      }
 
-      let pinchStartDist = 0;
-      let pinchStartScale = 1;
-      let lastPinchCenter = null;
-      let isPanning = false;
-      let lastPanPoint = null;
+        let pinchStartDist = 0;
+        let pinchStartScale = 1;
+        let lastPinchCenter = null;
+        let isPanning = false;
+        let lastPanPoint = null;
 
-      function getTouchDistance(t1, t2) {
-        return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
-      }
-
-      function getTouchCenter(t1, t2) {
-        return {
-          x: (t1.clientX + t2.clientX) / 2,
-          y: (t1.clientY + t2.clientY) / 2
-        };
-      }
-
-      viewportEl.addEventListener("touchstart", (e) => {
-        if (!stageEl.classList.contains("is-fullscreen-lock")) return;
-        if (e.touches.length === 2) {
-          e.preventDefault();
-          isPanning = false;
-          lastPanPoint = null;
-          pinchStartDist = getTouchDistance(e.touches[0], e.touches[1]);
-          pinchStartScale = scale;
-          lastPinchCenter = getTouchCenter(e.touches[0], e.touches[1]);
-        } else if (e.touches.length === 1 && scale > 1) {
-          isPanning = true;
-          lastPanPoint = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        function getTouchDistance(t1, t2) {
+          return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
         }
-      }, { passive: false });
 
-      viewportEl.addEventListener("touchmove", (e) => {
-        if (!stageEl.classList.contains("is-fullscreen-lock")) return;
-        if (e.touches.length === 2 && pinchStartDist > 0) {
-          e.preventDefault();
-          const dist = getTouchDistance(e.touches[0], e.touches[1]);
-          const center = getTouchCenter(e.touches[0], e.touches[1]);
-          const nextScale = pinchStartScale * (dist / pinchStartDist);
-          scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, Number(nextScale.toFixed(2))));
-          if (lastPinchCenter) {
+        function getTouchCenter(t1, t2) {
+          return {
+            x: (t1.clientX + t2.clientX) / 2,
+            y: (t1.clientY + t2.clientY) / 2
+          };
+        }
+
+        viewportEl.addEventListener("touchstart", (e) => {
+          if (!stageEl.classList.contains("is-fullscreen-lock")) return;
+          if (e.touches.length === 2) {
+            e.preventDefault();
+            isPanning = false;
+            lastPanPoint = null;
+            pinchStartDist = getTouchDistance(e.touches[0], e.touches[1]);
+            pinchStartScale = scale;
+            lastPinchCenter = getTouchCenter(e.touches[0], e.touches[1]);
+          } else if (e.touches.length === 1 && scale > 1) {
+            isPanning = true;
+            lastPanPoint = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+          }
+        }, { passive: false });
+
+        viewportEl.addEventListener("touchmove", (e) => {
+          if (!stageEl.classList.contains("is-fullscreen-lock")) return;
+          if (e.touches.length === 2 && pinchStartDist > 0) {
+            e.preventDefault();
+            const dist = getTouchDistance(e.touches[0], e.touches[1]);
+            const center = getTouchCenter(e.touches[0], e.touches[1]);
+            const nextScale = pinchStartScale * (dist / pinchStartDist);
+            scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, Number(nextScale.toFixed(2))));
+            if (lastPinchCenter) {
+              const delta = screenDeltaToCanvasDelta(
+                center.x - lastPinchCenter.x,
+                center.y - lastPinchCenter.y
+              );
+              panX += delta.dx;
+              panY += delta.dy;
+            }
+            lastPinchCenter = center;
+            applyCanvasTransform();
+          } else if (e.touches.length === 1 && isPanning && lastPanPoint && scale > 1) {
+            e.preventDefault();
+            const curX = e.touches[0].clientX;
+            const curY = e.touches[0].clientY;
             const delta = screenDeltaToCanvasDelta(
-              center.x - lastPinchCenter.x,
-              center.y - lastPinchCenter.y
+              curX - lastPanPoint.x,
+              curY - lastPanPoint.y
             );
             panX += delta.dx;
             panY += delta.dy;
+            lastPanPoint = { x: curX, y: curY };
+            applyCanvasTransform();
           }
-          lastPinchCenter = center;
-          applyCanvasTransform();
-        } else if (e.touches.length === 1 && isPanning && lastPanPoint && scale > 1) {
-          e.preventDefault();
-          const curX = e.touches[0].clientX;
-          const curY = e.touches[0].clientY;
-          const delta = screenDeltaToCanvasDelta(
-            curX - lastPanPoint.x,
-            curY - lastPanPoint.y
-          );
-          panX += delta.dx;
-          panY += delta.dy;
-          lastPanPoint = { x: curX, y: curY };
-          applyCanvasTransform();
-        }
-      }, { passive: false });
+        }, { passive: false });
 
-      viewportEl.addEventListener("touchend", (e) => {
-        if (e.touches.length < 2) {
-          pinchStartDist = 0;
-          lastPinchCenter = null;
+        viewportEl.addEventListener("touchend", (e) => {
+          if (e.touches.length < 2) {
+            pinchStartDist = 0;
+            lastPinchCenter = null;
+          }
+          if (e.touches.length === 1 && scale > 1) {
+            isPanning = true;
+            lastPanPoint = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+          } else if (e.touches.length === 0) {
+            isPanning = false;
+            lastPanPoint = null;
+          }
+        });
+
+        function layoutFullscreenBracket() {
+          if (!stageEl.classList.contains("is-fullscreen-lock")) {
+            isPortraitRotated = false;
+            rotatorEl.style.position = "";
+            rotatorEl.style.top = "";
+            rotatorEl.style.left = "";
+            rotatorEl.style.width = "";
+            rotatorEl.style.height = "";
+            rotatorEl.style.transform = "";
+            rotatorEl.style.padding = "";
+            return;
+          }
+
+          const vw = window.innerWidth;
+          const vh = window.innerHeight;
+          isPortraitRotated = vh > vw;
+
+          if (isPortraitRotated) {
+            rotatorEl.style.position = "absolute";
+            rotatorEl.style.top = "50%";
+            rotatorEl.style.left = "50%";
+            rotatorEl.style.width = `${vh}px`;
+            rotatorEl.style.height = `${vw}px`;
+            rotatorEl.style.transform = "translate(-50%, -50%) rotate(90deg)";
+            rotatorEl.style.transformOrigin = "center center";
+            rotatorEl.style.padding = "6px 8px";
+          } else {
+            rotatorEl.style.position = "relative";
+            rotatorEl.style.top = "0";
+            rotatorEl.style.left = "0";
+            rotatorEl.style.width = `${vw}px`;
+            rotatorEl.style.height = `${vh}px`;
+            rotatorEl.style.transform = "none";
+            rotatorEl.style.padding = "8px 12px";
+          }
+          applyCanvasTransform();
         }
-        if (e.touches.length === 1 && scale > 1) {
-          isPanning = true;
-          lastPanPoint = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-        } else if (e.touches.length === 0) {
+
+        function openFullscreenBracket() {
+          panelOttavi.classList.remove("hidden");
+          if (stageEl.parentElement !== document.body) {
+            document.body.appendChild(stageEl);
+          }
+          stageEl.classList.add("is-fullscreen-lock");
+          document.body.classList.add("ottavi-lock-scroll");
+          layoutFullscreenBracket();
+        }
+
+        function closeFullscreenBracket() {
+          scale = 1;
+          panX = 0;
+          panY = 0;
           isPanning = false;
           lastPanPoint = null;
-        }
-      });
-
-      function layoutFullscreenBracket() {
-        if (!stageEl.classList.contains("is-fullscreen-lock")) {
-          isPortraitRotated = false;
-          rotatorEl.style.position = "";
-          rotatorEl.style.top = "";
-          rotatorEl.style.left = "";
-          rotatorEl.style.width = "";
-          rotatorEl.style.height = "";
-          rotatorEl.style.transform = "";
-          rotatorEl.style.padding = "";
-          return;
-        }
-
-        const vw = window.innerWidth;
-        const vh = window.innerHeight;
-        isPortraitRotated = vh > vw;
-
-        if (isPortraitRotated) {
-          rotatorEl.style.position = "absolute";
-          rotatorEl.style.top = "50%";
-          rotatorEl.style.left = "50%";
-          rotatorEl.style.width = `${vh}px`;
-          rotatorEl.style.height = `${vw}px`;
-          rotatorEl.style.transform = "translate(-50%, -50%) rotate(90deg)";
-          rotatorEl.style.transformOrigin = "center center";
-          rotatorEl.style.padding = "6px 8px";
-        } else {
-          rotatorEl.style.position = "relative";
-          rotatorEl.style.top = "0";
-          rotatorEl.style.left = "0";
-          rotatorEl.style.width = `${vw}px`;
-          rotatorEl.style.height = `${vh}px`;
-          rotatorEl.style.transform = "none";
-          rotatorEl.style.padding = "8px 12px";
-        }
-        applyCanvasTransform();
-      }
-
-      function openFullscreenBracket() {
-        panelOttavi.classList.remove("hidden");
-        if (stageEl.parentElement !== document.body) {
-          document.body.appendChild(stageEl);
-        }
-        stageEl.classList.add("is-fullscreen-lock");
-        document.body.classList.add("ottavi-lock-scroll");
-        layoutFullscreenBracket();
-      }
-
-      function closeFullscreenBracket() {
-        scale = 1;
-        panX = 0;
-        panY = 0;
-        isPanning = false;
-        lastPanPoint = null;
-        applyCanvasTransform();
-        stageEl.classList.remove("is-fullscreen-lock");
-        document.body.classList.remove("ottavi-lock-scroll");
-        panelOttavi.classList.add("hidden");
-        layoutFullscreenBracket();
-        if (stageEl.parentElement !== panelOttavi) {
-          panelOttavi.appendChild(stageEl);
-        }
-      }
-
-      btnOttavi.addEventListener("click", () => {
-        setTimeout(openFullscreenBracket, 0);
-      });
-
-      if (closeBtnEl) {
-        closeBtnEl.addEventListener("click", (e) => {
-          e.stopPropagation();
-          closeFullscreenBracket();
-        });
-      }
-
-      window.addEventListener("resize", layoutFullscreenBracket);
-      window.addEventListener("orientationchange", () => setTimeout(layoutFullscreenBracket, 80));
-    })();
-
-    (() => {
-      const CHAMPION_KEY = "fifa27_campione_nome_v1";
-      const CHAMPION_DB_URL = "https://torneo-fifa-27-default-rtdb.europe-west1.firebasedatabase.app/champion.json";
-
-      const btnOpen = document.getElementById("btn-open-campione-screen");
-      const btnClose = document.getElementById("btn-close-campione-screen");
-      const screenEl = document.getElementById("campione-fullscreen-screen");
-      const nameEl = document.getElementById("campione-display-name");
-      const canvas = document.getElementById("campione-fx-canvas");
-      const ctx = canvas && canvas.getContext ? canvas.getContext("2d") : null;
-
-      if (!screenEl) return;
-
-      const confettiColors = ["#facc15", "#22c55e", "#38bdf8", "#fb923c", "#f472b6", "#c084fc", "#f87171"];
-      const fireworkColors = [
-        ["#facc15", "#fef08a", "#fb923c"],
-        ["#38bdf8", "#bae6fd", "#818cf8"],
-        ["#4ade80", "#bbf7d0", "#facc15"],
-        ["#f472b6", "#fbcfe8", "#38bdf8"],
-        ["#fb7185", "#fde047", "#fb923c"],
-        ["#c084fc", "#e9d5ff", "#38bdf8"],
-        ["#2dd4bf", "#99f6e4", "#facc15"],
-        ["#fb923c", "#fed7aa", "#f472b6"]
-      ];
-
-      // 8 spari in loop distribuiti per lo schermo verticale 9:16
-      const spots916 = [
-        { x: 0.16, y: 0.15 },
-        { x: 0.84, y: 0.15 },
-        { x: 0.50, y: 0.11 },
-        { x: 0.14, y: 0.35 },
-        { x: 0.86, y: 0.36 },
-        { x: 0.22, y: 0.56 },
-        { x: 0.78, y: 0.57 },
-        { x: 0.50, y: 0.26 }
-      ];
-
-      let rafId = null;
-      let lastTime = 0;
-      let fireworkTimerAcc = 0;
-      let spotCursor = 0;
-      let confettiList = [];
-      let sparksList = [];
-      let saveTimeout = null;
-
-      function getViewportSize() {
-        const w = window.innerWidth || document.documentElement.clientWidth || 390;
-        const h = window.innerHeight || document.documentElement.clientHeight || 844;
-        return { w: Math.max(200, w), h: Math.max(300, h) };
-      }
-
-      function getCleanName() {
-        if (!nameEl) return "[DA ASSEGNARE]";
-        const raw = (nameEl.textContent || "").replace(/\s+/g, " ").trim();
-        return raw || "[DA ASSEGNARE]";
-      }
-
-      function setDisplayName(val) {
-        if (!nameEl) return;
-        const clean = String(val || "").replace(/\s+/g, " ").trim() || "[DA ASSEGNARE]";
-        if (nameEl.textContent !== clean) {
-          nameEl.textContent = clean;
-        }
-      }
-
-      async function persistChampionName(val) {
-        const clean = String(val || "").replace(/\s+/g, " ").trim();
-        if (!clean || clean === "[DA ASSEGNARE]") return;
-
-        try {
-          localStorage.setItem(CHAMPION_KEY, clean);
-        } catch (_) {}
-
-        try {
-          await fetch(CHAMPION_DB_URL, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ name: clean, updatedAt: new Date().toISOString() })
-          });
-        } catch (_) {}
-      }
-
-      if (nameEl) {
-        nameEl.addEventListener("keydown", (e) => {
-          if (e.key === "Enter") {
-            e.preventDefault();
-            nameEl.blur();
+          applyCanvasTransform();
+          stageEl.classList.remove("is-fullscreen-lock");
+          document.body.classList.remove("ottavi-lock-scroll");
+          panelOttavi.classList.add("hidden");
+          layoutFullscreenBracket();
+          if (stageEl.parentElement !== panelOttavi) {
+            panelOttavi.appendChild(stageEl);
           }
+        }
+
+        btnOttavi.addEventListener("click", () => {
+          setTimeout(openFullscreenBracket, 0);
         });
 
-        nameEl.addEventListener("input", () => {
-          clearTimeout(saveTimeout);
-          const current = getCleanName();
-          saveTimeout = setTimeout(() => persistChampionName(current), 350);
-        });
-
-        nameEl.addEventListener("blur", () => {
-          const current = getCleanName();
-          setDisplayName(current);
-          persistChampionName(current);
-        });
-      }
-
-      function resizeCanvas() {
-        if (!canvas || !ctx) return;
-        const { w, h } = getViewportSize();
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.style.width = w + "px";
-        canvas.style.height = h + "px";
-        canvas.width = Math.floor(w * dpr);
-        canvas.height = Math.floor(h * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-
-      function makeConfetto(randomY = false) {
-        const { w, h } = getViewportSize();
-        const isPortrait = h >= w;
-        const size = isPortrait ? (8 + Math.random() * 8) : (7 + Math.random() * 7);
-        return {
-          x: Math.random() * w,
-          y: randomY ? Math.random() * h : -15 - Math.random() * 60,
-          w: size,
-          h: size * (0.55 + Math.random() * 0.65),
-          vy: (isPortrait ? 95 : 110) + Math.random() * 115,
-          vx: (Math.random() - 0.5) * 45,
-          swayPhase: Math.random() * Math.PI * 2,
-          swaySpeed: 2 + Math.random() * 2.5,
-          rot: Math.random() * Math.PI * 2,
-          vRot: (Math.random() - 0.5) * 7,
-          color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
-          circle: Math.random() < 0.25
-        };
-      }
-
-      function spawnFireworkBurst() {
-        const { w, h } = getViewportSize();
-        const isPortrait = h >= w;
-        const spot = spots916[spotCursor % spots916.length];
-        const palette = fireworkColors[spotCursor % fireworkColors.length];
-        spotCursor += 1;
-
-        const cx = spot.x * w + (Math.random() - 0.5) * 24;
-        const cy = spot.y * h + (Math.random() - 0.5) * 24;
-        const count = isPortrait ? 24 : 28;
-        const baseSpeed = isPortrait ? (95 + Math.random() * 65) : (120 + Math.random() * 85);
-
-        for (let i = 0; i < count; i++) {
-          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
-          const speed = baseSpeed * (0.65 + Math.random() * 0.45);
-          sparksList.push({
-            x: cx,
-            y: cy,
-            vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed,
-            life: 0,
-            maxLife: 0.95 + Math.random() * 0.4,
-            size: 3.2 + Math.random() * 2.8,
-            color: palette[i % palette.length]
+        if (closeBtnEl) {
+          closeBtnEl.addEventListener("click", (e) => {
+            e.stopPropagation();
+            closeFullscreenBracket();
           });
         }
-      }
 
-      function initParticles() {
-        const { w, h } = getViewportSize();
-        const isPortrait = h >= w;
-        const totalConfetti = isPortrait ? 135 : 100;
+        window.addEventListener("resize", layoutFullscreenBracket);
+        window.addEventListener("orientationchange", () => setTimeout(layoutFullscreenBracket, 80));
+      })();
 
-        confettiList = [];
-        sparksList = [];
-        spotCursor = 0;
-        fireworkTimerAcc = 0;
+      // 5. Campione + effetti visivi
+      (() => {
+        const CHAMPION_KEY = "fifa27_campione_nome_v1";
+        const CHAMPION_DB_URL = "https://torneo-fifa-27-default-rtdb.europe-west1.firebasedatabase.app/champion.json";
 
-        for (let i = 0; i < totalConfetti; i++) {
-          confettiList.push(makeConfetto(true));
+        const btnOpen = document.getElementById("btn-open-campione-screen");
+        const btnClose = document.getElementById("btn-close-campione-screen");
+        const screenEl = document.getElementById("campione-fullscreen-screen");
+        const nameEl = document.getElementById("campione-display-name");
+        const canvas = document.getElementById("campione-fx-canvas");
+        const ctx = canvas && canvas.getContext ? canvas.getContext("2d") : null;
+
+        if (!screenEl) return;
+
+        const confettiColors = ["#facc15", "#22c55e", "#38bdf8", "#fb923c", "#f472b6", "#c084fc", "#f87171"];
+        const fireworkColors = [
+          ["#facc15", "#fef08a", "#fb923c"],
+          ["#38bdf8", "#bae6fd", "#818cf8"],
+          ["#4ade80", "#bbf7d0", "#facc15"],
+          ["#f472b6", "#fbcfe8", "#38bdf8"],
+          ["#fb7185", "#fde047", "#fb923c"],
+          ["#c084fc", "#e9d5ff", "#38bdf8"],
+          ["#2dd4bf", "#99f6e4", "#facc15"],
+          ["#fb923c", "#fed7aa", "#f472b6"]
+        ];
+
+        const spots916 = [
+          { x: 0.16, y: 0.15 },
+          { x: 0.84, y: 0.15 },
+          { x: 0.50, y: 0.11 },
+          { x: 0.14, y: 0.35 },
+          { x: 0.86, y: 0.36 },
+          { x: 0.22, y: 0.56 },
+          { x: 0.78, y: 0.57 },
+          { x: 0.50, y: 0.26 }
+        ];
+
+        let rafId = null;
+        let lastTime = 0;
+        let fireworkTimerAcc = 0;
+        let spotCursor = 0;
+        let confettiList = [];
+        let sparksList = [];
+        let saveTimeout = null;
+
+        function getViewportSize() {
+          const w = window.innerWidth || document.documentElement.clientWidth || 390;
+          const h = window.innerHeight || document.documentElement.clientHeight || 844;
+          return { w: Math.max(200, w), h: Math.max(300, h) };
         }
 
-        spawnFireworkBurst();
-        spawnFireworkBurst();
-        spawnFireworkBurst();
-      }
-
-      function renderFrame(now) {
-        if (!screenEl || screenEl.classList.contains("hidden")) {
-          rafId = null;
-          return;
+        function getCleanName() {
+          if (!nameEl) return "[DA ASSEGNARE]";
+          const raw = (nameEl.textContent || "").replace(/\s+/g, " ").trim();
+          return raw || "[DA ASSEGNARE]";
         }
 
-        if (!lastTime) lastTime = now;
-        const dt = Math.min(Math.max((now - lastTime) / 1000, 0.001), 0.05);
-        lastTime = now;
-
-        const { w, h } = getViewportSize();
-
-        if (ctx) {
-          ctx.clearRect(0, 0, w, h);
-
-          fireworkTimerAcc += dt;
-          if (fireworkTimerAcc >= 0.42) {
-            fireworkTimerAcc = 0;
-            spawnFireworkBurst();
-          }
-
-          for (let i = sparksList.length - 1; i >= 0; i--) {
-            const s = sparksList[i];
-            s.life += dt;
-            if (s.life >= s.maxLife) {
-              sparksList.splice(i, 1);
-              continue;
-            }
-            s.vy += 125 * dt;
-            s.x += s.vx * dt;
-            s.y += s.vy * dt;
-
-            const alpha = Math.max(0, 1 - s.life / s.maxLife);
-            ctx.save();
-            ctx.globalAlpha = alpha;
-            ctx.fillStyle = s.color;
-            ctx.shadowColor = s.color;
-            ctx.shadowBlur = 10;
-            ctx.beginPath();
-            ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-          }
-
-          for (let j = 0; j < confettiList.length; j++) {
-            const c = confettiList[j];
-            c.swayPhase += c.swaySpeed * dt;
-            c.x += (c.vx + Math.sin(c.swayPhase) * 38) * dt;
-            c.y += c.vy * dt;
-            c.rot += c.vRot * dt;
-
-            if (c.y > h + 24 || c.x < -30 || c.x > w + 30) {
-              confettiList[j] = makeConfetto(false);
-              continue;
-            }
-
-            ctx.save();
-            ctx.translate(c.x, c.y);
-            ctx.rotate(c.rot);
-            ctx.fillStyle = c.color;
-            if (c.circle) {
-              ctx.beginPath();
-              ctx.arc(0, 0, c.w * 0.5, 0, Math.PI * 2);
-              ctx.fill();
-            } else {
-              ctx.fillRect(-c.w * 0.5, -c.h * 0.5, c.w, c.h);
-            }
-            ctx.restore();
+        function setDisplayName(val) {
+          if (!nameEl) return;
+          const clean = String(val || "").replace(/\s+/g, " ").trim() || "[DA ASSEGNARE]";
+          if (nameEl.textContent !== clean) {
+            nameEl.textContent = clean;
           }
         }
 
-        rafId = requestAnimationFrame(renderFrame);
-      }
+        async function persistChampionName(val) {
+          if (!isAdminActive()) return;
+          const clean = String(val || "").replace(/\s+/g, " ").trim();
+          if (!clean || clean === "[DA ASSEGNARE]") return;
 
-      function startEffects() {
-        stopEffects();
-        resizeCanvas();
-        initParticles();
-        lastTime = performance.now();
-        rafId = requestAnimationFrame(renderFrame);
-      }
+          try {
+            localStorage.setItem(CHAMPION_KEY, clean);
+          } catch (_) {}
 
-      function stopEffects() {
-        if (rafId) {
-          cancelAnimationFrame(rafId);
-          rafId = null;
+          try {
+            const user = window.firebase && firebase.auth ? firebase.auth().currentUser : null;
+            const idToken = user ? await user.getIdToken() : "";
+            const url = idToken
+              ? `${CHAMPION_DB_URL}?auth=${encodeURIComponent(idToken)}`
+              : CHAMPION_DB_URL;
+
+            await fetch(url, {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ name: clean, updatedAt: new Date().toISOString() })
+            });
+          } catch (_) {}
         }
-        if (ctx && canvas) {
+
+        function applyChampionLock() {
+          if (!nameEl) return;
+          const admin = isAdminActive();
+          nameEl.setAttribute("contenteditable", admin ? "true" : "false");
+          nameEl.style.cursor = admin ? "text" : "default";
+        }
+
+        onAdminChange(applyChampionLock);
+        applyChampionLock();
+
+        if (nameEl) {
+          nameEl.addEventListener("keydown", (e) => {
+            if (!isAdminActive()) return;
+            if (e.key === "Enter") {
+              e.preventDefault();
+              nameEl.blur();
+            }
+          });
+
+          nameEl.addEventListener("input", () => {
+            if (!isAdminActive()) return;
+            clearTimeout(saveTimeout);
+            const current = getCleanName();
+            saveTimeout = setTimeout(() => persistChampionName(current), 350);
+          });
+
+          nameEl.addEventListener("blur", () => {
+            if (!isAdminActive()) return;
+            const current = getCleanName();
+            setDisplayName(current);
+            persistChampionName(current);
+          });
+        }
+
+        function resizeCanvas() {
+          if (!canvas || !ctx) return;
           const { w, h } = getViewportSize();
-          ctx.clearRect(0, 0, w, h);
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.style.width = w + "px";
+          canvas.style.height = h + "px";
+          canvas.width = Math.floor(w * dpr);
+          canvas.height = Math.floor(h * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
-      }
 
-      function openChampion() {
-        screenEl.classList.remove("hidden");
-        document.body.style.overflow = "hidden";
-        startEffects();
-      }
-
-      function closeChampion() {
-        screenEl.classList.add("hidden");
-        document.body.style.overflow = "";
-        stopEffects();
-      }
-
-      if (btnOpen) {
-        btnOpen.addEventListener("click", (e) => {
-          e.preventDefault();
-          openChampion();
-        });
-      }
-
-      if (btnClose) {
-        btnClose.addEventListener("click", (e) => {
-          e.preventDefault();
-          closeChampion();
-        });
-      }
-
-      window.addEventListener("resize", () => {
-        if (!screenEl.classList.contains("hidden")) {
-          resizeCanvas();
+        function makeConfetto(randomY = false) {
+          const { w, h } = getViewportSize();
+          const isPortrait = h >= w;
+          const size = isPortrait ? (8 + Math.random() * 8) : (7 + Math.random() * 7);
+          return {
+            x: Math.random() * w,
+            y: randomY ? Math.random() * h : -15 - Math.random() * 60,
+            w: size,
+            h: size * (0.55 + Math.random() * 0.65),
+            vy: (isPortrait ? 95 : 110) + Math.random() * 115,
+            vx: (Math.random() - 0.5) * 45,
+            swayPhase: Math.random() * Math.PI * 2,
+            swaySpeed: 2 + Math.random() * 2.5,
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 7,
+            color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+            circle: Math.random() < 0.25
+          };
         }
-      });
 
-      try {
-        const savedLocal = localStorage.getItem(CHAMPION_KEY);
-        if (savedLocal) setDisplayName(savedLocal);
-      } catch (_) {}
+        function spawnFireworkBurst() {
+          const { w, h } = getViewportSize();
+          const isPortrait = h >= w;
+          const spot = spots916[spotCursor % spots916.length];
+          const palette = fireworkColors[spotCursor % fireworkColors.length];
+          spotCursor += 1;
 
-      fetch(CHAMPION_DB_URL, { cache: "no-store" })
-        .then((r) => (r.ok ? r.json() : null))
-        .then((data) => {
-          if (data && typeof data.name === "string" && data.name.trim()) {
-            setDisplayName(data.name.trim());
-            try {
-              localStorage.setItem(CHAMPION_KEY, data.name.trim());
-            } catch (_) {}
+          const cx = spot.x * w + (Math.random() - 0.5) * 24;
+          const cy = spot.y * h + (Math.random() - 0.5) * 24;
+          const count = isPortrait ? 24 : 28;
+          const baseSpeed = isPortrait ? (95 + Math.random() * 65) : (120 + Math.random() * 85);
+
+          for (let i = 0; i < count; i++) {
+            const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+            const speed = baseSpeed * (0.65 + Math.random() * 0.45);
+            sparksList.push({
+              x: cx,
+              y: cy,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed,
+              life: 0,
+              maxLife: 0.95 + Math.random() * 0.4,
+              size: 3.2 + Math.random() * 2.8,
+              color: palette[i % palette.length]
+            });
           }
-        })
-        .catch(() => {});
+        }
+
+        function initParticles() {
+          const { w, h } = getViewportSize();
+          const isPortrait = h >= w;
+          const totalConfetti = isPortrait ? 135 : 100;
+
+          confettiList = [];
+          sparksList = [];
+          spotCursor = 0;
+          fireworkTimerAcc = 0;
+
+          for (let i = 0; i < totalConfetti; i++) {
+            confettiList.push(makeConfetto(true));
+          }
+
+          spawnFireworkBurst();
+          spawnFireworkBurst();
+          spawnFireworkBurst();
+        }
+
+        function renderFrame(now) {
+          if (!screenEl || screenEl.classList.contains("hidden")) {
+            rafId = null;
+            return;
+          }
+
+          if (!lastTime) lastTime = now;
+          const dt = Math.min(Math.max((now - lastTime) / 1000, 0.001), 0.05);
+          lastTime = now;
+
+          const { w, h } = getViewportSize();
+
+          if (ctx) {
+            ctx.clearRect(0, 0, w, h);
+
+            fireworkTimerAcc += dt;
+            if (fireworkTimerAcc >= 0.42) {
+              fireworkTimerAcc = 0;
+              spawnFireworkBurst();
+            }
+
+            for (let i = sparksList.length - 1; i >= 0; i--) {
+              const s = sparksList[i];
+              s.life += dt;
+              if (s.life >= s.maxLife) {
+                sparksList.splice(i, 1);
+                continue;
+              }
+              s.vy += 125 * dt;
+              s.x += s.vx * dt;
+              s.y += s.vy * dt;
+
+              const alpha = Math.max(0, 1 - s.life / s.maxLife);
+              ctx.save();
+              ctx.globalAlpha = alpha;
+              ctx.fillStyle = s.color;
+              ctx.shadowColor = s.color;
+              ctx.shadowBlur = 10;
+              ctx.beginPath();
+              ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+
+            for (let j = 0; j < confettiList.length; j++) {
+              const c = confettiList[j];
+              c.swayPhase += c.swaySpeed * dt;
+              c.x += (c.vx + Math.sin(c.swayPhase) * 38) * dt;
+              c.y += c.vy * dt;
+              c.rot += c.vRot * dt;
+
+              if (c.y > h + 24 || c.x < -30 || c.x > w + 30) {
+                confettiList[j] = makeConfetto(false);
+                continue;
+              }
+
+              ctx.save();
+              ctx.translate(c.x, c.y);
+              ctx.rotate(c.rot);
+              ctx.fillStyle = c.color;
+              if (c.circle) {
+                ctx.beginPath();
+                ctx.arc(0, 0, c.w * 0.5, 0, Math.PI * 2);
+                ctx.fill();
+              } else {
+                ctx.fillRect(-c.w * 0.5, -c.h * 0.5, c.w, c.h);
+              }
+              ctx.restore();
+            }
+          }
+
+          rafId = requestAnimationFrame(renderFrame);
+        }
+
+        function startEffects() {
+          stopEffects();
+          resizeCanvas();
+          initParticles();
+          lastTime = performance.now();
+          rafId = requestAnimationFrame(renderFrame);
+        }
+
+        function stopEffects() {
+          if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+          if (ctx && canvas) {
+            const { w, h } = getViewportSize();
+            ctx.clearRect(0, 0, w, h);
+          }
+        }
+
+        function openChampion() {
+          screenEl.classList.remove("hidden");
+          document.body.style.overflow = "hidden";
+          startEffects();
+        }
+
+        function closeChampion() {
+          screenEl.classList.add("hidden");
+          document.body.style.overflow = "";
+          stopEffects();
+        }
+
+        if (btnOpen) {
+          btnOpen.addEventListener("click", (e) => {
+            e.preventDefault();
+            openChampion();
+          });
+        }
+
+        if (btnClose) {
+          btnClose.addEventListener("click", (e) => {
+            e.preventDefault();
+            closeChampion();
+          });
+        }
+
+        window.addEventListener("resize", () => {
+          if (!screenEl.classList.contains("hidden")) {
+            resizeCanvas();
+          }
+        });
+
+        try {
+          const savedLocal = localStorage.getItem(CHAMPION_KEY);
+          if (savedLocal) setDisplayName(savedLocal);
+        } catch (_) {}
+
+        fetch(CHAMPION_DB_URL, { cache: "no-store" })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((data) => {
+            if (data && typeof data.name === "string" && data.name.trim()) {
+              setDisplayName(data.name.trim());
+              try {
+                localStorage.setItem(CHAMPION_KEY, data.name.trim());
+              } catch (_) {}
+            }
+          })
+          .catch(() => {});
+      })();
     })();
   </script>
 </body>

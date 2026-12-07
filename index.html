@@ -29,6 +29,12 @@
       display: none !important;
     }
 
+    /* Nasconde qualsiasi elemento riservato agli admin per i visitatori non autenticati */
+    body:not(.is-admin-authenticated) .admin-only,
+    body:not(.is-admin-authenticated) [data-admin-only="true"] {
+      display: none !important;
+    }
+
     /* Schermata fissa a tutto schermo stile "ottavi" per Crediti & Social, con contenuto scorrevole */
     .credits-fullscreen {
       position: fixed;
@@ -216,7 +222,6 @@
         />
         <span class="channel-label">OFF DUTY DADS</span>
       </div>
-      <button type="button" id="btn-admin" class="btn-admin-toggle">Area Admin</button>
     </div>
 
     <div class="title-block">
@@ -236,18 +241,8 @@
       </div>
     </div>
 
-    <!-- Menu principale a fisarmonica -->
+    <!-- Menu principale a fisarmonica (solo sezioni pubbliche) -->
     <nav class="home-nav-stack" aria-label="Sezioni del torneo">
-      <!-- 0. Gestione Admin Biglietti (in cima a tutti i tasti) -->
-      <a
-        href="gestione_admin_biglietti.html"
-        id="btn-nav-gestione-admin-biglietti"
-        class="home-nav-btn"
-        style="display: flex; align-items: center; justify-content: space-between; width: 100%; box-sizing: border-box; text-decoration: none;"
-      >
-        <span>Gestione Admin Biglietti</span>
-        <span class="home-nav-indicator" aria-hidden="true">▸</span>
-      </a>
 
       <!-- 1. Regolamento Torneo -->
       <button
@@ -596,11 +591,12 @@
         </div>
       </section>
 
-      <!-- Sezione interna all'app per controllare i biglietti (visibile in modalità admin) -->
+      <!-- Sezione interna all'app per controllare i biglietti (visibile solo ad admin autenticati) -->
       <button
         type="button"
         id="btn-nav-admin-biglietti"
-        class="home-nav-btn hidden"
+        class="home-nav-btn admin-only"
+        data-admin-only="true"
         data-target="panel-admin-biglietti"
         aria-expanded="false"
         aria-controls="panel-admin-biglietti"
@@ -609,7 +605,7 @@
         <span class="home-nav-indicator" aria-hidden="true">▸</span>
       </button>
 
-      <section id="panel-admin-biglietti" class="nav-panel hidden" aria-label="Controllo Biglietti Admin">
+      <section id="panel-admin-biglietti" class="nav-panel hidden admin-only" data-admin-only="true" aria-label="Controllo Biglietti Admin">
         <div class="panel-header-bar">
           <h2>Controllo Biglietti & QR (Admin)</h2>
         </div>
@@ -761,88 +757,64 @@
         }
       });
     })();
+  </script>
 
+  <!-- Stato autenticazione Firebase Admin (sincronizzato con dati-sensibili.html) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script>
     (() => {
-      const ADMIN_PASSWORD = "FlavioDonato2026!!";
-      const adminBtnEl = document.getElementById("btn-admin");
-      const adminPanelEl = document.getElementById("admin-panel");
-      window.__isAdminAuthenticated = false;
+      const firebaseConfig = {
+        apiKey: "AIzaSyCC3LKplppOu2Ceig6oNzeGPgYbYQk1uzg",
+        authDomain: "torneo-fifa-27.firebaseapp.com",
+        databaseURL: "https://torneo-fifa-27-default-rtdb.europe-west1.firebasedatabase.app",
+        projectId: "torneo-fifa-27",
+        storageBucket: "torneo-fifa-27.firebasestorage.app",
+        messagingSenderId: "325810974810",
+        appId: "1:325810974810:web:6e2cc03779eb609c276863"
+      };
 
-      if (adminPanelEl) {
-        adminPanelEl.classList.add("hidden");
-        adminPanelEl.style.display = "none";
+      const ALLOWED_ADMIN_EMAILS = [
+        "flavio.university7@gmail.com"
+      ].map((e) => e.trim().toLowerCase());
+
+      if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
       }
+      const auth = firebase.auth();
 
-      if (adminBtnEl) {
-        adminBtnEl.addEventListener("click", (event) => {
-          event.preventDefault();
-          event.stopImmediatePropagation();
+      function applyAdminState(user) {
+        const isAdmin = Boolean(
+          user &&
+          user.email &&
+          ALLOWED_ADMIN_EMAILS.includes(user.email.trim().toLowerCase())
+        );
+        document.body.classList.toggle("is-admin-authenticated", isAdmin);
+        window.__isTorneoAdmin = isAdmin;
+        window.__isAdminAuthenticated = isAdmin;
 
-          if (window.__isAdminAuthenticated) {
-            window.__isAdminAuthenticated = false;
-            adminBtnEl.textContent = "Area Admin";
-            adminBtnEl.dispatchEvent(new CustomEvent("admin-auth-changed", { detail: { active: false } }));
-            return;
-          }
-
-          const entered = window.prompt("Inserisci la password Admin:");
-          if (entered === null) return;
-
-          if (entered === ADMIN_PASSWORD) {
-            window.__isAdminAuthenticated = true;
-            adminBtnEl.textContent = "Esci Admin";
-            adminBtnEl.dispatchEvent(new CustomEvent("admin-auth-changed", { detail: { active: true } }));
-          } else {
-            window.alert("Password errata.");
-          }
-        }, true);
-      }
-    })();
-
-    (() => {
-      const TICKET_LINK_KEY = "fc27_finale_biglietti_url_v1";
-      const inputEl = document.getElementById("ticket-link-input");
-      const saveBtnEl = document.getElementById("save-ticket-link-btn");
-      const buyLinkEl = document.getElementById("ticket-buy-link");
-      const emptyMsgEl = document.getElementById("ticket-link-empty-msg");
-      if (!inputEl || !saveBtnEl || !buyLinkEl || !emptyMsgEl) return;
-
-      function normalizeUrl(raw) {
-        const trimmed = String(raw || "").trim();
-        if (!trimmed) return "";
-        if (/^https?:\/\//i.test(trimmed)) return trimmed;
-        return `https://${trimmed}`;
-      }
-
-      function applyUrl(url) {
-        const clean = normalizeUrl(url);
-        inputEl.value = clean;
-        if (clean) {
-          buyLinkEl.href = clean;
-          buyLinkEl.classList.remove("hidden");
-          emptyMsgEl.classList.add("hidden");
-        } else {
-          buyLinkEl.href = "#";
-          buyLinkEl.classList.add("hidden");
-          emptyMsgEl.classList.remove("hidden");
+        if (!isAdmin) {
+          const adminTicketsBtn = document.getElementById("btn-nav-admin-biglietti");
+          const adminTicketsPanel = document.getElementById("panel-admin-biglietti");
+          if (adminTicketsBtn) adminTicketsBtn.setAttribute("aria-expanded", "false");
+          if (adminTicketsPanel) adminTicketsPanel.classList.add("hidden");
         }
+
+        window.dispatchEvent(new CustomEvent("torneo-admin-auth-change", {
+          detail: { isAdmin, email: isAdmin ? user.email : "" }
+        }));
       }
 
-      try {
-        const savedUrl = localStorage.getItem(TICKET_LINK_KEY) || "";
-        applyUrl(savedUrl);
-      } catch (_) {}
+      document.addEventListener("click", (event) => {
+        const adminGuardedEl = event.target.closest(".admin-only, [data-admin-only='true']");
+        if (adminGuardedEl && !window.__isTorneoAdmin) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      }, true);
 
-      saveBtnEl.addEventListener("click", () => {
-        const clean = normalizeUrl(inputEl.value);
-        try {
-          if (clean) {
-            localStorage.setItem(TICKET_LINK_KEY, clean);
-          } else {
-            localStorage.removeItem(TICKET_LINK_KEY);
-          }
-        } catch (_) {}
-        applyUrl(clean);
+      auth.onAuthStateChanged((user) => {
+        applyAdminState(user);
       });
     })();
 

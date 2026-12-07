@@ -68,7 +68,17 @@ async function fetchRemoteData() {
 }
 
 async function pushRemoteData(data) {
-  const response = await fetch(FIREBASE_TOURNAMENT_ENDPOINT, {
+  if (!isAdminModeActive()) {
+    throw new Error("Modifica consentita solo agli account admin autorizzati.");
+  }
+
+  const user = window.firebase && firebase.auth ? firebase.auth().currentUser : null;
+  const idToken = user ? await user.getIdToken() : "";
+  const url = idToken
+    ? `${FIREBASE_TOURNAMENT_ENDPOINT}?auth=${encodeURIComponent(idToken)}`
+    : FIREBASE_TOURNAMENT_ENDPOINT;
+
+  const response = await fetch(url, {
     method: "PUT",
     headers: {
       "Content-Type": "application/json"
@@ -81,6 +91,7 @@ async function pushRemoteData(data) {
 }
 
 async function saveData() {
+  if (!isAdminModeActive()) return;
   saveLocalData();
   await pushRemoteData(tournamentData);
 }
@@ -99,8 +110,7 @@ const navButtons = Array.from(document.querySelectorAll(".home-nav-btn"));
 const navPanels = Array.from(document.querySelectorAll(".nav-panel"));
 
 function isAdminModeActive() {
-  if (window.__isAdminAuthenticated === false) return false;
-  return true;
+  return Boolean(window.__isTorneoAdmin === true || window.__isAdminAuthenticated === true);
 }
 
 function openNavSection(targetId, forceOpen = false) {
@@ -148,13 +158,12 @@ function populateJumpSelect() {
 }
 
 function escapeHtml(value) {
-  return String(value ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/"/g, "&quot;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
+  return String(value ?? '')
+    .replace(/&/g, '&')
+    .replace(/"/g, '"')
+    .replace(/</g, '<')
+    .replace(/>/g, '>');
 }
-
 function startEditingGroup(groupId, focusFirstInput = true) {
   if (!isAdminModeActive()) return;
   editingGroupId = groupId;
@@ -279,7 +288,7 @@ function renderGroups(filterText = "", selectedGroupId = "all") {
     card.innerHTML = `
       <div class="group-header">
         <span class="group-title">${escapeHtml(group.name)}</span>
-        <span class="group-meta">${isEditingThis ? "Modifica attiva" : adminActive ? "Tocca per modificare" : "Top 2"}</span>
+        <span class="group-meta">${isEditingThis ? "Modifica attiva" : adminActive ? "Tocca per modificare" : "Sola lettura"}</span>
       </div>
       ${rowsHtml}
       ${editorHtml}
@@ -297,6 +306,7 @@ function renderGroups(filterText = "", selectedGroupId = "all") {
         if (saveInlineBtn) {
           saveInlineBtn.addEventListener("click", async (event) => {
             event.stopPropagation();
+            if (!isAdminModeActive()) return;
 
             group.players.forEach((pl, pIdx) => {
               const nameEl = card.querySelector(`[data-player-name-idx="${pIdx}"]`);
@@ -353,19 +363,30 @@ if (adminPanel) {
   adminPanel.style.display = "none";
 }
 
+function handleAdminStateUpdate(active) {
+  if (!active) {
+    editingGroupId = null;
+  }
+  renderGroups(
+    searchInput ? searchInput.value : "",
+    groupJumpSelect ? groupJumpSelect.value : "all"
+  );
+}
+
 if (btnAdmin) {
   btnAdmin.addEventListener("admin-auth-changed", (event) => {
     const active = Boolean(event.detail && event.detail.active);
-    openNavSection("panel-gironi", true);
-    if (!active) {
-      editingGroupId = null;
+    if (active) {
+      openNavSection("panel-gironi", true);
     }
-    renderGroups(
-      searchInput ? searchInput.value : "",
-      groupJumpSelect ? groupJumpSelect.value : "all"
-    );
+    handleAdminStateUpdate(active);
   });
 }
+
+window.addEventListener("torneo-admin-auth-change", (event) => {
+  const active = Boolean(event.detail && event.detail.isAdmin);
+  handleAdminStateUpdate(active);
+});
 
 if (searchInput) {
   searchInput.addEventListener("input", (e) => {
@@ -406,6 +427,7 @@ fetchRemoteData().then((remoteData) => {
     );
   }
 });
+
 // --- GESTIONE GENERAZIONE BIGLIETTI VIRTUALI ---
 const inlineTicketForm = document.getElementById("inline-ticket-form");
 const btnGenerateTicket = document.getElementById("btn-generate-ticket");
