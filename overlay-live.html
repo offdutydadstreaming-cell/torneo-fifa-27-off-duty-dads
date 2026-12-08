@@ -30,7 +30,19 @@
       overflow: hidden;
     }
 
+    /* Canvas fuochi d'artificio a pieno schermo */
+    #fireworks-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 20;
+    }
+
     .overlay-stage {
+      position: relative;
+      z-index: 10;
       width: 100%;
       height: 100%;
       padding: 28px 36px;
@@ -54,6 +66,16 @@
       opacity: 0;
       transform: translateY(14px);
       pointer-events: none;
+    }
+
+    .scoreboard-bug.goal-pulse {
+      animation: cardGoalPulse 0.85s ease;
+    }
+
+    @keyframes cardGoalPulse {
+      0% { transform: scale(1); box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55); }
+      35% { transform: scale(1.03); box-shadow: 0 0 36px rgba(250, 204, 21, 0.75); }
+      100% { transform: scale(1); box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55); }
     }
 
     .bug-header {
@@ -125,6 +147,17 @@
       font-weight: 900;
       min-width: 38px;
       text-align: center;
+      transition: transform 0.25s ease;
+    }
+
+    .score-box.pop {
+      animation: scorePop 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes scorePop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.35); color: #ffffff; }
+      100% { transform: scale(1); color: var(--accent-gold); }
     }
 
     .score-sep {
@@ -135,6 +168,10 @@
 
     .tifo-strip {
       padding: 0 18px 12px;
+    }
+
+    .tifo-strip.is-hidden {
+      display: none;
     }
 
     .tifo-labels {
@@ -165,9 +202,156 @@
       background: var(--accent-orange);
       transition: width 0.45s ease;
     }
+
+    /* Banner animazione GOL + Pallone in rete */
+    .goal-banner {
+      position: fixed;
+      left: 36px;
+      bottom: 190px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 12px 22px 12px 14px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(6, 20, 44, 0.96), rgba(15, 23, 42, 0.96));
+      border: 2px solid var(--accent-gold);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.7), 0 0 28px rgba(250, 204, 21, 0.35);
+      opacity: 0;
+      transform: translateX(-45px) scale(0.94);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .goal-banner.is-active {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+    }
+
+    .goal-scene {
+      position: relative;
+      width: 118px;
+      height: 72px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, rgba(22, 101, 52, 0.38), rgba(20, 83, 45, 0.65));
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .goal-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .net-group {
+      transform-origin: 96px 36px;
+    }
+
+    .goal-banner.is-active .net-group {
+      animation: netBulge 1.9s ease-out forwards;
+    }
+
+    @keyframes netBulge {
+      0%, 38% { transform: scaleX(1) scaleY(1); }
+      48% { transform: scaleX(1.13) scaleY(1.05); }
+      60% { transform: scaleX(0.96) scaleY(0.98); }
+      72% { transform: scaleX(1.05) scaleY(1.02); }
+      100% { transform: scaleX(1) scaleY(1); }
+    }
+
+    .ball-group {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .goal-banner.is-active .ball-group {
+      animation: ballIntoNet 1.9s cubic-bezier(0.18, 0.85, 0.3, 1) forwards;
+    }
+
+    @keyframes ballIntoNet {
+      0% {
+        transform: translate(-74px, 14px) scale(1) rotate(0deg);
+      }
+      44% {
+        transform: translate(12px, -4px) scale(0.86) rotate(420deg);
+      }
+      56% {
+        transform: translate(20px, -1px) scale(0.82) rotate(510deg);
+      }
+      72% {
+        transform: translate(15px, 3px) scale(0.84) rotate(560deg);
+      }
+      100% {
+        transform: translate(17px, 2px) scale(0.84) rotate(590deg);
+      }
+    }
+
+    .goal-text-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .goal-title {
+      font-size: 1.55rem;
+      font-weight: 950;
+      letter-spacing: 0.06em;
+      line-height: 1.05;
+      color: var(--accent-gold);
+      text-shadow: 0 2px 12px rgba(250, 204, 21, 0.45);
+    }
+
+    .goal-scorer {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .goal-scorer.side-a { color: var(--accent-blue); }
+    .goal-scorer.side-b { color: var(--accent-orange); }
   </style>
 </head>
 <body>
+  <canvas id="fireworks-canvas"></canvas>
+
+  <div id="goal-banner" class="goal-banner" aria-hidden="true">
+    <div class="goal-scene">
+      <svg class="goal-svg" viewBox="0 0 118 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Linea campo -->
+        <line x1="6" y1="60" x2="112" y2="60" stroke="rgba(255,255,255,0.35)" stroke-width="2" />
+
+        <!-- Rete della porta -->
+        <g class="net-group">
+          <polygon points="74,16 108,22 108,58 74,60" fill="rgba(255,255,255,0.08)" />
+          <g stroke="rgba(226,232,240,0.48)" stroke-width="1.1">
+            <line x1="80" y1="17" x2="80" y2="60" />
+            <line x1="87" y1="18.2" x2="87" y2="59.5" />
+            <line x1="94" y1="19.5" x2="94" y2="59" />
+            <line x1="101" y1="20.8" x2="101" y2="58.5" />
+            <line x1="74" y1="26" x2="108" y2="30" />
+            <line x1="74" y1="37" x2="108" y2="39" />
+            <line x1="74" y1="48" x2="108" y2="48.5" />
+          </g>
+          <!-- Pali porta -->
+          <polyline points="72,60 72,15 108,21 108,58" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+
+        <!-- Pallone -->
+        <g class="ball-group">
+          <circle id="goal-ball-core" cx="84" cy="40" r="8.5" fill="#ffffff" stroke="#0f172a" stroke-width="1.8" />
+          <polygon id="goal-ball-patch" points="84,35.5 87.8,38.2 86.4,42.7 81.6,42.7 80.2,38.2" fill="#0f172a" />
+        </g>
+      </svg>
+    </div>
+
+    <div class="goal-text-wrap">
+      <div class="goal-title">GOL!</div>
+      <div id="goal-scorer" class="goal-scorer">PLAYER</div>
+    </div>
+  </div>
+
   <div class="overlay-stage">
     <div id="overlay-card" class="scoreboard-bug">
       <div class="bug-header">
@@ -204,6 +388,153 @@
     (() => {
       const DB_URL = "https://torneo-fifa-27-default-rtdb.europe-west1.firebasedatabase.app";
 
+      // --- Fuochi d'artificio su Canvas ---
+      const canvas = document.getElementById("fireworks-canvas");
+      const ctx = canvas.getContext("2d");
+      let particles = [];
+      let rafId = null;
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+
+      function spawnBurst(x, y, palette) {
+        const count = 42;
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.22;
+          const speed = 2.2 + Math.random() * 5.6;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 1.2,
+            alpha: 1,
+            decay: 0.015 + Math.random() * 0.014,
+            gravity: 0.09,
+            size: 2.2 + Math.random() * 2.8,
+            color: palette[Math.floor(Math.random() * palette.length)]
+          });
+        }
+      }
+
+      function triggerFireworks(side) {
+        const basePalette = side === "A"
+          ? ["#38bdf8", "#facc15", "#ffffff", "#60a5fa"]
+          : ["#fb923c", "#facc15", "#ffffff", "#f472b6"];
+
+        const w = canvas.width;
+        const h = canvas.height;
+        const points = [
+          [w * 0.22, h * 0.28],
+          [w * 0.48, h * 0.20],
+          [w * 0.74, h * 0.30],
+          [w * 0.35, h * 0.42],
+          [w * 0.62, h * 0.38]
+        ];
+
+        points.forEach(([px, py], idx) => {
+          setTimeout(() => {
+            spawnBurst(px, py, basePalette);
+            startLoop();
+          }, idx * 170);
+        });
+      }
+
+      function stepFireworks() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += p.gravity;
+          p.vx *= 0.985;
+          p.alpha -= p.decay;
+
+          if (p.alpha <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.fillStyle = p.color;
+          ctx.shadowColor = p.color;
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        if (particles.length > 0) {
+          rafId = requestAnimationFrame(stepFireworks);
+        } else {
+          rafId = null;
+        }
+      }
+
+      function startLoop() {
+        if (!rafId) {
+          rafId = requestAnimationFrame(stepFireworks);
+        }
+      }
+
+      // --- Animazione Gol + Pallone in rete ---
+      let goalTimeout = null;
+      let prevScoreA = null;
+      let prevScoreB = null;
+      let prevMatchKey = null;
+
+      function triggerGoalAnimation(side, scorerName, scoreEl) {
+        const banner = document.getElementById("goal-banner");
+        const scorerLabel = document.getElementById("goal-scorer");
+        const ballPatch = document.getElementById("goal-ball-patch");
+        const card = document.getElementById("overlay-card");
+
+        scorerLabel.textContent = scorerName || (side === "A" ? "PLAYER A" : "PLAYER B");
+        scorerLabel.classList.remove("side-a", "side-b");
+        scorerLabel.classList.add(side === "A" ? "side-a" : "side-b");
+
+        if (ballPatch) {
+          ballPatch.setAttribute("fill", side === "A" ? "#0284c7" : "#ea580c");
+        }
+
+        // Riavvia animazioni CSS in modo pulito
+        banner.classList.remove("is-active");
+        void banner.offsetWidth;
+        banner.classList.add("is-active");
+
+        if (card) {
+          card.classList.remove("goal-pulse");
+          void card.offsetWidth;
+          card.classList.add("goal-pulse");
+        }
+
+        if (scoreEl) {
+          scoreEl.classList.remove("pop");
+          void scoreEl.offsetWidth;
+          scoreEl.classList.add("pop");
+        }
+
+        triggerFireworks(side);
+
+        clearTimeout(goalTimeout);
+        goalTimeout = setTimeout(() => {
+          banner.classList.remove("is-active");
+        }, 2800);
+      }
+
+      // Utile per testare manualmente dalla console del browser: window.testGoal("A")
+      window.testGoal = (side = "A") => {
+        const nameA = document.getElementById("ov-name-a").textContent;
+        const nameB = document.getElementById("ov-name-b").textContent;
+        const scoreEl = document.getElementById(side === "A" ? "ov-score-a" : "ov-score-b");
+        triggerGoalAnimation(side, side === "A" ? nameA : nameB, scoreEl);
+      };
+
       function renderOverlay(matchData, tifoData) {
         const card = document.getElementById("overlay-card");
         const isLive = Boolean(matchData && matchData.isLive);
@@ -213,12 +544,33 @@
           card.classList.toggle("is-hidden", !isLive && hideWhenOffline);
         }
 
+        const nameA = (matchData && matchData.playerA) || "PLAYER A";
+        const nameB = (matchData && matchData.playerB) || "PLAYER B";
+        const scoreA = Number((matchData && matchData.scoreA) ?? 0);
+        const scoreB = Number((matchData && matchData.scoreB) ?? 0);
+        const matchKey = `${nameA}__${nameB}__${(matchData && matchData.stage) || ""}`;
+
+        const scoreAEl = document.getElementById("ov-score-a");
+        const scoreBEl = document.getElementById("ov-score-b");
+
         document.getElementById("ov-status").textContent = isLive ? "IN DIRETTA" : "ATTESA / PAUSA";
         document.getElementById("ov-stage").textContent = (matchData && matchData.stage) || "OFF DUTY DADS · TORNEO FC 27";
-        document.getElementById("ov-name-a").textContent = (matchData && matchData.playerA) || "PLAYER A";
-        document.getElementById("ov-name-b").textContent = (matchData && matchData.playerB) || "PLAYER B";
-        document.getElementById("ov-score-a").textContent = String((matchData && matchData.scoreA) ?? 0);
-        document.getElementById("ov-score-b").textContent = String((matchData && matchData.scoreB) ?? 0);
+        document.getElementById("ov-name-a").textContent = nameA;
+        document.getElementById("ov-name-b").textContent = nameB;
+        scoreAEl.textContent = String(scoreA);
+        scoreBEl.textContent = String(scoreB);
+
+        // Rileva aumento gol solo se siamo sulla stessa partita già inizializzata
+        if (prevMatchKey === matchKey && prevScoreA !== null && prevScoreB !== null) {
+          if (scoreA > prevScoreA) {
+            triggerGoalAnimation("A", nameA, scoreAEl);
+          } else if (scoreB > prevScoreB) {
+            triggerGoalAnimation("B", nameB, scoreBEl);
+          }
+        }
+        prevMatchKey = matchKey;
+        prevScoreA = scoreA;
+        prevScoreB = scoreB;
 
         const tifoWrap = document.getElementById("ov-tifo-wrap");
         const showTifo = Boolean(matchData && matchData.showTifo !== false);
