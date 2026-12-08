@@ -466,23 +466,23 @@
       height: 100%;
     }
 
-    .ottavi-trophy-wrap {
+.ottavi-trophy-wrap {
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 52px;
-      max-height: 82px;
+      min-height: 85px;
+      max-height: 130px;
       width: 100%;
       flex-shrink: 0;
     }
 
     .ottavi-trophy-png {
       max-width: 100%;
-      max-height: 76px;
+      max-height: 122px;
       width: auto;
       height: auto;
       object-fit: contain;
-      filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.45));
+      filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.55));
     }
 
     .ottavi-trophy-fallback {
@@ -1185,11 +1185,11 @@
         const right4 = Array.from({ length: 4 }, (_, i) => ({ key: `R4_${i + 1}`, ph: `Quarto DX ${i + 1}` }));
         const right8 = Array.from({ length: 8 }, (_, i) => ({ key: `R8_${i + 1}`, ph: `Ottavo DX ${i + 1}` }));
 
-        const centerBox = document.createElement("div");
+const centerBox = document.createElement("div");
         centerBox.className = "ottavi-center";
         centerBox.innerHTML = `
           <div class="ottavi-trophy-wrap">
-            <img src="./coppa-campione.png" alt="Coppa Campione" class="ottavi-trophy-png"
+            <img src="coppa off duty.png" alt="Coppa Campione" class="ottavi-trophy-png"
               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
             <div class="ottavi-trophy-fallback" aria-hidden="true">🏆</div>
           </div>
@@ -1372,7 +1372,7 @@
         window.addEventListener("resize", layoutFullscreenBracket);
       }
 
-      // 4. Campione + effetti visivi
+    // 4. Campione + effetti visivi (Coriandoli + Fuochi d'artificio in loop)
       (() => {
         const btnOpen = document.getElementById("btn-open-campione-screen");
         const btnClose = document.getElementById("btn-close-campione-screen");
@@ -1382,8 +1382,42 @@
         const ctx = canvas?.getContext ? canvas.getContext("2d") : null;
         if (!screenEl) return;
 
-        const confettiColors = ["#facc15", "#22c55e", "#38bdf8", "#fb923c", "#f472b6", "#c084fc"];
-        let rafId = null, confettiList = [], saveTimeout = null;
+        const confettiColors = ["#facc15", "#22c55e", "#38bdf8", "#fb923c", "#f472b6", "#c084fc", "#f87171"];
+        const fireworkColors = [
+          ["#facc15", "#fef08a", "#fb923c"],
+          ["#38bdf8", "#bae6fd", "#818cf8"],
+          ["#4ade80", "#bbf7d0", "#facc15"],
+          ["#f472b6", "#fbcfe8", "#38bdf8"],
+          ["#fb7185", "#fde047", "#fb923c"],
+          ["#c084fc", "#e9d5ff", "#38bdf8"],
+          ["#2dd4bf", "#99f6e4", "#facc15"],
+          ["#fb923c", "#fed7aa", "#f472b6"]
+        ];
+
+        const spots916 = [
+          { x: 0.16, y: 0.15 },
+          { x: 0.84, y: 0.15 },
+          { x: 0.50, y: 0.11 },
+          { x: 0.14, y: 0.35 },
+          { x: 0.86, y: 0.36 },
+          { x: 0.22, y: 0.56 },
+          { x: 0.78, y: 0.57 },
+          { x: 0.50, y: 0.26 }
+        ];
+
+        let rafId = null;
+        let lastTime = 0;
+        let fireworkTimerAcc = 0;
+        let spotCursor = 0;
+        let confettiList = [];
+        let sparksList = [];
+        let saveTimeout = null;
+
+        function getViewportSize() {
+          const w = window.innerWidth || document.documentElement.clientWidth || 390;
+          const h = window.innerHeight || document.documentElement.clientHeight || 844;
+          return { w: Math.max(200, w), h: Math.max(300, h) };
+        }
 
         function setDisplayName(val) {
           if (!nameEl) return;
@@ -1413,47 +1447,218 @@
         onAdminChange(applyChampionLock);
         applyChampionLock();
 
+        nameEl?.addEventListener("keydown", (e) => {
+          if (!isAdminActive()) return;
+          if (e.key === "Enter") {
+            e.preventDefault();
+            nameEl.blur();
+          }
+        });
+
         nameEl?.addEventListener("input", () => {
           if (!isAdminActive()) return;
           clearTimeout(saveTimeout);
           saveTimeout = setTimeout(() => persistChampionName(nameEl.textContent), 400);
         });
 
-        function renderConfetti() {
-          if (screenEl.classList.contains("hidden") || !ctx) return;
-          const w = window.innerWidth, h = window.innerHeight;
-          canvas.width = w; canvas.height = h;
-          ctx.clearRect(0, 0, w, h);
-          confettiList.forEach((c) => {
-            c.y += c.vy;
-            c.x += Math.sin(c.y * 0.02) * 1.5;
-            if (c.y > h) { c.y = -10; c.x = Math.random() * w; }
-            ctx.fillStyle = c.color;
-            ctx.fillRect(c.x, c.y, c.size, c.size * 0.6);
-          });
-          rafId = requestAnimationFrame(renderConfetti);
+        nameEl?.addEventListener("blur", () => {
+          if (!isAdminActive()) return;
+          setDisplayName(nameEl.textContent);
+          persistChampionName(nameEl.textContent);
+        });
+
+        function resizeCanvas() {
+          if (!canvas || !ctx) return;
+          const { w, h } = getViewportSize();
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.style.width = w + "px";
+          canvas.style.height = h + "px";
+          canvas.width = Math.floor(w * dpr);
+          canvas.height = Math.floor(h * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
 
-        btnOpen?.addEventListener("click", () => {
+        function makeConfetto(randomY = false) {
+          const { w, h } = getViewportSize();
+          const isPortrait = h >= w;
+          const size = isPortrait ? (8 + Math.random() * 8) : (7 + Math.random() * 7);
+          return {
+            x: Math.random() * w,
+            y: randomY ? Math.random() * h : -15 - Math.random() * 60,
+            w: size,
+            h: size * (0.55 + Math.random() * 0.65),
+            vy: (isPortrait ? 95 : 110) + Math.random() * 115,
+            vx: (Math.random() - 0.5) * 45,
+            swayPhase: Math.random() * Math.PI * 2,
+            swaySpeed: 2 + Math.random() * 2.5,
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 7,
+            color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+            circle: Math.random() < 0.25
+          };
+        }
+
+        function spawnFireworkBurst() {
+          const { w, h } = getViewportSize();
+          const isPortrait = h >= w;
+          const spot = spots916[spotCursor % spots916.length];
+          const palette = fireworkColors[spotCursor % fireworkColors.length];
+          spotCursor += 1;
+
+          const cx = spot.x * w + (Math.random() - 0.5) * 24;
+          const cy = spot.y * h + (Math.random() - 0.5) * 24;
+          const count = isPortrait ? 24 : 28;
+          const baseSpeed = isPortrait ? (95 + Math.random() * 65) : (120 + Math.random() * 85);
+
+          for (let i = 0; i < count; i++) {
+            const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+            const speed = baseSpeed * (0.65 + Math.random() * 0.45);
+            sparksList.push({
+              x: cx,
+              y: cy,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed,
+              life: 0,
+              maxLife: 0.95 + Math.random() * 0.4,
+              size: 3.2 + Math.random() * 2.8,
+              color: palette[i % palette.length]
+            });
+          }
+        }
+
+        function initParticles() {
+          const { w, h } = getViewportSize();
+          const isPortrait = h >= w;
+          const totalConfetti = isPortrait ? 135 : 100;
+
+          confettiList = [];
+          sparksList = [];
+          spotCursor = 0;
+          fireworkTimerAcc = 0;
+
+          for (let i = 0; i < totalConfetti; i++) {
+            confettiList.push(makeConfetto(true));
+          }
+
+          spawnFireworkBurst();
+          spawnFireworkBurst();
+          spawnFireworkBurst();
+        }
+
+        function renderFrame(now) {
+          if (!screenEl || screenEl.classList.contains("hidden")) {
+            rafId = null;
+            return;
+          }
+
+          if (!lastTime) lastTime = now;
+          const dt = Math.min(Math.max((now - lastTime) / 1000, 0.001), 0.05);
+          lastTime = now;
+
+          const { w, h } = getViewportSize();
+
+          if (ctx) {
+            ctx.clearRect(0, 0, w, h);
+
+            fireworkTimerAcc += dt;
+            if (fireworkTimerAcc >= 0.42) {
+              fireworkTimerAcc = 0;
+              spawnFireworkBurst();
+            }
+
+            for (let i = sparksList.length - 1; i >= 0; i--) {
+              const s = sparksList[i];
+              s.life += dt;
+              if (s.life >= s.maxLife) {
+                sparksList.splice(i, 1);
+                continue;
+              }
+              s.vy += 125 * dt;
+              s.x += s.vx * dt;
+              s.y += s.vy * dt;
+
+              const alpha = Math.max(0, 1 - s.life / s.maxLife);
+              ctx.save();
+              ctx.globalAlpha = alpha;
+              ctx.fillStyle = s.color;
+              ctx.shadowColor = s.color;
+              ctx.shadowBlur = 10;
+              ctx.beginPath();
+              ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+
+            for (let j = 0; j < confettiList.length; j++) {
+              const c = confettiList[j];
+              c.swayPhase += c.swaySpeed * dt;
+              c.x += (c.vx + Math.sin(c.swayPhase) * 38) * dt;
+              c.y += c.vy * dt;
+              c.rot += c.vRot * dt;
+
+              if (c.y > h + 24 || c.x < -30 || c.x > w + 30) {
+                confettiList[j] = makeConfetto(false);
+                continue;
+              }
+
+              ctx.save();
+              ctx.translate(c.x, c.y);
+              ctx.rotate(c.rot);
+              ctx.fillStyle = c.color;
+              if (c.circle) {
+                ctx.beginPath();
+                ctx.arc(0, 0, c.w * 0.5, 0, Math.PI * 2);
+                ctx.fill();
+              } else {
+                ctx.fillRect(-c.w * 0.5, -c.h * 0.5, c.w, c.h);
+              }
+              ctx.restore();
+            }
+          }
+
+          rafId = requestAnimationFrame(renderFrame);
+        }
+
+        function startEffects() {
+          stopEffects();
+          resizeCanvas();
+          initParticles();
+          lastTime = performance.now();
+          rafId = requestAnimationFrame(renderFrame);
+        }
+
+        function stopEffects() {
+          if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+          if (ctx && canvas) {
+            const { w, h } = getViewportSize();
+            ctx.clearRect(0, 0, w, h);
+          }
+        }
+
+        btnOpen?.addEventListener("click", (e) => {
+          e.preventDefault();
           screenEl.classList.remove("hidden");
           document.body.style.overflow = "hidden";
-          confettiList = Array.from({ length: 90 }, () => ({
-            x: Math.random() * window.innerWidth,
-            y: Math.random() * window.innerHeight,
-            vy: 1.5 + Math.random() * 2.5,
-            size: 7 + Math.random() * 6,
-            color: confettiColors[Math.floor(Math.random() * confettiColors.length)]
-          }));
-          renderConfetti();
+          startEffects();
         });
 
-        btnClose?.addEventListener("click", () => {
+        btnClose?.addEventListener("click", (e) => {
+          e.preventDefault();
           screenEl.classList.add("hidden");
           document.body.style.overflow = "";
-          if (rafId) cancelAnimationFrame(rafId);
+          stopEffects();
         });
 
-        fetch(CHAMPION_DB_URL, { cache: "no-store" })
+        window.addEventListener("resize", () => {
+          if (!screenEl.classList.contains("hidden")) {
+            resizeCanvas();
+          }
+        });
+
+fetch(CHAMPION_DB_URL, { cache: "no-store" })
           .then((r) => (r.ok ? r.json() : null))
           .then((data) => { if (data && data.name) setDisplayName(data.name); })
           .catch(() => {});

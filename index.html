@@ -132,18 +132,20 @@
         <span class="twitch-brand">twitch</span>
       </div>
     </div>
-<!-- BANNER INSTALLAZIONE APP SU SCHERMO -->
-<div id="pwa-install-banner" style="display:none; margin: 12px auto 6px; padding: 12px; border-radius: 10px; background: rgba(14, 116, 144, 0.25); border: 1px solid #38bdf8; text-align: center; max-width: 560px;">
-  <div style="font-size: 13px; font-weight: 800; color: #e0f2fe; margin-bottom: 8px;">
-    Scarica l'App sul telefono per averla sempre a schermo intero
-  </div>
-  <button type="button" id="btn-pwa-install" class="btn-save" style="width: 100%; padding: 10px; font-size: 14px; background: #0284c7; color: #fff;">
-    Installa App sul Telefono
-  </button>
-  <div id="ios-install-hint" style="display:none; margin-top: 8px; font-size: 12px; color: #bae6fd; line-height: 1.4;">
-    Su <strong>iPhone/iPad</strong>: tocca l'icona <strong>Condividi</strong> (in basso su Safari) e poi seleziona <strong>"Aggiungi alla schermata Home"</strong>.
-  </div>
-</div>
+
+    <!-- BANNER INSTALLAZIONE APP SU SCHERMO -->
+    <div id="pwa-install-banner" style="display:none; margin: 12px auto 6px; padding: 12px; border-radius: 10px; background: rgba(14, 116, 144, 0.25); border: 1px solid #38bdf8; text-align: center; max-width: 560px;">
+      <div style="font-size: 13px; font-weight: 800; color: #e0f2fe; margin-bottom: 8px;">
+        Scarica l'App sul telefono per averla sempre a schermo intero
+      </div>
+      <button type="button" id="btn-pwa-install" class="btn-save" style="width: 100%; padding: 10px; font-size: 14px; background: #0284c7; color: #fff;">
+        Installa App sul Telefono
+      </button>
+      <div id="ios-install-hint" style="display:none; margin-top: 8px; font-size: 12px; color: #bae6fd; line-height: 1.4;">
+        Su <strong>iPhone/iPad</strong>: tocca l'icona <strong>Condividi</strong> (in basso su Safari) e poi seleziona <strong>"Aggiungi alla schermata Home"</strong>.
+      </div>
+    </div>
+
     <nav class="home-nav-stack" aria-label="Sezioni del torneo">
       <!-- CARTELLA RISERVATA 1: DATI SENSIBILI (Solo Admin, caricata da Firebase) -->
       <button
@@ -177,15 +179,14 @@
                   <th>Data Nascita</th>
                   <th>18+</th>
                   <th>ID PSN</th>
-                  <th>Twitch</th>
-                  <th>Follow</th>
+                  <th>Twitch (facoltativo)</th>
                   <th>Discord</th>
                   <th>Email</th>
-                  <th>Quota 10€</th>
+                  <th>Conferma Presenza</th>
                 </tr>
               </thead>
               <tbody id="sensibili-tbody">
-                <tr><td colspan="11">Caricamento dati riservati...</td></tr>
+                <tr><td colspan="10">Caricamento dati riservati...</td></tr>
               </tbody>
             </table>
           </div>
@@ -272,45 +273,51 @@
           <article class="rule-card">
             <h3>1. Requisiti di partecipazione</h3>
             <ul>
-              <li>Una <strong>PlayStation 5</strong> e un abbonamento <strong>PS Plus</strong> attivo.</li>
-              <li>Connessione internet (cablata consigliata) e <strong>follow</strong> al canale Twitch <strong>offdutydadsstreaming</strong>.</li>
-              <li>Disponibilità alla fase finale in loco il giorno <strong>[DA DEFINIRE]</strong> presso <strong>Alba Adriatica</strong>.</li>
+              <li>Una <strong>PlayStation 5</strong> e un abbonamento <strong>PS Plus</strong> attivo per le fasi online.</li>
+              <li>Connessione a internet (cablata consigliata) e maggiore età (18+ anni compiuti).</li>
+              <li>Disponibilità a partecipare di persona alla fase finale in loco, prevista il giorno <strong>[DA DEFINIRE]</strong> presso <strong>Alba Adriatica</strong>.</li>
+              <li>Le dirette e gli aggiornamenti ufficiali vengono trasmessi sui canali <a href="https://www.twitch.tv/offdutydadsstreaming" target="_blank" rel="noopener noreferrer" style="color:#c084fc;font-weight:700;">Twitch</a> e <a href="https://www.tiktok.com/@offdutydadstreaming" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;font-weight:700;">TikTok</a> di <strong>OFF DUTY DADS</strong>.</li>
             </ul>
           </article>
           <article class="rule-card">
-            <h3>2. Iscrizione e Quota</h3>
+            <h3>2. Iscrizione gratuita (100 posti)</h3>
             <ul>
-              <li>Pre-iscrizione gratuita; dal 101° iscritto si entra in lista riserve.</li>
-              <li>Quota di <strong>10,00 € entro 24 ore</strong> dalla conferma.</li>
+              <li>La <strong>partecipazione al torneo è totalmente gratuita</strong> (nessuna quota di iscrizione richiesta).</li>
+              <li>I <strong>100 posti disponibili</strong> vengono assegnati in base all'ordine cronologico di arrivo del modulo ufficiale (timestamp). Dal <strong>101° iscritto</strong> si entra nella <strong>lista riserve</strong>.</li>
+              <li>I giocatori rientranti nei primi 100 dovranno confermare la propria presenza entro 24 ore dalla notifica dello staff per non cedere il posto alle riserve.</li>
             </ul>
           </article>
           <article class="rule-card">
-            <h3>3. Premi & Note Legali</h3>
+            <h3>3. Premi e Note Legali (D.P.R. 430/2001)</h3>
             <ul>
-              <li>Montepremi in denaro per i primi classificati <strong>[ES. 1° POSTO: 500 € / 2° POSTO: 250 €]</strong> + gadget al 3° e 4° posto.</li>
-              <li>Organizzato da <strong>Flavio Barattucci</strong> e <strong>Donato Ciavattella</strong>. Non affiliato a Electronic Arts Inc.</li>
+              <li>È previsto un montepremi in <strong>Buoni Acquisto / Gift Card</strong> (non convertibili in denaro) del valore complessivo di <strong>500,00 €</strong> (es. 1° posto: 350 € in Buoni Amazon/PSN · 2° posto: 150 € in Buoni Amazon/PSN), oltre a gadget esclusivi per 3° e 4° classificato.</li>
+              <li>Il concorso a premio è promosso da <strong>[RAGIONE SOCIALE SRLS – P.IVA – SEDE LEGALE]</strong> ed ideato da <strong>Flavio Barattucci</strong> e <strong>Donato Ciavattella</strong>. Non affiliato, sponsorizzato o approvato da Electronic Arts Inc.</li>
             </ul>
           </article>
         </div>
       </section>
 
       <button type="button" id="btn-nav-iscrizione" class="home-nav-btn" data-target="panel-iscrizione" aria-expanded="false">
-        <span>Scheda di iscrizione</span>
+        <span>Scheda di iscrizione (Gratuita)</span>
         <span class="home-nav-indicator" aria-hidden="true">▸</span>
       </button>
 
       <section id="panel-iscrizione" class="nav-panel hidden">
         <div class="panel-header-bar">
-          <h2>Scheda di iscrizione</h2>
+          <h2>Scheda di iscrizione gratuita</h2>
         </div>
         <div class="rules-content" data-editable-key="iscrizione_body">
           <article class="rule-card">
-            <h3>Requisiti minimi (18+)</h3>
-            <p>Partecipazione riservata ai maggiorenni con verifica documentale prima della fase finale in loco.</p>
+            <h3>Requisiti minimi obbligatori (18+)</h3>
+            <ul>
+              <li><strong>Iscrizione 100% gratuita:</strong> non è richiesto alcun pagamento per iscriversi e giocare.</li>
+              <li><strong>Maggiore età (18+):</strong> partecipazione riservata esclusivamente ai maggiorenni con verifica del documento d'identità prima della fase finale ad Alba Adriatica e della consegna dei premi.</li>
+              <li><strong>Dati richiesti nel modulo:</strong> Nome e Cognome, Data di nascita, ID PSN, contatto Discord ed email per le comunicazioni ufficiali.</li>
+            </ul>
           </article>
           <div style="display:flex;justify-content:center;margin-top:16px;">
             <a href="https://forms.gle/VEfcRLxgLmfXYLPd7" target="_blank" rel="noopener noreferrer" class="btn-save">
-              Compila il modulo di iscrizione
+              Compila il modulo di iscrizione gratuita
             </a>
           </div>
         </div>
@@ -380,17 +387,45 @@
     </nav>
   </header>
 
-  <div id="credits-fullscreen-screen" class="credits-fullscreen hidden" role="dialog" aria-modal="true">
+  <div id="credits-fullscreen-screen" class="credits-fullscreen hidden" role="dialog" aria-modal="true" aria-label="Crediti e Social">
     <div class="credits-topbar">
-      <span style="color:#38bdf8;font-weight:900;">CREDITI · TORNEO FC 27</span>
+      <span style="color:#38bdf8;font-weight:900;">CREDITI · TORNEO EA SPORTS FC 27</span>
       <button type="button" id="btn-close-credits-screen" class="credits-close-btn">Chiudi ✕</button>
     </div>
+
     <div class="credits-content" data-editable-key="credits_body">
+      <p style="margin:0 0 12px;padding:10px 12px;border-radius:10px;background:rgba(8,23,46,0.88);border:1px solid rgba(56,189,248,0.3);color:#e2e8f0;font-size:13px;line-height:1.4;text-align:center;">
+        Grazie a tutti i partecipanti per aver reso vivo questo torneo! Ogni fase — dall'organizzazione del format allo sviluppo del sito e dell'app — è stata progettata e realizzata direttamente da noi.<br />
+        <strong style="color:#38bdf8;">Flavio & Donato</strong>
+      </p>
+
       <div class="credits-card">
-        <div style="color:#38bdf8;font-size:0.75rem;font-weight:800;">CREAZIONE TORNEO · SITO · APP</div>
-        <div style="font-size:1rem;font-weight:800;">Flavio Barattucci & Donato Ciavattella</div>
-        <a href="https://www.twitch.tv/offdutydadsstreaming" target="_blank" rel="noopener noreferrer" class="credits-link-btn">Twitch Ufficiale ↗</a>
-        <a href="https://www.tiktok.com/@offdutydadstreaming" target="_blank" rel="noopener noreferrer" class="credits-link-btn">TikTok Ufficiale ↗</a>
+        <div style="color:#38bdf8;font-size:0.75rem;font-weight:800;text-transform:uppercase;margin-bottom:4px;">SOCIAL</div>
+        <div style="font-size:1rem;font-weight:800;margin-bottom:8px;">Flavio Barattucci</div>
+        <div>
+          <a href="https://www.twitch.tv/flaviojustchill" target="_blank" rel="noopener noreferrer" class="credits-link-btn">Twitch ↗</a>
+          <a href="https://www.instagram.com/flaviobarattucci/" target="_blank" rel="noopener noreferrer" class="credits-link-btn">Instagram ↗</a>
+          <a href="https://www.tiktok.com/@flaviojustchilling" target="_blank" rel="noopener noreferrer" class="credits-link-btn">TikTok ↗</a>
+        </div>
+      </div>
+
+      <div class="credits-card">
+        <div style="color:#38bdf8;font-size:0.75rem;font-weight:800;text-transform:uppercase;margin-bottom:4px;">SOCIAL</div>
+        <div style="font-size:1rem;font-weight:800;margin-bottom:8px;">Donato Ciavattella</div>
+        <div>
+          <a href="https://www.twitch.tv/xmizuma" target="_blank" rel="noopener noreferrer" class="credits-link-btn">Twitch ↗</a>
+          <a href="https://www.instagram.com/xmizuma/" target="_blank" rel="noopener noreferrer" class="credits-link-btn">Instagram ↗</a>
+          <a href="https://www.tiktok.com/@xmizuma" target="_blank" rel="noopener noreferrer" class="credits-link-btn">TikTok ↗</a>
+        </div>
+      </div>
+
+      <div class="credits-card" style="border-color:rgba(168,85,247,0.65);background:rgba(24,12,46,0.92);">
+        <div style="color:#c084fc;font-size:0.75rem;font-weight:800;text-transform:uppercase;margin-bottom:4px;">Canale Ufficiale del Torneo</div>
+        <div style="font-size:1rem;font-weight:800;margin-bottom:8px;">OFF DUTY DADS (@offdutydadsstreaming)</div>
+        <div>
+          <a href="https://www.twitch.tv/offdutydadsstreaming" target="_blank" rel="noopener noreferrer" class="credits-link-btn" style="background:rgba(88,28,135,0.65);border-color:#c084fc;color:#f3e8ff;">Twitch Ufficiale ↗</a>
+          <a href="https://www.tiktok.com/@offdutydadstreaming" target="_blank" rel="noopener noreferrer" class="credits-link-btn" style="background:rgba(88,28,135,0.65);border-color:#c084fc;color:#f3e8ff;">TikTok Ufficiale ↗</a>
+        </div>
       </div>
     </div>
   </div>
@@ -414,47 +449,44 @@
     })();
   </script>
   <script>
-  (() => {
-    const banner = document.getElementById("pwa-install-banner");
-    const installBtn = document.getElementById("btn-pwa-install");
-    const iosHint = document.getElementById("ios-install-hint");
-    if (!banner || !installBtn) return;
+    (() => {
+      const banner = document.getElementById("pwa-install-banner");
+      const installBtn = document.getElementById("btn-pwa-install");
+      const iosHint = document.getElementById("ios-install-hint");
+      if (!banner || !installBtn) return;
 
-    // Controlla se l'app è già aperta come app installata (a schermo intero)
-    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-    if (isStandalone) return; // Se è già installata, nasconde il banner
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      if (isStandalone) return;
 
-    // Rileva iOS (iPhone / iPad)
-    const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
-    if (isIos) {
-      banner.style.display = "block";
-      installBtn.style.display = "none";
-      if (iosHint) iosHint.style.display = "block";
-      return;
-    }
-
-    // Rileva Android / Desktop Chrome / Edge
-    let deferredPrompt = null;
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      banner.style.display = "block";
-    });
-
-    installBtn.addEventListener("click", async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      const { outcome } = await deferredPrompt.userChoice;
-      if (outcome === "accepted") {
-        banner.style.display = "none";
+      const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+      if (isIos) {
+        banner.style.display = "block";
+        installBtn.style.display = "none";
+        if (iosHint) iosHint.style.display = "block";
+        return;
       }
-      deferredPrompt = null;
-    });
 
-    window.addEventListener("appinstalled", () => {
-      banner.style.display = "none";
-    });
-  })();
-</script>
+      let deferredPrompt = null;
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        banner.style.display = "block";
+      });
+
+      installBtn.addEventListener("click", async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === "accepted") {
+          banner.style.display = "none";
+        }
+        deferredPrompt = null;
+      });
+
+      window.addEventListener("appinstalled", () => {
+        banner.style.display = "none";
+      });
+    })();
+  </script>
 </body>
 </html>

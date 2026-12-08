@@ -19,6 +19,20 @@
   }
   const auth = firebase.auth();
 
+  // Forza il salvataggio permanente della sessione sul dispositivo (telefono e PC)
+  auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
+
+  function openLoginModal() {
+    if (window.__isTorneoAdmin) return; // Già autenticato: non chiede di nuovo la password
+    injectSecretLoginModal();
+    const modal = document.getElementById("secret-admin-modal");
+    if (modal) {
+      modal.style.display = "flex";
+      const emailInput = document.getElementById("secret-email");
+      if (emailInput) emailInput.focus();
+    }
+  }
+
   function injectSecretLoginModal() {
     if (document.getElementById("secret-admin-modal")) return;
     const modal = document.createElement("div");
@@ -32,9 +46,9 @@
           <button type="button" id="secret-modal-close" style="background:none;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">✕</button>
         </div>
         <form id="secret-login-form" style="display:flex;flex-direction:column;gap:10px;">
-          <input type="email" id="secret-email" required placeholder="Email Admin" autocomplete="username"
+          <input type="email" id="secret-email" name="email" required placeholder="Email Admin" autocomplete="username"
             style="padding:10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:14px;" />
-          <input type="password" id="secret-pass" required placeholder="Password" autocomplete="current-password"
+          <input type="password" id="secret-pass" name="password" required placeholder="Password" autocomplete="current-password"
             style="padding:10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:14px;" />
           <button type="submit" id="secret-submit"
             style="padding:10px;border-radius:8px;border:none;background:#0284c7;color:#fff;font-weight:700;cursor:pointer;">
@@ -60,6 +74,7 @@
       msgEl.textContent = "";
       btn.disabled = true;
       try {
+        await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
         const cred = await auth.signInWithEmailAndPassword(email, pass);
         const userEmail = (cred.user.email || "").trim().toLowerCase();
         if (!ALLOWED_ADMIN_EMAILS.includes(userEmail)) {
@@ -77,6 +92,7 @@
     });
   }
 
+  // 1. Trigger Touch/Click: 5 tap/clic rapidi sul logo
   function setupLogoTrigger() {
     const logo = document.getElementById("channel-logo") || document.querySelector(".channel-brand");
     if (!logo) return;
@@ -84,18 +100,12 @@
     let tapTimer = null;
 
     logo.addEventListener("click", () => {
+      if (window.__isTorneoAdmin) return;
       tapCount++;
       clearTimeout(tapTimer);
       if (tapCount >= 5) {
         tapCount = 0;
-        if (window.__isTorneoAdmin) {
-          if (confirm("Sei già loggato come Admin. Vuoi uscire dalla modalità Admin?")) {
-            auth.signOut();
-          }
-        } else {
-          injectSecretLoginModal();
-          document.getElementById("secret-admin-modal").style.display = "flex";
-        }
+        openLoginModal();
       } else {
         tapTimer = setTimeout(() => {
           tapCount = 0;
@@ -103,6 +113,14 @@
       }
     });
   }
+
+  // 2. Trigger PC Tastiera: Ctrl + Shift + A (oppure Cmd + Shift + A su Mac)
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "a") {
+      e.preventDefault();
+      openLoginModal();
+    }
+  });
 
   function applyAdminState(user) {
     const email = user && user.email ? user.email.trim().toLowerCase() : "";
