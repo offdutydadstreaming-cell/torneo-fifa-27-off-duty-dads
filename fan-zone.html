@@ -561,6 +561,7 @@
       <div class="admin-edit-inner">
         <span><strong>Admin · Fan Zone</strong></span>
         <div class="admin-edit-actions">
+          <button type="button" id="btn-open-livematch-admin" style="background:#38bdf8;color:#041324;">Match Live</button>
           <button type="button" id="btn-open-tifo-admin" style="background:#c084fc;color:#1e0836;">Imposta Tifo Live</button>
           <button type="button" id="btn-admin-logout-bar" style="background:#ef4444;color:#fff;">Esci</button>
         </div>
@@ -920,6 +921,61 @@
     </div>
   </div>
 
+  <!-- BOTTOM SHEET ADMIN: IMPOSTA MATCH IN DIRETTA -->
+  <div id="livematch-admin-sheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Imposta Match in Diretta">
+    <div class="sheet-panel">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h3 class="sheet-title">Regia Admin · Match in Diretta</h3>
+        <button type="button" class="sheet-close" data-close-sheet="livematch-admin-sheet">Chiudi ✕</button>
+      </div>
+
+      <label class="admin-toggle-row">
+        <span>Diretta / Match attivo ora</span>
+        <input type="checkbox" id="admin-lm-active" style="width:20px;height:20px;" />
+      </label>
+
+      <label class="admin-toggle-row">
+        <span>Nascondi overlay OBS quando offline</span>
+        <input type="checkbox" id="admin-lm-hide-obs" checked style="width:20px;height:20px;" />
+      </label>
+
+      <label class="admin-toggle-row">
+        <span>Mostra barra percentuali Tifo su OBS</span>
+        <input type="checkbox" id="admin-lm-show-tifo" checked style="width:20px;height:20px;" />
+      </label>
+
+      <div class="admin-field-group">
+        <label for="admin-lm-stage">Fase / Girone (es. Girone 08 · Scontro diretto)</label>
+        <input type="text" id="admin-lm-stage" class="admin-input" placeholder="Girone 08 · Scontro diretto" />
+      </div>
+
+      <div class="admin-field-group">
+        <label for="admin-lm-a">Giocatore A</label>
+        <input type="text" id="admin-lm-a" class="admin-input" placeholder="PLAYER A" />
+      </div>
+
+      <div class="admin-field-group">
+        <label for="admin-lm-score-a">Gol Giocatore A</label>
+        <input type="number" id="admin-lm-score-a" class="admin-input" min="0" value="0" />
+      </div>
+
+      <div class="admin-field-group">
+        <label for="admin-lm-b">Giocatore B</label>
+        <input type="text" id="admin-lm-b" class="admin-input" placeholder="PLAYER B" />
+      </div>
+
+      <div class="admin-field-group">
+        <label for="admin-lm-score-b">Gol Giocatore B</label>
+        <input type="number" id="admin-lm-score-b" class="admin-input" min="0" value="0" />
+      </div>
+
+      <button type="button" id="btn-save-livematch-admin" class="event-cta cta-primary">
+        Salva Match in Diretta
+      </button>
+    </div>
+  </div>
+
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="auth-admin.js"></script>
@@ -928,10 +984,26 @@
     (() => {
       const DB_URL = "https://torneo-fifa-27-default-rtdb.europe-west1.firebasedatabase.app";
       const TIFO_BASE_URL = `${DB_URL}/tifo_live`;
+      const LIVE_MATCH_URL = `${DB_URL}/live_match.json`;
 
       function isAdminActive() {
         return Boolean(window.__isTorneoAdmin === true || window.__isAdminAuthenticated === true);
       }
+
+      function setSheetVisibility(sheetId, open) {
+        if (typeof window.toggleAppSheet === "function") {
+          window.toggleAppSheet(sheetId, open);
+        }
+        const el = document.getElementById(sheetId);
+        if (!el) return;
+        el.classList.toggle("is-open", open);
+        el.classList.toggle("open", open);
+        el.style.display = open ? "flex" : "";
+      }
+
+      document.querySelectorAll('[data-close-sheet="livematch-admin-sheet"]').forEach((btn) => {
+        btn.addEventListener("click", () => setSheetVisibility("livematch-admin-sheet", false));
+      });
 
       // =========================================================
       // 1. SWITCH TRA "PLAYER PASS", "TIFO LIVE" & "CARICA MATCH"
@@ -1431,7 +1503,7 @@
       fetchTifoState();
 
       // =========================================================
-      // 4. CONTROLLI ADMIN TIFO LIVE
+      // 4. CONTROLLI ADMIN TIFO LIVE & MATCH IN DIRETTA
       // =========================================================
       document.getElementById("btn-open-tifo-admin")?.addEventListener("click", () => {
         document.getElementById("admin-tifo-active").checked = Boolean(tifoConfig.active);
@@ -1479,6 +1551,75 @@
       document.getElementById("btn-save-tifo-config")?.addEventListener("click", () => saveTifoConfigAdmin(false));
       document.getElementById("btn-reset-tifo-match")?.addEventListener("click", () => saveTifoConfigAdmin(true));
 
+      let currentLiveMatch = {
+        isLive: false,
+        hideWhenOffline: true,
+        showTifo: true,
+        stage: "Girone 08 · Scontro diretto",
+        playerA: "PLAYER A",
+        playerB: "PLAYER B",
+        scoreA: 0,
+        scoreB: 0
+      };
+
+      async function loadLiveMatchAdmin() {
+        try {
+          const res = await fetch(LIVE_MATCH_URL, { cache: "no-store" });
+          if (res.ok) {
+            const data = await res.json();
+            if (data) currentLiveMatch = { ...currentLiveMatch, ...data };
+          }
+        } catch (_) {}
+        document.getElementById("admin-lm-active").checked = Boolean(currentLiveMatch.isLive);
+        document.getElementById("admin-lm-hide-obs").checked = currentLiveMatch.hideWhenOffline !== false;
+        document.getElementById("admin-lm-show-tifo").checked = currentLiveMatch.showTifo !== false;
+        document.getElementById("admin-lm-stage").value = currentLiveMatch.stage || "";
+        document.getElementById("admin-lm-a").value = currentLiveMatch.playerA || "";
+        document.getElementById("admin-lm-score-a").value = Number(currentLiveMatch.scoreA ?? 0);
+        document.getElementById("admin-lm-b").value = currentLiveMatch.playerB || "";
+        document.getElementById("admin-lm-score-b").value = Number(currentLiveMatch.scoreB ?? 0);
+      }
+
+      document.getElementById("btn-open-livematch-admin")?.addEventListener("click", async () => {
+        await loadLiveMatchAdmin();
+        setSheetVisibility("livematch-admin-sheet", true);
+      });
+
+      document.getElementById("btn-save-livematch-admin")?.addEventListener("click", async () => {
+        if (!isAdminActive()) return;
+        const token = window.getAdminAuthToken ? await window.getAdminAuthToken() : "";
+        if (!token) {
+          window.showAppToast("Sessione Admin non valida.");
+          return;
+        }
+
+        const nextMatch = {
+          isLive: document.getElementById("admin-lm-active").checked,
+          hideWhenOffline: document.getElementById("admin-lm-hide-obs").checked,
+          showTifo: document.getElementById("admin-lm-show-tifo").checked,
+          stage: document.getElementById("admin-lm-stage").value.trim() || "Girone 08 · Scontro diretto",
+          playerA: document.getElementById("admin-lm-a").value.trim() || "PLAYER A",
+          playerB: document.getElementById("admin-lm-b").value.trim() || "PLAYER B",
+          scoreA: Math.max(0, parseInt(document.getElementById("admin-lm-score-a").value, 10) || 0),
+          scoreB: Math.max(0, parseInt(document.getElementById("admin-lm-score-b").value, 10) || 0),
+          updatedAt: new Date().toISOString()
+        };
+
+        try {
+          const res = await fetch(`${LIVE_MATCH_URL}?auth=${encodeURIComponent(token)}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(nextMatch)
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          currentLiveMatch = nextMatch;
+          setSheetVisibility("livematch-admin-sheet", false);
+          window.showAppToast("Match in Diretta aggiornato!");
+        } catch (err) {
+          window.showAppToast("Errore salvataggio Match Live: " + err.message);
+        }
+      });
+
       // =========================================================
       // 5. ANIMAZIONI DISTINTE: FUOCHI D'ARTIFICIO vs PALLONE IN RETE
       // =========================================================
@@ -1511,12 +1652,10 @@
       let hypeElapsed = 0;
       let hypeLastTime = 0;
 
-      // Stato fuochi d'artificio (prematch)
       let fwParticles = [];
       let fwRockets = [];
       let fwSpawnAcc = 0;
 
-      // Stato animazione gol (porta + rete + pallone + scoppio)
       let goalAnimTime = 0;
       let goalBurstSparks = [];
       let goalBurstDone = false;
@@ -1608,7 +1747,6 @@
         fwSpawnAcc = 0;
         const w = window.innerWidth || 390;
         const h = window.innerHeight || 844;
-        // Esplosioni iniziali immediate
         createFireworkExplosion(w * 0.28, h * 0.24, FIREWORK_PALETTES[0]);
         createFireworkExplosion(w * 0.72, h * 0.28, FIREWORK_PALETTES[1]);
         launchFireworkRocket();
@@ -1625,11 +1763,9 @@
         c.translate(x, y);
         c.rotate(rotation);
 
-        // Ombra/bagliore pallone
         c.shadowColor = "rgba(250, 204, 21, 0.55)";
         c.shadowBlur = 16;
 
-        // Sfera bianca
         c.beginPath();
         c.arc(0, 0, radius, 0, Math.PI * 2);
         c.fillStyle = "#f8fafc";
@@ -1638,7 +1774,6 @@
         c.strokeStyle = "#0f172a";
         c.stroke();
 
-        // Pentagono centrale scuro
         c.shadowBlur = 0;
         c.fillStyle = "#0f172a";
         const pR = radius * 0.36;
@@ -1653,7 +1788,6 @@
         c.closePath();
         c.fill();
 
-        // Cuciture verso il bordo
         c.strokeStyle = "#0f172a";
         c.lineWidth = 2;
         for (let i = 0; i < 5; i++) {
@@ -1674,7 +1808,6 @@
           launchFireworkRocket();
         }
 
-        // Aggiorna razzi in salita
         for (let i = fwRockets.length - 1; i >= 0; i--) {
           const r = fwRockets[i];
           r.x += r.vx * dt;
@@ -1696,7 +1829,6 @@
           }
         }
 
-        // Aggiorna scintille esplose
         for (let j = fwParticles.length - 1; j >= 0; j--) {
           const p = fwParticles[j];
           p.life += dt;
@@ -1714,7 +1846,6 @@
 
           const alpha = Math.max(0, 1 - p.life / p.maxLife);
 
-          // Scia luminosa
           if (p.trail.length > 1) {
             hypeFxCtx.save();
             hypeFxCtx.globalAlpha = alpha * 0.45;
@@ -1743,10 +1874,8 @@
 
       function renderGoalFrame(dt, w, h) {
         goalAnimTime += dt;
-        // Ciclo ogni 3.2 secondi: tiro in porta -> impatto rete -> scoppio gol -> pausa breve -> riparte
         const cycle = goalAnimTime % 3.2;
 
-        // Coordinate della porta nella fascia alta/centrale sopra il testo
         const goalW = Math.min(w * 0.72, 280);
         const goalH = Math.min(h * 0.2, 130);
         const goalX = (w - goalW) / 2;
@@ -1754,7 +1883,6 @@
         const goalCenterX = goalX + goalW / 2;
         const goalCenterY = goalY + goalH * 0.62;
 
-        // Rigone e riga dell'area stilizzata
         hypeFxCtx.save();
         hypeFxCtx.strokeStyle = "rgba(56, 189, 248, 0.22)";
         hypeFxCtx.lineWidth = 2;
@@ -1763,11 +1891,9 @@
         hypeFxCtx.lineTo(w * 0.9, goalY + goalH + 14);
         hypeFxCtx.stroke();
 
-        // Rigoroso rigonfiamento della rete quando il pallone impatta (dopo 0.65s)
         const impactPhase = cycle >= 0.65 ? Math.sin(Math.min(1, (cycle - 0.65) / 0.55) * Math.PI) : 0;
         const bulge = impactPhase * 18;
 
-        // Rete interna
         hypeFxCtx.strokeStyle = impactPhase > 0.1 ? "rgba(250, 204, 21, 0.62)" : "rgba(226, 232, 240, 0.35)";
         hypeFxCtx.lineWidth = 1.4;
         const backTopY = goalY - 14 - bulge * 0.4;
@@ -1775,7 +1901,6 @@
         const backLeftX = goalX + 18 - bulge;
         const backRightX = goalX + goalW - 18 + bulge;
 
-        // Maglie verticali e orizzontali della rete
         const cols = 7;
         for (let c = 0; c <= cols; c++) {
           const t = c / cols;
@@ -1801,7 +1926,6 @@
           hypeFxCtx.stroke();
         }
 
-        // Pali e traversa della porta
         hypeFxCtx.strokeStyle = "#ffffff";
         hypeFxCtx.lineWidth = 6;
         hypeFxCtx.lineCap = "round";
@@ -1816,7 +1940,6 @@
         hypeFxCtx.stroke();
         hypeFxCtx.restore();
 
-        // Posizione del pallone: parte dal basso a sinistra e va in rete
         const startBallX = w * 0.22;
         const startBallY = h * 0.44;
         let ballX = startBallX;
@@ -1828,13 +1951,11 @@
           const p = cycle / 0.65;
           const easeOut = 1 - Math.pow(1 - p, 2.2);
           ballX = startBallX + (goalCenterX - startBallX) * easeOut;
-          // Traiettoria a parabola verso l'alto
           const arcLift = Math.sin(p * Math.PI) * 34;
           ballY = startBallY + (goalCenterY - startBallY) * easeOut - arcLift;
           ballRadius = 22 - p * 4;
           ballRot = p * Math.PI * 5;
         } else {
-          // Rimbalzo dentro la rete
           const after = Math.min(1, (cycle - 0.65) / 0.7);
           ballX = goalCenterX + Math.sin(after * Math.PI * 3) * (10 * (1 - after));
           ballY = goalCenterY + Math.cos(after * Math.PI * 2) * (8 * (1 - after));
@@ -1861,14 +1982,12 @@
           }
         }
 
-        // Reset burst all'inizio del nuovo tiro
         if (cycle < 0.1) {
           goalBurstDone = false;
         }
 
         drawSoccerBall(hypeFxCtx, ballX, ballY, ballRadius, ballRot);
 
-        // Scintille ed esultanza sul gol
         for (let sIdx = goalBurstSparks.length - 1; sIdx >= 0; sIdx--) {
           const sp = goalBurstSparks[sIdx];
           sp.life += dt;

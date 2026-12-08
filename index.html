@@ -1424,7 +1424,7 @@
         </a>
       </article>
     </section>
-    
+
     <!-- 4. CANALI UFFICIALI (TWITCH, TIKTOK + DISCORD) -->
     <section class="section-block" aria-label="Canali ufficiali">
       <div class="section-head">
@@ -1514,6 +1514,100 @@
         </details>
       </div>
     </section>
+    <!-- BOX DINAMICO MATCH IN DIRETTA ORA -->
+    <section id="box-match-in-diretta" class="section-block hidden" aria-label="Match in Diretta Ora">
+      <div class="section-head">
+        <h2 class="section-title">Match in Diretta Ora</h2>
+        <span class="section-count" style="background:rgba(239,68,68,0.2);border-color:rgba(239,68,68,0.6);color:#fca5a5;">LIVE</span>
+      </div>
+
+      <article class="event-card" data-status="active">
+        <div class="event-card-top">
+          <span class="status-badge badge-active">
+            <span class="status-dot dot-green" aria-hidden="true"></span>
+            <span id="hub-lm-stage">Girone 08 · Scontro diretto</span>
+          </span>
+          <span class="platform-tag">TWITCH LIVE</span>
+        </div>
+
+        <h3 id="hub-lm-scoreline" class="event-title" style="text-align:center;font-size:1.15rem;margin-top:6px;">
+          PLAYER A &nbsp; 0 - 0 &nbsp; PLAYER B
+        </h3>
+
+        <div id="hub-twitch-embed-wrap" class="hidden" style="margin-top:10px;border-radius:12px;overflow:hidden;border:1px solid rgba(192,132,252,0.4);aspect-ratio:16/9;background:#050d1c;">
+          <iframe
+            id="hub-twitch-iframe"
+            src=""
+            width="100%"
+            height="100%"
+            allowfullscreen
+            style="border:0;display:block;"
+            title="Player Twitch OFF DUTY DADS"
+          ></iframe>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
+          <button type="button" id="btn-toggle-hub-twitch" class="event-cta cta-soon">
+            <span>▶ Player Live</span>
+          </button>
+          <a href="fan-zone.html#tifo-live" class="event-cta cta-primary">
+            <span>🔥 Tifo Live</span>
+          </a>
+        </div>
+      </article>
+    </section>
+
+    <script>
+      (() => {
+        const LIVE_MATCH_URL = "https://torneo-fifa-27-default-rtdb.europe-west1.firebasedatabase.app/live_match.json";
+        const boxEl = document.getElementById("box-match-in-diretta");
+        const stageEl = document.getElementById("hub-lm-stage");
+        const scoreEl = document.getElementById("hub-lm-scoreline");
+        const embedWrap = document.getElementById("hub-twitch-embed-wrap");
+        const iframeEl = document.getElementById("hub-twitch-iframe");
+        const toggleBtn = document.getElementById("btn-toggle-hub-twitch");
+
+        async function refreshHubLiveMatch() {
+          try {
+            const res = await fetch(LIVE_MATCH_URL, { cache: "no-store" });
+            if (!res.ok) return;
+            const data = await res.json();
+            if (!data || !data.isLive) {
+              boxEl?.classList.add("hidden");
+              return;
+            }
+            boxEl?.classList.remove("hidden");
+            if (stageEl) stageEl.textContent = data.stage || "Match in Diretta";
+            if (scoreEl) {
+              const a = data.playerA || "PLAYER A";
+              const b = data.playerB || "PLAYER B";
+              const sa = data.scoreA ?? 0;
+              const sb = data.scoreB ?? 0;
+              scoreEl.textContent = `${a}   ${sa} - ${sb}   ${b}`;
+            }
+          } catch (_) {}
+        }
+
+        toggleBtn?.addEventListener("click", () => {
+          if (!embedWrap || !iframeEl) return;
+          const willOpen = embedWrap.classList.contains("hidden");
+          embedWrap.classList.toggle("hidden", !willOpen);
+          if (willOpen) {
+            const parentHost = window.location.hostname || "localhost";
+            iframeEl.src = `https://player.twitch.tv/?channel=offdutydadsstreaming&parent=${encodeURIComponent(parentHost)}`;
+            toggleBtn.querySelector("span").textContent = "■ Chiudi Player";
+          } else {
+            iframeEl.src = "";
+            toggleBtn.querySelector("span").textContent = "▶ Player Live";
+          }
+        });
+
+        refreshHubLiveMatch();
+        setInterval(() => {
+          if (!document.hidden) refreshHubLiveMatch();
+        }, 5000);
+      })();
+    </script>
 
     <!-- 6. FOOTER PULITO CREDIBILITA' & SPONSOR -->
     <footer class="app-footer" aria-label="Informazioni legali e contatti">

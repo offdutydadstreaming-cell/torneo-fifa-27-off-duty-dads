@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Overlay OBS · OFF DUTY DADS</title>
+  <style>
+    :root {
+      --bg-card: rgba(6, 18, 38, 0.92);
+      --accent-blue: #38bdf8;
+      --accent-orange: #fb923c;
+      --accent-purple: #c084fc;
+      --accent-gold: #facc15;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: transparent !important;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    .overlay-stage {
+      width: 100%;
+      height: 100%;
+      padding: 28px 36px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-start;
+    }
+
+    .scoreboard-bug {
+      min-width: 440px;
+      max-width: 680px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(10, 25, 50, 0.94), rgba(5, 13, 27, 0.96));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .scoreboard-bug.is-hidden {
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+    }
+
+    .bug-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 16px;
+      background: linear-gradient(90deg, rgba(2, 132, 199, 0.35), rgba(168, 85, 247, 0.28));
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: #fca5a5;
+    }
+
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 0 0 10px #ef4444;
+    }
+
+    .stage-label {
+      color: #fde68a;
+    }
+
+    .bug-match-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto auto 1fr;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+    }
+
+    .player-name {
+      font-size: 1.15rem;
+      font-weight: 900;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-name.side-a {
+      color: var(--accent-blue);
+      text-align: left;
+    }
+
+    .player-name.side-b {
+      color: var(--accent-orange);
+      text-align: right;
+    }
+
+    .score-box {
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: rgba(2, 6, 23, 0.85);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      color: var(--accent-gold);
+      font-size: 1.25rem;
+      font-weight: 900;
+      min-width: 38px;
+      text-align: center;
+    }
+
+    .score-sep {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .tifo-strip {
+      padding: 0 18px 12px;
+    }
+
+    .tifo-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .tifo-track {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      overflow: hidden;
+      display: flex;
+    }
+
+    .tifo-fill-a {
+      height: 100%;
+      background: var(--accent-blue);
+      transition: width 0.45s ease;
+    }
+
+    .tifo-fill-b {
+      height: 100%;
+      background: var(--accent-orange);
+      transition: width 0.45s ease;
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay-stage">
+    <div id="overlay-card" class="scoreboard-bug">
+      <div class="bug-header">
+        <span class="live-pill">
+          <span class="live-dot"></span>
+          <span id="ov-status">IN DIRETTA</span>
+        </span>
+        <span id="ov-stage" class="stage-label">OFF DUTY DADS · TORNEO FC 27</span>
+      </div>
+
+      <div class="bug-match-row">
+        <div id="ov-name-a" class="player-name side-a">PLAYER A</div>
+        <div id="ov-score-a" class="score-box">0</div>
+        <div class="score-sep">-</div>
+        <div id="ov-score-b" class="score-box">0</div>
+        <div id="ov-name-b" class="player-name side-b">PLAYER B</div>
+      </div>
+
+      <div id="ov-tifo-wrap" class="tifo-strip">
+        <div class="tifo-labels">
+          <span id="ov-tifo-pct-a">TIFO 50%</span>
+          <span>PRONOSTICI LIVE</span>
+          <span id="ov-tifo-pct-b">50% TIFO</span>
+        </div>
+        <div class="tifo-track">
+          <div id="ov-tifo-bar-a" class="tifo-fill-a" style="width: 50%;"></div>
+          <div id="ov-tifo-bar-b" class="tifo-fill-b" style="width: 50%;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const DB_URL = "https://torneo-fifa-27-default-rtdb.europe-west1.firebasedatabase.app";
+
+      function renderOverlay(matchData, tifoData) {
+        const card = document.getElementById("overlay-card");
+        const isLive = Boolean(matchData && matchData.isLive);
+        const hideWhenOffline = Boolean(matchData && matchData.hideWhenOffline);
+
+        if (card) {
+          card.classList.toggle("is-hidden", !isLive && hideWhenOffline);
+        }
+
+        document.getElementById("ov-status").textContent = isLive ? "IN DIRETTA" : "ATTESA / PAUSA";
+        document.getElementById("ov-stage").textContent = (matchData && matchData.stage) || "OFF DUTY DADS · TORNEO FC 27";
+        document.getElementById("ov-name-a").textContent = (matchData && matchData.playerA) || "PLAYER A";
+        document.getElementById("ov-name-b").textContent = (matchData && matchData.playerB) || "PLAYER B";
+        document.getElementById("ov-score-a").textContent = String((matchData && matchData.scoreA) ?? 0);
+        document.getElementById("ov-score-b").textContent = String((matchData && matchData.scoreB) ?? 0);
+
+        const tifoWrap = document.getElementById("ov-tifo-wrap");
+        const showTifo = Boolean(matchData && matchData.showTifo !== false);
+        if (tifoWrap) tifoWrap.classList.toggle("is-hidden", !showTifo);
+
+        if (showTifo && tifoData && tifoData.config && tifoData.votes) {
+          const matchId = tifoData.config.matchId;
+          const votes = matchId && tifoData.votes[matchId] ? Object.values(tifoData.votes[matchId]) : [];
+          let a = 0;
+          let b = 0;
+          votes.forEach((v) => {
+            if (v && v.side === "A") a++;
+            if (v && v.side === "B") b++;
+          });
+          const tot = a + b;
+          const pctA = tot > 0 ? Math.round((a / tot) * 100) : 50;
+          const pctB = tot > 0 ? 100 - pctA : 50;
+
+          document.getElementById("ov-tifo-pct-a").textContent = `TIFO ${pctA}%`;
+          document.getElementById("ov-tifo-pct-b").textContent = `${pctB}% TIFO`;
+          document.getElementById("ov-tifo-bar-a").style.width = `${pctA}%`;
+          document.getElementById("ov-tifo-bar-b").style.width = `${pctB}%`;
+        }
+      }
+
+      async function pollLiveState() {
+        try {
+          const [matchRes, tifoRes] = await Promise.all([
+            fetch(`${DB_URL}/live_match.json`, { cache: "no-store" }),
+            fetch(`${DB_URL}/tifo_live.json`, { cache: "no-store" })
+          ]);
+          const matchData = matchRes.ok ? await matchRes.json() : null;
+          const tifoData = tifoRes.ok ? await tifoRes.json() : null;
+          renderOverlay(matchData, tifoData);
+        } catch (_) {}
+      }
+
+      pollLiveState();
+      setInterval(() => {
+        if (!document.hidden) pollLiveState();
+      }, 2500);
+    })();
+  </script>
+</body>
+</html>
