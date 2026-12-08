@@ -12,226 +12,105 @@
   <link rel="apple-touch-icon" href="./icon-512.png" />
   <link rel="icon" type="image/png" href="./icon-512.png" />
   <link rel="stylesheet" href="style.css" />
+  <script src="https://unpkg.com/html5-qrcode"></script>
   <style>
-    .channel-logo-img {
-      max-height: 44px;
-      width: auto;
-      object-fit: contain;
-    }
+    .channel-logo-img { max-height: 44px; width: auto; object-fit: contain; cursor: pointer; }
+    .home-nav-stack .nav-panel { width: 100%; box-sizing: border-box; margin-top: -2px; margin-bottom: 6px; }
+    .nav-panel.hidden { display: none !important; }
 
-    .home-nav-stack .nav-panel {
-      width: 100%;
-      box-sizing: border-box;
-      margin-top: -2px;
-      margin-bottom: 6px;
-    }
-
-    .nav-panel.hidden {
+    body:not(.is-admin-authenticated) .admin-only {
       display: none !important;
     }
 
-    body:not(.is-admin-authenticated) .admin-only,
-    body:not(.is-admin-authenticated) [data-admin-only="true"],
-    body:not(.is-admin-authenticated) .admin-hidden-nav,
-    body:not(.is-admin-authenticated) #torneo-admin-pages-links,
-    body:not(.is-admin-authenticated) [href*="dati-sensibili"],
-    body:not(.is-admin-authenticated) [href*="gestione_admin_biglietti"] {
-      display: none !important;
-      visibility: hidden !important;
-      pointer-events: none !important;
-      height: 0 !important;
-      margin: 0 !important;
-      padding: 0 !important;
-      border: 0 !important;
-      overflow: hidden !important;
+    .admin-section-btn {
+      background: rgba(153, 27, 27, 0.92) !important;
+      border-color: rgba(248, 113, 113, 0.85) !important;
+      color: #fee2e2 !important;
     }
 
-    .admin-hidden-nav {
+    .admin-edit-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 9999;
+      background: #7f1d1d;
+      color: #fff;
+      padding: 8px 12px;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      width: 100%;
-      box-sizing: border-box;
-      text-decoration: none;
-      background: rgba(153, 27, 27, 0.95);
-      border: 1px solid rgba(248, 113, 113, 0.9);
-      color: #fee2e2;
+      gap: 8px;
+      border-bottom: 1px solid #f87171;
+      font-size: 13px;
     }
 
-    .credits-fullscreen {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      max-width: 100%;
-      height: 100dvh;
-      z-index: 999999;
-      background-color: #061226;
-      background-image:
-        radial-gradient(circle at 50% 25%, rgba(56, 189, 248, 0.18), rgba(6, 18, 38, 0.92) 72%),
-        url("./sfondo%20coppa.jpg");
-      background-size: cover, cover;
-      background-position: center, center;
-      color: #f8fafc;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      padding: 18px 16px 24px;
-      box-sizing: border-box;
-      overflow: hidden;
-      overscroll-behavior: none;
-    }
-
-    .credits-fullscreen.hidden {
-      display: none !important;
-    }
-
-    .credits-topbar {
-      width: 100%;
-      max-width: 560px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-      flex-shrink: 0;
-    }
-
-    .credits-badge {
-      font-size: 0.75rem;
-      font-weight: 900;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: #38bdf8;
-      background: rgba(5, 16, 34, 0.88);
+    .admin-edit-toolbar button {
       padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(56, 189, 248, 0.45);
-    }
-
-    .credits-close-btn {
-      padding: 8px 14px;
-      border-radius: 999px;
-      border: 1px solid rgba(251, 146, 60, 0.85);
-      background: rgba(124, 45, 18, 0.95);
-      color: #ffffff;
-      font-weight: 800;
-      font-size: 0.8rem;
+      border-radius: 6px;
+      border: none;
+      font-weight: 700;
       cursor: pointer;
     }
 
-    .credits-content {
+    [contenteditable="true"].admin-editable-active {
+      outline: 2px dashed #38bdf8;
+      background: rgba(15, 23, 42, 0.75);
+      padding: 4px;
+      border-radius: 6px;
+    }
+
+    .folder-scroll-container {
       width: 100%;
-      max-width: 560px;
-      flex: 1;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-start;
-      gap: 10px;
-      overflow-y: auto;
+      max-height: 65dvh;
+      overflow: auto;
       -webkit-overflow-scrolling: touch;
-      overscroll-behavior: contain;
-      touch-action: pan-y;
-      padding-right: 2px;
-      padding-bottom: 12px;
-    }
-
-    .credits-note {
-      margin: 0 0 2px;
-      padding: 10px 12px;
       border-radius: 10px;
-      background: rgba(8, 23, 46, 0.88);
-      border: 1px solid rgba(56, 189, 248, 0.3);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      background: #0d1526;
+    }
+
+    table.form-sheet {
+      width: max-content;
+      min-width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+
+    table.form-sheet th, table.form-sheet td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      border-right: 1px solid rgba(148, 163, 184, 0.12);
+      text-align: left;
       color: #e2e8f0;
-      font-size: clamp(11px, 3vw, 13px);
-      line-height: 1.4;
-      text-align: center;
-      flex-shrink: 0;
     }
 
-    .credits-note strong {
-      display: inline-block;
-      margin-top: 4px;
-      color: #38bdf8;
-      font-weight: 800;
-    }
+    table.form-sheet th { background: #162238; color: #38bdf8; position: sticky; top: 0; }
 
-    .credits-heading {
-      margin: 0 0 2px;
-      text-align: center;
-      font-size: clamp(1.2rem, 4.8vw, 1.6rem);
-      font-weight: 900;
-      color: #ffffff;
-      flex-shrink: 0;
+    .credits-fullscreen {
+      position: fixed; inset: 0; width: 100%; height: 100dvh; z-index: 999999;
+      background: #061226; color: #f8fafc; display: flex; flex-direction: column;
+      align-items: center; padding: 18px 16px 24px; box-sizing: border-box; overflow-y: auto;
     }
-
-    .credits-card {
-      background: rgba(8, 23, 46, 0.92);
-      border: 1px solid rgba(56, 189, 248, 0.38);
-      border-radius: 12px;
-      padding: 12px 14px;
-      flex-shrink: 0;
-    }
-
-    .credits-card.is-twitch {
-      border-color: rgba(168, 85, 247, 0.65);
-      background: rgba(24, 12, 46, 0.92);
-    }
-
-    .credits-role {
-      font-size: 0.72rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: #38bdf8;
-      margin-bottom: 4px;
-    }
-
-    .credits-card.is-twitch .credits-role {
-      color: #c084fc;
-    }
-
-    .credits-name {
-      font-size: 1rem;
-      font-weight: 800;
-      color: #ffffff;
-      margin-bottom: 8px;
-    }
-
-    .credits-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .credits-link-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 12px;
-      border-radius: 8px;
-      background: rgba(15, 38, 72, 0.95);
-      border: 1px solid rgba(56, 189, 248, 0.5);
-      color: #e0f2fe;
-      text-decoration: none;
-      font-size: 0.82rem;
-      font-weight: 700;
-    }
-
-    .credits-card.is-twitch .credits-link-btn {
-      background: rgba(88, 28, 135, 0.65);
-      border-color: rgba(192, 132, 252, 0.65);
-      color: #f3e8ff;
-    }
-
-    body.credits-lock-scroll {
-      overflow: hidden !important;
-      height: 100dvh !important;
-    }
+    .credits-fullscreen.hidden { display: none !important; }
+    .credits-topbar, .credits-content { width: 100%; max-width: 560px; }
+    .credits-topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .credits-close-btn { padding: 8px 14px; border-radius: 999px; border: 1px solid #fb923c; background: #7c2d12; color: #fff; font-weight: 800; cursor: pointer; }
+    .credits-card { background: rgba(8, 23, 46, 0.92); border: 1px solid rgba(56, 189, 248, 0.38); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+    .credits-link-btn { display: inline-block; padding: 6px 10px; border-radius: 8px; background: #0f2648; border: 1px solid #38bdf8; color: #e0f2fe; text-decoration: none; font-size: 0.82rem; font-weight: 700; margin-right: 6px; margin-top: 6px; }
   </style>
 </head>
 <body>
+  <!-- Barra strumenti visibile SOLO ai 2 Admin loggati -->
+  <div id="admin-toolbar" class="admin-edit-toolbar admin-only">
+    <span><strong>Modalità Admin Attiva</strong></span>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <button type="button" id="btn-toggle-home-edit" style="background:#38bdf8;color:#082f49;">Modifica Testi Home: OFF</button>
+      <button type="button" id="btn-save-home-texts" class="hidden" style="background:#22c55e;color:#052e16;">Salva Modifiche Online</button>
+      <button type="button" id="btn-admin-logout-bar" style="background:#ef4444;color:#fff;">Esci</button>
+    </div>
+  </div>
+
   <header class="top-header">
     <div class="admin-bar">
       <div class="channel-brand" aria-label="Canale Twitch OFF DUTY DADS">
@@ -240,435 +119,125 @@
           src="./OFF%20DUTY%20DADS%20LOGO.png"
           alt="OFF DUTY DADS LOGO"
           class="channel-logo-img"
-          onerror="if (!this.dataset.triedJpg) { this.dataset.triedJpg = '1'; this.src = './OFF%20DUTY%20DADS%20LOGO.jpg'; } else if (!this.dataset.triedJpeg) { this.dataset.triedJpeg = '1'; this.src = './OFF%20DUTY%20DADS%20LOGO.jpeg'; } else { this.style.display = 'none'; }"
+          onerror="if (!this.dataset.triedJpg) { this.dataset.triedJpg = '1'; this.src = './OFF%20DUTY%20DADS%20LOGO.jpg'; } else { this.style.display = 'none'; }"
         />
         <span class="channel-label">OFF DUTY DADS</span>
       </div>
     </div>
 
     <div class="title-block">
-      <h1 class="main-title">TORNEO EA SPORTS FC 27</h1>
+      <h1 class="main-title" data-editable-key="main_title">TORNEO EA SPORTS FC 27</h1>
       <div class="brands-row">
-        <span class="ps5-brand">
-          <svg class="ps-svg" viewBox="0 0 36 28" aria-hidden="true">
-            <path
-              fill="currentColor"
-              d="M14.2 3.2v21.6l6.4 2V6.3c0-1.1-.4-1.8-1.3-2.1-1-.3-2.9-.7-5.1-1zm8.4 13.7v8.7l5.8-2c1.2-.4 1.8-1.1 1.8-2.2 0-1.2-.8-1.9-2.3-2.4l-5.3-2.1zm-10.2 1.2L4.2 21c-1.8.6-2.7 1.4-2.7 2.4 0 1.2 1.2 2 3.6 2.7l7.3 2.1v-10.1z"
-            />
-          </svg>
-          <span class="ps5-text">PS5</span>
-        </span>
-
+        <span class="ps5-brand"><span class="ps5-text">PS5</span></span>
         <span class="twitch-brand">twitch</span>
       </div>
     </div>
 
     <nav class="home-nav-stack" aria-label="Sezioni del torneo">
-      <a
-        href="./dati-sensibili.html"
-        id="btn-admin-dati-sensibili"
-        class="home-nav-btn admin-hidden-nav admin-only"
-        data-admin-only="true"
-      >
-        <span>Dati sensibili (solo admin)</span>
-        <span class="home-nav-indicator" aria-hidden="true">▸</span>
-      </a>
-
-      <a
-        href="./gestione_admin_biglietti.html"
-        id="btn-admin-gestione-biglietti"
-        class="home-nav-btn admin-hidden-nav admin-only"
-        data-admin-only="true"
-      >
-        <span>Gestione admin biglietti (solo admin)</span>
-        <span class="home-nav-indicator" aria-hidden="true">▸</span>
-      </a>
-
+      <!-- CARTELLA RISERVATA 1: DATI SENSIBILI (Solo Admin, caricata da Firebase) -->
       <button
         type="button"
-        id="btn-nav-regolamento"
-        class="home-nav-btn"
-        data-target="panel-regolamento"
+        id="btn-nav-dati-sensibili"
+        class="home-nav-btn admin-only admin-section-btn"
+        data-target="panel-dati-sensibili"
         aria-expanded="false"
-        aria-controls="panel-regolamento"
       >
-        <span>Regolamento Torneo</span>
+        <span>Dati sensibili iscritti (Solo Admin)</span>
         <span class="home-nav-indicator" aria-hidden="true">▸</span>
       </button>
 
-      <section id="panel-regolamento" class="nav-panel hidden" aria-label="Regolamento ufficiale del torneo">
+      <section id="panel-dati-sensibili" class="nav-panel hidden admin-only">
         <div class="panel-header-bar">
-          <h2>Regolamento Ufficiale – Torneo EA SPORTS FC 27 PS5 (100 Giocatori)</h2>
-        </div>
-
-        <div id="rules-content" class="rules-content">
-          <article class="rule-card">
-            <h3>1. Requisiti di partecipazione</h3>
-            <p>Per prendere parte al torneo devi avere:</p>
-            <ul>
-              <li>Una <strong>PlayStation 5</strong> e un abbonamento <strong>PS Plus</strong> attivo per le fasi online.</li>
-              <li>Una connessione a internet (la connessione cablata è fortemente consigliata).</li>
-              <li>Il <strong>follow</strong> al canale Twitch <strong>offdutydadsstreaming</strong>.</li>
-              <li>
-                La disponibilità a partecipare di persona alla fase finale in loco, prevista il giorno <strong>[DA DEFINIRE]</strong> presso <strong>Alba Adriatica</strong>.<br />
-                <a href="https://www.twitch.tv/offdutydadsstreaming" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; color: #c084fc; font-weight: 700; text-decoration: underline;">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/>
-                  </svg>
-                  <span>twitch.tv/offdutydadsstreaming</span>
-                </a><br />
-                <a href="https://www.tiktok.com/@offdutydadstreaming" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; color: #38bdf8; font-weight: 700; text-decoration: underline;">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
-                  </svg>
-                  <span>tiktok.com/@offdutydadstreaming</span>
-                </a>
-              </li>
-            </ul>
-          </article>
-
-          <article class="rule-card">
-            <h3>2. Iscrizione e selezione (100 posti)</h3>
-            <ul>
-              <li>La <strong>pre-iscrizione è gratuita</strong> e si effettua compilando il modulo ufficiale.</li>
-              <li>I <strong>100 posti disponibili</strong> vengono assegnati in base all'ordine cronologico di arrivo del modulo (timestamp), dopo aver verificato che tu segua il canale Twitch indicato.</li>
-              <li>Dal <strong>101° iscritto</strong> in poi verrai inserito nella <strong>lista riserve</strong>.</li>
-            </ul>
-          </article>
-
-          <article class="rule-card">
-            <h3>3. Quota di partecipazione</h3>
-            <ul>
-              <li>Se rientri tra i <strong>100 selezionati</strong>, riceverai una notifica con le istruzioni per versare la quota di <strong>10,00 € entro 24 ore</strong> tramite il canale di pagamento ufficiale.</li>
-              <li>Se non effettui il pagamento entro 24 ore, perdi il posto e si passa a chiamare le riserve.</li>
-              <li>Una volta pubblicati i gironi, la quota <strong>non è rimborsabile</strong>, a meno che il torneo non venga annullato dall'organizzazione.</li>
-            </ul>
-          </article>
-
-          <article class="rule-card">
-            <h3>4. Struttura del torneo</h3>
-            <p>Il percorso si sviluppa in cinque fasi:</p>
-            <ul>
-              <li><strong>Fase a gironi (Online):</strong> 25 gironi composti da 4 giocatori ciascuno, con partite di sola andata. Accedono alla fase successiva i <strong>primi 2 di ogni girone</strong> (50 qualificati). In caso di parità di punti valgono nell'ordine:
-                <ol class="rule-sublist">
-                  <li>Scontri diretti</li>
-                  <li>Differenza reti generale</li>
-                  <li>Gol fatti</li>
-                  <li>Spareggio secco</li>
-                </ol>
-              </li>
-              <li><strong>Turno incrociato (Online):</strong> 25 sfide a eliminazione diretta, da cui escono <strong>25 qualificati</strong>.</li>
-              <li><strong>Spareggi (Online):</strong> i <strong>7 migliori vincitori</strong> del turno precedente (in base a differenza reti e gol fatti) volano direttamente agli ottavi. I restanti <strong>18 giocatori</strong> disputano 9 partite a eliminazione diretta, per un totale di <strong>16 qualificati</strong> agli ottavi.</li>
-              <li><strong>Ottavi di finale (Online):</strong> 16 giocatori in campo in 8 sfide a eliminazione diretta, da cui si ricavano gli <strong>8 finalisti</strong>.</li>
-              <li><strong>Fase Finale in Loco:</strong> gli 8 finalisti si affrontano dal vivo in 8 partite totali: 4 Quarti di finale, 2 Semifinali, la finale per il 3°/4° posto e la Finalissima.</li>
-            </ul>
-          </article>
-
-          <article class="rule-card">
-            <h3>5. Premi</h3>
-            <ul>
-              <li>È previsto un <strong>montepremi in denaro</strong> per i primi classificati <strong>[ES. 1° POSTO: 500 € / 2° POSTO: 250 €]</strong>, pagato tramite bonifico o altro metodo tracciato, previa compilazione dei dati identificativi e fiscali richiesti dalla legge.</li>
-              <li>Al <strong>3° e al 4° posto</strong> vanno <strong>gadget esclusivi</strong> legati al torneo.</li>
-            </ul>
-          </article>
-
-          <article class="rule-card">
-            <h3>6. Impostazioni di gioco</h3>
-            <p>Le partite su <strong>EA SPORTS FC 27</strong> devono rispettare queste regole:</p>
-            <ul>
-              <li><strong>Modalità:</strong> Amichevoli Online (Kick Off) per le fasi online; Kick Off (Calcio d'inizio) per la fase finale in loco.</li>
-              <li><strong>Squadre:</strong> Club o Nazionali standard (non sono ammesse squadre Soccer Aid o All-Star).</li>
-              <li><strong>Durata tempo:</strong> 6 minuti.</li>
-              <li><strong>Comandi:</strong> qualsiasi.</li>
-              <li><strong>Velocità di gioco:</strong> normale.</li>
-              <li><strong>Difesa:</strong> tattica o avanzata.</li>
-              <li><strong>Eliminazione diretta:</strong> in caso di parità si giocano tempi supplementari ed eventualmente i calci di rigore.</li>
-            </ul>
-          </article>
-
-          <article class="rule-card">
-            <h3>7. Orari, ritardi e disconnessioni</h3>
-            <ul>
-              <li>Hai a disposizione una tolleranza massima di <strong>10 minuti</strong> rispetto all'orario stabilito: oltre questo limite scatta la <strong>sconfitta a tavolino per 3-0</strong>.</li>
-              <li>Se subisci una <strong>disconnessione involontaria</strong>, si recuperano i minuti rimanenti mantenendo il punteggio già maturato, ma devi fornire una <strong>prova tramite video o screenshot</strong>.</li>
-            </ul>
-          </article>
-
-          <article class="rule-card">
-            <h3>8. Note legali</h3>
-            <p>Il torneo è organizzato da <strong>Flavio Barattucci</strong> e <strong>Donato Ciavattella</strong>. L'evento non è in alcun modo affiliato, sponsorizzato o approvato da <strong>Electronic Arts Inc.</strong> o dai suoi licenziatari.</p>
-          </article>
-        </div>
-      </section>
-
-      <button
-        type="button"
-        id="btn-nav-iscrizione"
-        class="home-nav-btn"
-        data-target="panel-iscrizione"
-        aria-expanded="false"
-        aria-controls="panel-iscrizione"
-      >
-        <span>Scheda di iscrizione</span>
-        <span class="home-nav-indicator" aria-hidden="true">▸</span>
-      </button>
-
-      <section id="panel-iscrizione" class="nav-panel hidden" aria-label="Scheda di iscrizione">
-        <div class="panel-header-bar">
-          <h2>Scheda di iscrizione</h2>
+          <h2>Cartella Dati Sensibili Iscritti</h2>
         </div>
         <div class="rules-content">
-          <article class="rule-card">
-            <h3>Requisiti minimi obbligatori</h3>
-            <ul>
-              <li><strong>Maggiore età (18+):</strong> la partecipazione è riservata esclusivamente a persone maggiorenni (almeno 18 anni compiuti) alla data di iscrizione.</li>
-              <li><strong>Dichiarazione sotto responsabilità:</strong> compilando il modulo e spuntando la casella dedicata dichiari di essere maggiorenne, di aver indicato una data di nascita reale e di accettare il regolamento.</li>
-              <li><strong>Verifica online e in loco:</strong> durante le fasi online l'organizzazione adotta misure ragionevoli senza poter garantire una verifica documentale a distanza, ma può richiedere un <strong>documento d'identità valido</strong> in qualsiasi momento e obbligatoriamente prima della fase finale in presenza ad Alba Adriatica, dell'accesso ad aree/eventi in loco o dell'assegnazione di premi.</li>
-              <li><strong>Esclusione:</strong> chi dichiara un'età o dati non veritieri o non rispetta i requisiti viene escluso immediatamente dal torneo, con decadenza da proseguimento ed eventuali premi, salvi gli obblighi di legge o regolamento.</li>
-            </ul>
-          </article>
-
-          <article class="rule-card">
-            <h3>Come candidarti ai 100 posti</h3>
-            <ul>
-              <li>La <strong>pre-iscrizione è gratuita</strong> tramite il modulo ufficiale dell'organizzazione.</li>
-              <li>Assicurati di seguire il canale Twitch <strong>offdutydadsstreaming</strong> e di avere <strong>PS5 + PS Plus attivo</strong> per le fasi online.</li>
-              <li>I posti vengono assegnati in ordine cronologico di invio (timestamp), previa verifica del follow; dal <strong>101° iscritto</strong> si entra in <strong>lista riserve</strong>.</li>
-              <li>Una volta selezionato, dovrai versare la quota di <strong>10,00 € entro 24 ore</strong> dalla notifica tramite il canale ufficiale.</li>
-            </ul>
-          </article>
-          <article class="rule-card">
-            <h3>Dati da preparare per l'iscrizione</h3>
-            <ul>
-              <li><strong>Nome e Cognome</strong></li>
-              <li><strong>Data di nascita</strong> (per verifica requisito 18+)</li>
-              <li><strong>ID PSN / Tag di gioco</strong></li>
-              <li><strong>Nickname Twitch</strong> (con follow attivo su <strong>offdutydadsstreaming</strong>)</li>
-              <li><strong>Contatto Discord</strong> e recapito per le comunicazioni ufficiali</li>
-            </ul>
-          </article>
-          <div style="display: flex; justify-content: center; margin-top: 20px; width: 100%;">
-            <a
-              href="https://forms.gle/VEfcRLxgLmfXYLPd7"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn-save"
-            >
-              Compila il modulo di iscrizione
-            </a>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <input type="search" id="sensibili-search" placeholder="Cerca nome, PSN, Twitch, email..." style="padding:8px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;flex:1;" />
+            <button type="button" id="btn-reload-sensibili" class="btn-save">Aggiorna Dati</button>
+          </div>
+          <div id="sensibili-stats" style="font-size:13px;color:#38bdf8;margin-bottom:8px;font-weight:700;"></div>
+          <div class="folder-scroll-container">
+            <table class="form-sheet">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Timestamp</th>
+                  <th>Nome e Cognome</th>
+                  <th>Data Nascita</th>
+                  <th>18+</th>
+                  <th>ID PSN</th>
+                  <th>Twitch</th>
+                  <th>Follow</th>
+                  <th>Discord</th>
+                  <th>Email</th>
+                  <th>Quota 10€</th>
+                </tr>
+              </thead>
+              <tbody id="sensibili-tbody">
+                <tr><td colspan="11">Caricamento dati riservati...</td></tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </section>
 
-      <a
-        href="struttura-torneo.html"
-        id="btn-nav-struttura-torneo"
-        class="home-nav-btn"
-        style="display: flex; align-items: center; justify-content: space-between; width: 100%; box-sizing: border-box; text-decoration: none;"
-      >
-        <span>Struttura del torneo</span>
-        <span class="home-nav-indicator" aria-hidden="true">▸</span>
-      </a>
-
-      <button
-        type="button"
-        id="btn-nav-svolgimento"
-        class="home-nav-btn"
-        data-target="panel-svolgimento"
-        aria-expanded="false"
-        aria-controls="panel-svolgimento"
-      >
-        <span>Svolgimento del torneo</span>
-        <span class="home-nav-indicator" aria-hidden="true">▸</span>
-      </button>
-
-      <section id="panel-svolgimento" class="nav-panel hidden" aria-label="Svolgimento del torneo">
-        <div class="panel-header-bar">
-          <h2>Svolgimento del torneo (Partite Online, Scaglioni, Link e Screen)</h2>
-        </div>
-        <div class="rules-content">
-          <article class="rule-card">
-            <h3>1. Scaglioni, calendario e tempi di gioco</h3>
-            <ul>
-              <li>Il torneo si gioca <strong>a scaglioni</strong>: prima partono alcuni gironi (o turni), poi i successivi, seguendo il calendario pubblicato dall'organizzazione.</li>
-              <li>Ogni scaglione ha una <strong>finestra di tempo / numero di giornate prestabilito</strong> entro cui giocare tutte le partite.</li>
-              <li>Mettiti d'accordo per tempo con l'avversario e completa la partita prima della data e dell'ora limite; i match non giocati nei tempi senza un accordo o un motivo valido approvato dallo staff possono portare alla sconfitta a tavolino o all'esclusione.</li>
-            </ul>
-          </article>
-
-          <article class="rule-card">
-            <h3>2. Impostazioni, ritardi e disconnessioni</h3>
-            <ul>
-              <li>Rispetta sempre le impostazioni ufficiali di <strong>EA SPORTS FC 27</strong> (Amichevoli Online / Kick Off nelle fasi online, squadre Club o Nazionali standard, durata 6 minuti, velocità normale, difesa tattica o avanzata; nella fase a eliminazione diretta supplementari e rigori in caso di parità).</li>
-              <li>Hai fino a <strong>10 minuti di tolleranza</strong> sull'orario concordato: oltre i 10 minuti scatta la <strong>sconfitta a tavolino per 3-0</strong>.</li>
-              <li>In caso di <strong>disconnessione involontaria</strong>, si recuperano i minuti residui mantenendo il punteggio già maturato, ma devi fornire una <strong>prova tramite foto o video</strong>.</li>
-            </ul>
-          </article>
-
-          <article class="rule-card">
-            <h3>3. Regola della partita unica (niente rigiocate)</h3>
-            <ul>
-              <li>Ogni partita del torneo si disputa <strong>una sola volta e basta</strong>.</li>
-              <li>È vietato rigiocare una partita già conclusa per modificarne l'esito o mettersi d'accordo con l'avversario per rifarla.</li>
-              <li>Fa fede <strong>sempre il primo risultato inviato e validato</strong>; in caso di dubbi o versioni contrastanti, lo staff può richiedere video o clip salvate su PS5.</li>
-              <li>Chi si accorda per rigiocare partite o alterare risultati rischia la <strong>sconfitta a tavolino per entrambi (0-3)</strong> o l'<strong>esclusione dal torneo</strong>.</li>
-            </ul>
-          </article>
-
-          <article class="rule-card">
-            <h3>4. Link delle partite iniziate (chat privata / canale dedicato su Discord)</h3>
-            <ul>
-              <li>Lo streaming non è obbligatorio per tutti, ma <strong>chiunque stia streammando la partita</strong> deve mandare il link <code>https://www.twitch.tv/...</code> <strong>a inizio partita</strong> (appena inizia il match) nell'apposita <strong>chat privata / canale dedicato su Discord</strong> riservato ai link delle partite avviate, non mischiato ad altri messaggi.</li>
-              <li>Inviando il link all'avvio resta registrato l'orario del messaggio su Discord, così lo staff può fare un <strong>controllo incrociato sui tempi</strong> tra l'inizio della partita e l'arrivo del risultato finale.</li>
-              <li>Se lasci attivo il salvataggio delle dirette (VOD) o salvi una clip su PS5, aiuti ulteriormente lo staff in caso di verifiche.</li>
-            </ul>
-          </article>
-
-          <article class="rule-card">
-            <h3>5. Invio screen a fine partita e convalida su Discord</h3>
-            <ul>
-              <li>Appena termina la partita, invia lo <strong>screenshot del risultato finale</strong> nell'apposito canale risultati su <strong>Discord</strong>.</li>
-              <li>Lo screen deve essere <strong>chiaro, leggibile e non modificato</strong>, e deve mostrare risultato finale e nomi/ID dei due giocatori.</li>
-              <li>Scrivi insieme allo screen:
-                <ol class="rule-sublist">
-                  <li><strong>Girone o turno</strong> (es. <em>Girone 03</em> o <em>Turno Incrociato</em>)</li>
-                  <li><strong>Giocatori</strong> (es. <em>Giocatore A vs Giocatore B</em>)</li>
-                  <li><strong>Risultato finale</strong> (es. <em>2-1</em>)</li>
-                </ol>
-              </li>
-              <li>Lo staff controlla lo screen e, dove presente, incrocia l'orario di invio con il link della partita iniziata; i punti in classifica diventano ufficiali solo dopo la convalida dello staff.</li>
-            </ul>
-          </article>
-        </div>
-      </section>
-
-      <button
-        type="button"
-        id="btn-nav-biglietti"
-        class="home-nav-btn"
-        data-target="panel-biglietti"
-        aria-expanded="false"
-        aria-controls="panel-biglietti"
-      >
-        <span>Acquista i biglietti per vedere la finale</span>
-        <span class="home-nav-indicator" aria-hidden="true">▸</span>
-      </button>
-
-      <section id="panel-biglietti" class="nav-panel hidden" aria-label="Acquista i biglietti per vedere la finale">
-        <div class="panel-header-bar">
-          <h2>Acquista i biglietti per vedere la finale</h2>
-        </div>
-        <div class="rules-content">
-          <article class="rule-card">
-            <h3>Genera il tuo Biglietto Virtuale</h3>
-            <p>Inserisci i tuoi dati per generare il codice univoco, il QR code e scaricare il file del biglietto:</p>
-
-            <form id="inline-ticket-form" style="display: flex; flex-direction: column; gap: 10px; margin-top: 12px;">
-              <div>
-                <label for="ticket-buyer-name" style="display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px;">
-                  Nome e Cognome
-                </label>
-                <input
-                  type="text"
-                  id="ticket-buyer-name"
-                  required
-                  placeholder="Es. Marco Rossi"
-                  style="width: 100%; box-sizing: border-box; padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.3); background: rgba(17,24,39,0.85); color: #fff; font-size: 15px;"
-                />
-              </div>
-
-              <div>
-                <label for="ticket-buyer-email" style="display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px;">
-                  Email
-                </label>
-                <input
-                  type="email"
-                  id="ticket-buyer-email"
-                  required
-                  placeholder="marco@email.it"
-                  style="width: 100%; box-sizing: border-box; padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.3); background: rgba(17,24,39,0.85); color: #fff; font-size: 15px;"
-                />
-              </div>
-
-              <button type="submit" id="btn-generate-ticket" class="btn-save" style="margin-top: 6px; padding: 12px; font-size: 15px;">
-                Genera Biglietto e QR Code
-              </button>
-            </form>
-
-            <div id="ticket-status-msg" style="margin-top: 10px; font-size: 13px; color: #38bdf8;"></div>
-
-            <div
-              id="virtual-ticket-card"
-              class="hidden"
-              style="margin-top: 16px; padding: 16px; border-radius: 10px; background: rgba(5, 16, 34, 0.95); border: 2px solid #22c55e; text-align: center;"
-            >
-              <div style="font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #22c55e; font-weight: 800;">
-                Biglietto Ufficiale · Torneo EA SPORTS FC 27
-              </div>
-              <div id="vt-name" style="font-size: 18px; font-weight: 800; margin-top: 6px; color: #fff;"></div>
-              <div id="vt-code" style="font-size: 15px; font-weight: 700; color: #38bdf8; margin-top: 4px;"></div>
-              <img
-                id="vt-qr"
-                crossorigin="anonymous"
-                alt="QR Code Biglietto"
-                style="width: 190px; height: 190px; background: #fff; padding: 8px; border-radius: 8px; margin: 12px auto; display: block;"
-              />
-              <button
-                type="button"
-                id="btn-download-ticket"
-                class="btn-save"
-                style="width: 100%; padding: 11px; font-size: 14px; background: #0284c7; color: #fff;"
-              >
-                Scarica Biglietto (PNG)
-              </button>
-            </div>
-          </article>
-        </div>
-      </section>
-
+      <!-- CARTELLA RISERVATA 2: GESTIONE BIGLIETTI & QR (Solo Admin, caricata da Firebase) -->
       <button
         type="button"
         id="btn-nav-admin-biglietti"
-        class="home-nav-btn admin-only"
-        data-admin-only="true"
+        class="home-nav-btn admin-only admin-section-btn"
         data-target="panel-admin-biglietti"
         aria-expanded="false"
-        aria-controls="panel-admin-biglietti"
       >
-        <span>Controllo Biglietti & QR (Admin)</span>
+        <span>Gestione Admin Biglietti & QR (Solo Admin)</span>
         <span class="home-nav-indicator" aria-hidden="true">▸</span>
       </button>
 
-      <section id="panel-admin-biglietti" class="nav-panel hidden admin-only" data-admin-only="true" aria-label="Controllo Biglietti Admin">
+      <section id="panel-admin-biglietti" class="nav-panel hidden admin-only">
         <div class="panel-header-bar">
-          <h2>Controllo Biglietti & QR (Admin)</h2>
+          <h2>Controllo Biglietti & Lettore QR Ingresso</h2>
         </div>
         <div class="rules-content">
           <article class="rule-card">
-            <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;">
-              <div id="admin-tickets-stats" style="font-size: 13px; color: #38bdf8; font-weight: 700;">
-                Caricamento biglietti...
-              </div>
-              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                <input
-                  type="search"
-                  id="admin-ticket-search"
-                  placeholder="Cerca nome, email o TCK-..."
-                  style="padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.3); background: rgba(17,24,39,0.85); color: #fff; font-size: 14px;"
-                />
+            <h3>Scanner Fotocamera QR</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <button type="button" id="btn-start-qr" class="btn-save" style="background:#22c55e;color:#052e16;">Apri Fotocamera QR</button>
+              <button type="button" id="btn-stop-qr" class="btn-save hidden" style="background:#ef4444;color:#fff;">Chiudi Fotocamera</button>
+            </div>
+            <div id="qr-scan-status" style="font-size:13px;color:#38bdf8;font-weight:700;">Fotocamera spenta.</div>
+            <div id="qr-reader-box" class="hidden" style="max-width:360px;margin:10px auto;">
+              <div id="qr-reader"></div>
+            </div>
+          </article>
+
+          <article class="rule-card">
+            <h3>Inserimento Manuale Biglietto</h3>
+            <form id="admin-add-ticket-form" style="display:flex;flex-wrap:wrap;gap:8px;">
+              <input type="text" id="admin-buyer-name" required placeholder="Nome e Cognome" style="padding:8px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;flex:1;" />
+              <input type="email" id="admin-buyer-email" placeholder="Email" style="padding:8px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;flex:1;" />
+              <input type="text" id="admin-buyer-note" placeholder="Note / Pagato" style="padding:8px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;flex:1;" />
+              <button type="submit" id="btn-admin-save-ticket" class="btn-save">Aggiungi</button>
+            </form>
+            <div id="admin-form-status" style="font-size:13px;color:#22c55e;margin-top:6px;"></div>
+          </article>
+
+          <article class="rule-card">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+              <div id="admin-tickets-stats" style="font-size:13px;color:#38bdf8;font-weight:700;">Caricamento...</div>
+              <div style="display:flex;gap:8px;">
+                <input type="search" id="admin-ticket-search" placeholder="Cerca nome o TCK-..." style="padding:8px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;" />
                 <button type="button" id="btn-refresh-tickets" class="btn-save">Aggiorna</button>
               </div>
             </div>
-
-            <div style="width: 100%; overflow-x: auto; margin-top: 14px;">
-              <table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 560px;">
+            <div style="width:100%;overflow-x:auto;margin-top:12px;">
+              <table style="width:100%;border-collapse:collapse;font-size:14px;min-width:520px;">
                 <thead>
                   <tr>
-                    <th style="padding: 8px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.2);">Nominativo</th>
-                    <th style="padding: 8px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.2);">Codice</th>
-                    <th style="padding: 8px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.2);">QR</th>
-                    <th style="padding: 8px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.2);">Stato</th>
-                    <th style="padding: 8px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.2);">Ingresso</th>
+                    <th style="padding:8px;text-align:left;border-bottom:1px solid #334155;">Nominativo</th>
+                    <th style="padding:8px;text-align:left;border-bottom:1px solid #334155;">Codice</th>
+                    <th style="padding:8px;text-align:left;border-bottom:1px solid #334155;">QR</th>
+                    <th style="padding:8px;text-align:left;border-bottom:1px solid #334155;">Stato</th>
+                    <th style="padding:8px;text-align:left;border-bottom:1px solid #334155;">Azione</th>
                   </tr>
                 </thead>
                 <tbody id="admin-tickets-tbody"></tbody>
@@ -678,189 +247,160 @@
         </div>
       </section>
 
-      <button
-        type="button"
-        id="btn-open-credits-screen"
-        class="home-nav-btn"
-      >
+      <!-- SEZIONI PUBBLICHE (Sola lettura per utenti, modificabili dai 2 Admin) -->
+      <button type="button" id="btn-nav-regolamento" class="home-nav-btn" data-target="panel-regolamento" aria-expanded="false">
+        <span>Regolamento Torneo</span>
+        <span class="home-nav-indicator" aria-hidden="true">▸</span>
+      </button>
+
+      <section id="panel-regolamento" class="nav-panel hidden">
+        <div class="panel-header-bar">
+          <h2 data-editable-key="reg_title">Regolamento Ufficiale – Torneo EA SPORTS FC 27 PS5 (100 Giocatori)</h2>
+        </div>
+        <div id="rules-content" class="rules-content" data-editable-key="reg_body">
+          <article class="rule-card">
+            <h3>1. Requisiti di partecipazione</h3>
+            <ul>
+              <li>Una <strong>PlayStation 5</strong> e un abbonamento <strong>PS Plus</strong> attivo.</li>
+              <li>Connessione internet (cablata consigliata) e <strong>follow</strong> al canale Twitch <strong>offdutydadsstreaming</strong>.</li>
+              <li>Disponibilità alla fase finale in loco il giorno <strong>[DA DEFINIRE]</strong> presso <strong>Alba Adriatica</strong>.</li>
+            </ul>
+          </article>
+          <article class="rule-card">
+            <h3>2. Iscrizione e Quota</h3>
+            <ul>
+              <li>Pre-iscrizione gratuita; dal 101° iscritto si entra in lista riserve.</li>
+              <li>Quota di <strong>10,00 € entro 24 ore</strong> dalla conferma.</li>
+            </ul>
+          </article>
+          <article class="rule-card">
+            <h3>3. Premi & Note Legali</h3>
+            <ul>
+              <li>Montepremi in denaro per i primi classificati <strong>[ES. 1° POSTO: 500 € / 2° POSTO: 250 €]</strong> + gadget al 3° e 4° posto.</li>
+              <li>Organizzato da <strong>Flavio Barattucci</strong> e <strong>Donato Ciavattella</strong>. Non affiliato a Electronic Arts Inc.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <button type="button" id="btn-nav-iscrizione" class="home-nav-btn" data-target="panel-iscrizione" aria-expanded="false">
+        <span>Scheda di iscrizione</span>
+        <span class="home-nav-indicator" aria-hidden="true">▸</span>
+      </button>
+
+      <section id="panel-iscrizione" class="nav-panel hidden">
+        <div class="panel-header-bar">
+          <h2>Scheda di iscrizione</h2>
+        </div>
+        <div class="rules-content" data-editable-key="iscrizione_body">
+          <article class="rule-card">
+            <h3>Requisiti minimi (18+)</h3>
+            <p>Partecipazione riservata ai maggiorenni con verifica documentale prima della fase finale in loco.</p>
+          </article>
+          <div style="display:flex;justify-content:center;margin-top:16px;">
+            <a href="https://forms.gle/VEfcRLxgLmfXYLPd7" target="_blank" rel="noopener noreferrer" class="btn-save">
+              Compila il modulo di iscrizione
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <a href="struttura-torneo.html" id="btn-nav-struttura-torneo" class="home-nav-btn" style="display:flex;align-items:center;justify-content:space-between;text-decoration:none;">
+        <span>Struttura del torneo</span>
+        <span class="home-nav-indicator" aria-hidden="true">▸</span>
+      </a>
+
+      <button type="button" id="btn-nav-svolgimento" class="home-nav-btn" data-target="panel-svolgimento" aria-expanded="false">
+        <span>Svolgimento del torneo</span>
+        <span class="home-nav-indicator" aria-hidden="true">▸</span>
+      </button>
+
+      <section id="panel-svolgimento" class="nav-panel hidden">
+        <div class="panel-header-bar">
+          <h2>Svolgimento del torneo</h2>
+        </div>
+        <div class="rules-content" data-editable-key="svolgimento_body">
+          <article class="rule-card">
+            <h3>Regole Partite Online</h3>
+            <ul>
+              <li>Tolleranza massima <strong>10 minuti</strong> (oltre: sconfitta a tavolino 3-0).</li>
+              <li>Partita unica: vietato rigiocare match già conclusi.</li>
+              <li>Inviare link Twitch all'avvio e screenshot del risultato finale sul canale Discord dedicato.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <button type="button" id="btn-nav-biglietti" class="home-nav-btn" data-target="panel-biglietti" aria-expanded="false">
+        <span>Acquista i biglietti per vedere la finale</span>
+        <span class="home-nav-indicator" aria-hidden="true">▸</span>
+      </button>
+
+      <section id="panel-biglietti" class="nav-panel hidden">
+        <div class="panel-header-bar">
+          <h2>Acquista i biglietti per vedere la finale</h2>
+        </div>
+        <div class="rules-content">
+          <article class="rule-card">
+            <h3>Genera il tuo Biglietto Virtuale</h3>
+            <form id="inline-ticket-form" style="display:flex;flex-direction:column;gap:10px;margin-top:12px;">
+              <input type="text" id="ticket-buyer-name" required placeholder="Nome e Cognome" style="padding:10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;" />
+              <input type="email" id="ticket-buyer-email" required placeholder="Email" style="padding:10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;" />
+              <button type="submit" id="btn-generate-ticket" class="btn-save" style="padding:12px;">Genera Biglietto e QR Code</button>
+            </form>
+            <div id="ticket-status-msg" style="margin-top:10px;font-size:13px;color:#38bdf8;"></div>
+            <div id="virtual-ticket-card" class="hidden" style="margin-top:16px;padding:16px;border-radius:10px;background:#051022;border:2px solid #22c55e;text-align:center;">
+              <div style="font-size:12px;color:#22c55e;font-weight:800;">BIGLIETTO UFFICIALE · TORNEO FC 27</div>
+              <div id="vt-name" style="font-size:18px;font-weight:800;margin-top:6px;color:#fff;"></div>
+              <div id="vt-code" style="font-size:15px;font-weight:700;color:#38bdf8;margin-top:4px;"></div>
+              <img id="vt-qr" crossorigin="anonymous" alt="QR Code Biglietto" style="width:190px;height:190px;background:#fff;padding:8px;border-radius:8px;margin:12px auto;display:block;" />
+              <button type="button" id="btn-download-ticket" class="btn-save" style="width:100%;padding:11px;background:#0284c7;color:#fff;">
+                Scarica Biglietto (PNG)
+              </button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <button type="button" id="btn-open-credits-screen" class="home-nav-btn">
         <span>Crediti & Social</span>
         <span class="home-nav-indicator" aria-hidden="true">▸</span>
       </button>
     </nav>
   </header>
 
-  <div
-    id="credits-fullscreen-screen"
-    class="credits-fullscreen hidden"
-    role="dialog"
-    aria-modal="true"
-    aria-label="Crediti e Social"
-  >
+  <div id="credits-fullscreen-screen" class="credits-fullscreen hidden" role="dialog" aria-modal="true">
     <div class="credits-topbar">
-      <span class="credits-badge">CREDITI · TORNEO EA SPORTS FC 27</span>
-      <button type="button" id="btn-close-credits-screen" class="credits-close-btn">
-        Chiudi ✕
-      </button>
+      <span style="color:#38bdf8;font-weight:900;">CREDITI · TORNEO FC 27</span>
+      <button type="button" id="btn-close-credits-screen" class="credits-close-btn">Chiudi ✕</button>
     </div>
-
-    <div class="credits-content">
-      <p class="credits-note">
-        Grazie di cuore a tutti i partecipanti per aver reso vivo questo torneo! Ogni fase —
-        dall'organizzazione del format allo sviluppo del sito e dell'app — è stata progettata e
-        realizzata direttamente da noi: siamo una piccola realtà indipendente, quindi perdonateci se
-        qualcosa non è ancora perfetto al 100%. Per qualsiasi dubbio o imprevisto potete scriverci
-        nell'apposita sezione del nostro canale Discord ufficiale e faremo il possibile per darvi una
-        mano. Grazie ancora per il supporto!<br />
-        <strong>Flavio & Donato</strong>
-      </p>
-
-      <h2 class="credits-heading">Team & Canale Ufficiale</h2>
-
+    <div class="credits-content" data-editable-key="credits_body">
       <div class="credits-card">
-        <div class="credits-role">Creazione Torneo · Sito · App (1/2)</div>
-        <div class="credits-name">Flavio Barattucci</div>
-        <div class="credits-links">
-          <a href="https://www.twitch.tv/" target="_blank" rel="noopener noreferrer" class="credits-link-btn">Twitch ↗</a>
-          <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" class="credits-link-btn">Instagram ↗</a>
-          <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" class="credits-link-btn">TikTok ↗</a>
-        </div>
-      </div>
-
-      <div class="credits-card">
-        <div class="credits-role">Creazione Torneo · Sito · App (2/2)</div>
-        <div class="credits-name">Donato Ciavattella</div>
-        <div class="credits-links">
-          <a href="https://www.twitch.tv/" target="_blank" rel="noopener noreferrer" class="credits-link-btn">Twitch ↗</a>
-          <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" class="credits-link-btn">Instagram ↗</a>
-          <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" class="credits-link-btn">TikTok ↗</a>
-        </div>
-      </div>
-
-      <div class="credits-card is-twitch">
-        <div class="credits-role">Account Twitch Ufficiale del Canale</div>
-        <div class="credits-name">OFF DUTY DADS (@offdutydadsstreaming)</div>
-        <div class="credits-links">
-          <a href="https://www.twitch.tv/offdutydadsstreaming" target="_blank" rel="noopener noreferrer" class="credits-link-btn">Apri Canale Twitch ↗</a>
-          <a href="https://www.tiktok.com/@offdutydadstreaming" target="_blank" rel="noopener noreferrer" class="credits-link-btn">TikTok Ufficiale ↗</a>
-        </div>
+        <div style="color:#38bdf8;font-size:0.75rem;font-weight:800;">CREAZIONE TORNEO · SITO · APP</div>
+        <div style="font-size:1rem;font-weight:800;">Flavio Barattucci & Donato Ciavattella</div>
+        <a href="https://www.twitch.tv/offdutydadsstreaming" target="_blank" rel="noopener noreferrer" class="credits-link-btn">Twitch Ufficiale ↗</a>
+        <a href="https://www.tiktok.com/@offdutydadstreaming" target="_blank" rel="noopener noreferrer" class="credits-link-btn">TikTok Ufficiale ↗</a>
       </div>
     </div>
   </div>
 
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="auth-admin.js"></script>
   <script src="app.js"></script>
   <script>
     (() => {
       const btnOpen = document.getElementById("btn-open-credits-screen");
       const btnClose = document.getElementById("btn-close-credits-screen");
       const screenEl = document.getElementById("credits-fullscreen-screen");
-      if (!btnOpen || !btnClose || !screenEl) return;
-
-      const contentEl = screenEl.querySelector(".credits-content");
-
-      function openCreditsScreen(e) {
-        if (e) e.preventDefault();
-        if (contentEl) contentEl.scrollTop = 0;
-        screenEl.classList.remove("hidden");
-        document.body.classList.add("credits-lock-scroll");
+      if (btnOpen && btnClose && screenEl) {
+        btnOpen.addEventListener("click", () => screenEl.classList.remove("hidden"));
+        btnClose.addEventListener("click", () => screenEl.classList.add("hidden"));
       }
-
-      function closeCreditsScreen(e) {
-        if (e) e.preventDefault();
-        screenEl.classList.add("hidden");
-        document.body.classList.remove("credits-lock-scroll");
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));
       }
-
-      btnOpen.addEventListener("click", openCreditsScreen);
-      btnClose.addEventListener("click", closeCreditsScreen);
-
-      screenEl.addEventListener("touchmove", (e) => {
-        if (screenEl.classList.contains("hidden")) return;
-        if (!contentEl || !contentEl.contains(e.target)) {
-          e.preventDefault();
-        }
-      }, { passive: false });
-
-      document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && !screenEl.classList.contains("hidden")) {
-          closeCreditsScreen();
-        }
-      });
     })();
-  </script>
-
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script>
-    (() => {
-      const firebaseConfig = {
-        apiKey: "AIzaSyCC3LKplppOu2Ceig6oNzeGPgYbYQk1uzg",
-        authDomain: "torneo-fifa-27.firebaseapp.com",
-        databaseURL: "https://torneo-fifa-27-default-rtdb.europe-west1.firebasedatabase.app",
-        projectId: "torneo-fifa-27",
-        storageBucket: "torneo-fifa-27.firebasestorage.app",
-        messagingSenderId: "325810974810",
-        appId: "1:325810974810:web:6e2cc03779eb609c276863"
-      };
-
-      const ALLOWED_ADMIN_EMAILS = [
-        "flavio.university7@gmail.com"
-      ].map((e) => e.trim().toLowerCase());
-
-      if (!firebase.apps.length) {
-        firebase.initializeApp(firebaseConfig);
-      }
-      const auth = firebase.auth();
-
-      function stripIndexAdminButtons() {
-        document.querySelectorAll(
-          "#btn-admin-dati-sensibili, #btn-admin-gestione-biglietti, #torneo-admin-pages-links, [href*='dati-sensibili'], [href*='gestione_admin_biglietti']"
-        ).forEach((el) => el.remove());
-      }
-
-      stripIndexAdminButtons();
-      new MutationObserver(stripIndexAdminButtons).observe(document.body, {
-        childList: true,
-        subtree: true
-      });
-
-      function applyAdminState(user) {
-        stripIndexAdminButtons();
-        const isAdmin = Boolean(
-          user &&
-          user.email &&
-          ALLOWED_ADMIN_EMAILS.includes(user.email.trim().toLowerCase())
-        );
-
-        document.body.classList.toggle("is-admin-authenticated", isAdmin);
-        window.__isTorneoAdmin = isAdmin;
-        window.__isAdminAuthenticated = isAdmin;
-
-        const adminTicketsBtn = document.getElementById("btn-nav-admin-biglietti");
-        const adminTicketsPanel = document.getElementById("panel-admin-biglietti");
-        if (adminTicketsBtn) {
-          adminTicketsBtn.style.setProperty("display", isAdmin ? "flex" : "none", "important");
-          if (!isAdmin) adminTicketsBtn.setAttribute("aria-expanded", "false");
-        }
-        if (adminTicketsPanel && !isAdmin) {
-          adminTicketsPanel.classList.add("hidden");
-          adminTicketsPanel.style.setProperty("display", "none", "important");
-        }
-
-        window.dispatchEvent(new CustomEvent("torneo-admin-auth-change", {
-          detail: { isAdmin, email: isAdmin ? user.email : "" }
-        }));
-      }
-
-      auth.onAuthStateChanged((user) => {
-        applyAdminState(user);
-      });
-    })();
-
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./service-worker.js").catch(() => {});
-      });
-    }
   </script>
 </body>
 </html>

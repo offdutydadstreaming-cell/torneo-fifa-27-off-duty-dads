@@ -1,0 +1,137 @@
+(() => {
+  const firebaseConfig = {
+    apiKey: "AIzaSyCC3LKplppOu2Ceig6oNzeGPgYbYQk1uzg",
+    authDomain: "torneo-fifa-27.firebaseapp.com",
+    databaseURL: "https://torneo-fifa-27-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "torneo-fifa-27",
+    storageBucket: "torneo-fifa-27.firebasestorage.app",
+    messagingSenderId: "325810974810",
+    appId: "1:325810974810:web:6e2cc03779eb609c276863"
+  };
+
+  const ALLOWED_ADMIN_EMAILS = [
+    "flavio.university7@gmail.com",
+    "xmizuma@gmail.com"
+  ].map((e) => e.trim().toLowerCase());
+
+  if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+  }
+  const auth = firebase.auth();
+
+  function injectSecretLoginModal() {
+    if (document.getElementById("secret-admin-modal")) return;
+    const modal = document.createElement("div");
+    modal.id = "secret-admin-modal";
+    modal.style.cssText =
+      "display:none;position:fixed;inset:0;z-index:9999999;background:rgba(5,13,28,0.92);align-items:center;justify-content:center;padding:16px;";
+    modal.innerHTML = `
+      <div style="width:100%;max-width:380px;background:#0f172a;border:1px solid #38bdf8;border-radius:12px;padding:20px;color:#fff;font-family:system-ui,sans-serif;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <strong style="color:#38bdf8;font-size:15px;">Accesso Riservato Staff</strong>
+          <button type="button" id="secret-modal-close" style="background:none;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">✕</button>
+        </div>
+        <form id="secret-login-form" style="display:flex;flex-direction:column;gap:10px;">
+          <input type="email" id="secret-email" required placeholder="Email Admin" autocomplete="username"
+            style="padding:10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:14px;" />
+          <input type="password" id="secret-pass" required placeholder="Password" autocomplete="current-password"
+            style="padding:10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:14px;" />
+          <button type="submit" id="secret-submit"
+            style="padding:10px;border-radius:8px;border:none;background:#0284c7;color:#fff;font-weight:700;cursor:pointer;">
+            Entra
+          </button>
+        </form>
+        <div id="secret-login-msg" style="margin-top:8px;font-size:13px;color:#f87171;"></div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
+    document.getElementById("secret-modal-close").addEventListener("click", () => {
+      modal.style.display = "none";
+    });
+
+    document.getElementById("secret-login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("secret-email").value.trim();
+      const pass = document.getElementById("secret-pass").value;
+      const msgEl = document.getElementById("secret-login-msg");
+      const btn = document.getElementById("secret-submit");
+
+      msgEl.textContent = "";
+      btn.disabled = true;
+      try {
+        const cred = await auth.signInWithEmailAndPassword(email, pass);
+        const userEmail = (cred.user.email || "").trim().toLowerCase();
+        if (!ALLOWED_ADMIN_EMAILS.includes(userEmail)) {
+          await auth.signOut();
+          msgEl.textContent = "Account non autorizzato.";
+        } else {
+          document.getElementById("secret-pass").value = "";
+          modal.style.display = "none";
+        }
+      } catch (err) {
+        msgEl.textContent = "Credenziali non valide o errore di rete.";
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  }
+
+  function setupLogoTrigger() {
+    const logo = document.getElementById("channel-logo") || document.querySelector(".channel-brand");
+    if (!logo) return;
+    let tapCount = 0;
+    let tapTimer = null;
+
+    logo.addEventListener("click", () => {
+      tapCount++;
+      clearTimeout(tapTimer);
+      if (tapCount >= 5) {
+        tapCount = 0;
+        if (window.__isTorneoAdmin) {
+          if (confirm("Sei già loggato come Admin. Vuoi uscire dalla modalità Admin?")) {
+            auth.signOut();
+          }
+        } else {
+          injectSecretLoginModal();
+          document.getElementById("secret-admin-modal").style.display = "flex";
+        }
+      } else {
+        tapTimer = setTimeout(() => {
+          tapCount = 0;
+        }, 2500);
+      }
+    });
+  }
+
+  function applyAdminState(user) {
+    const email = user && user.email ? user.email.trim().toLowerCase() : "";
+    const isAdmin = Boolean(user && ALLOWED_ADMIN_EMAILS.includes(email));
+
+    document.body.classList.toggle("is-admin-authenticated", isAdmin);
+    window.__isTorneoAdmin = isAdmin;
+    window.__isAdminAuthenticated = isAdmin;
+
+    window.getAdminAuthToken = async () => {
+      if (!auth.currentUser) return "";
+      return await auth.currentUser.getIdToken();
+    };
+
+    window.dispatchEvent(
+      new CustomEvent("torneo-admin-auth-change", {
+        detail: { isAdmin, email: isAdmin ? email : "" }
+      })
+    );
+  }
+
+  document.addEventListener("DOMContentLoaded", setupLogoTrigger);
+  auth.onAuthStateChanged(async (user) => {
+    const email = user && user.email ? user.email.trim().toLowerCase() : "";
+    if (user && !ALLOWED_ADMIN_EMAILS.includes(email)) {
+      await auth.signOut();
+      applyAdminState(null);
+      return;
+    }
+    applyAdminState(user);
+  });
+})();
