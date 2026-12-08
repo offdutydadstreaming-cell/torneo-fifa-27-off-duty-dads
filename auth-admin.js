@@ -92,24 +92,39 @@
     });
   }
 
-  // 1. Trigger Touch/Click: 5 tap/clic rapidi sul logo
+  // 1. Trigger Touch/Click: 7 tap/clic rapidi sul logo entro 2,5 secondi totali
   function setupLogoTrigger() {
     const logo = document.getElementById("channel-logo") || document.querySelector(".channel-brand");
     if (!logo) return;
+
+    const REQUIRED_TAPS = 7;
+    const WINDOW_MS = 2500;
     let tapCount = 0;
+    let firstTapTime = 0;
     let tapTimer = null;
 
     logo.addEventListener("click", () => {
       if (window.__isTorneoAdmin) return;
-      tapCount++;
-      clearTimeout(tapTimer);
-      if (tapCount >= 5) {
-        tapCount = 0;
-        openLoginModal();
-      } else {
+      const now = Date.now();
+
+      // Al primo tap (o se sono già passati più di 2,5s dal primo tap) avvia la finestra fissa
+      if (tapCount === 0 || now - firstTapTime > WINDOW_MS) {
+        tapCount = 1;
+        firstTapTime = now;
+        clearTimeout(tapTimer);
         tapTimer = setTimeout(() => {
           tapCount = 0;
-        }, 2500);
+          firstTapTime = 0;
+        }, WINDOW_MS);
+        return;
+      }
+
+      tapCount++;
+      if (tapCount >= REQUIRED_TAPS) {
+        tapCount = 0;
+        firstTapTime = 0;
+        clearTimeout(tapTimer);
+        openLoginModal();
       }
     });
   }

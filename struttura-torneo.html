@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Struttura del torneo · TORNEO EA SPORTS FC 27</title>
+  <title>Struttura e svolgimento del torneo · TORNEO EA SPORTS FC 27</title>
   <meta name="theme-color" content="#111827" />
   <link rel="stylesheet" href="style.css" />
   <style>
@@ -466,7 +466,7 @@
       height: 100%;
     }
 
-.ottavi-trophy-wrap {
+    .ottavi-trophy-wrap {
       display: flex;
       align-items: center;
       justify-content: center;
@@ -744,8 +744,8 @@
       </a>
     </nav>
 
-    <section class="page-box" aria-label="Struttura del torneo">
-      <!-- 1. Struttura del torneo -->
+    <section class="page-box" aria-label="Struttura e svolgimento del torneo">
+      <!-- 1. Struttura e svolgimento del torneo -->
       <button
         type="button"
         id="btn-nav-struttura-torneo-box"
@@ -754,17 +754,16 @@
         aria-expanded="false"
         aria-controls="panel-struttura-torneo-box"
       >
-        <span>Struttura del torneo</span>
+        <span>Struttura e svolgimento del torneo</span>
         <span class="home-nav-indicator" aria-hidden="true">▸</span>
       </button>
 
-      <section id="panel-struttura-torneo-box" class="nav-panel hidden" aria-label="Dettagli struttura del torneo">
+      <section id="panel-struttura-torneo-box" class="nav-panel hidden" aria-label="Dettagli struttura e svolgimento del torneo">
         <div class="gironi-panel-body" data-editable-key="struttura_intro_body">
           <article class="rule-card">
-            <h3>4. Struttura del torneo</h3>
-            <p>Il percorso si sviluppa in cinque fasi:</p>
+            <h3>Le 5 Fasi del Torneo (100 Giocatori)</h3>
             <ul>
-              <li><strong>Fase a gironi (Online):</strong> 25 gironi composti da 4 giocatori ciascuno, con partite di sola andata. Accedono alla fase successiva i <strong>primi 2 di ogni girone</strong> (50 qualificati). In caso di parità di punti valgono nell'ordine:
+              <li><strong>1. Fase a Gironi (Online):</strong> 25 gironi da 4 giocatori con partite di sola andata. Passano i <strong>primi 2 di ogni girone</strong> (50 qualificati). In caso di parità di punti valgono nell'ordine:
                 <ol class="rule-sublist">
                   <li>Scontri diretti</li>
                   <li>Differenza reti generale</li>
@@ -772,10 +771,20 @@
                   <li>Spareggio secco</li>
                 </ol>
               </li>
-              <li><strong>Turno incrociato (Online):</strong> 25 sfide a eliminazione diretta, da cui escono <strong>25 qualificati</strong>.</li>
-              <li><strong>Spareggi (Online):</strong> i <strong>7 migliori vincitori</strong> del turno precedente (in base a differenza reti e gol fatti) volano direttamente agli ottavi. I restanti <strong>18 giocatori</strong> disputano 9 partite a eliminazione diretta, per un totale di <strong>16 qualificati</strong> agli ottavi.</li>
-              <li><strong>Ottavi di finale (Online):</strong> 16 giocatori in campo in 8 sfide a eliminazione diretta, da cui si ricavano gli <strong>8 finalisti</strong>.</li>
-              <li><strong>Fase Finale in Loco:</strong> gli 8 finalisti si affrontano dal vivo in 8 partite totali: 4 Quarti di finale, 2 Semifinali, la finale per il 3°/4° posto e la Finalissima.</li>
+              <li><strong>2. Turno Incrociato (Online):</strong> 25 sfide a eliminazione diretta tra i 1° e i 2° classificati (incrocio a spirale: 1° Girone 1 vs 2° Girone 2, ecc.), da cui escono <strong>25 qualificati</strong>.</li>
+              <li><strong>3. Spareggi (Online):</strong> i <strong>7 migliori vincitori</strong> (in base a piazzamento nel girone, differenza reti e minor numero di gol subiti) volano direttamente agli Ottavi. I restanti <strong>18 giocatori</strong> disputano 9 sfide a eliminazione diretta per completare il quadro dei <strong>16 qualificati</strong>.</li>
+              <li><strong>4. Ottavi di Finale (Online):</strong> 16 giocatori in 8 sfide secche a eliminazione diretta per determinare gli <strong>8 finalisti</strong>.</li>
+              <li><strong>5. Fase Finale in Loco (Alba Adriatica):</strong> gli 8 finalisti si sfidano dal vivo con <strong>Format Ibrido</strong>: Quarti di finale, Semifinali e Finale 3°/4° posto in <strong>partita secca</strong>; Finalissima 1°/2° posto al <strong>meglio delle 3 partite (Best of 3)</strong>. I qualificati devono confermare la presenza entro 48 ore dalla fine degli Ottavi, pena ripescaggio automatico.</li>
+            </ul>
+          </article>
+
+          <article class="rule-card" style="margin-top: 12px;">
+            <h3>Svolgimento e Regole delle Partite Online</h3>
+            <ul>
+              <li><strong>Impostazioni match:</strong> modalità <em>Amichevoli Online</em> con squadre standard (rose aggiornate), <strong>6 minuti per tempo</strong>. Nelle fasi a eliminazione diretta, in caso di parità al 90° si disputano tempi supplementari ed eventuali calci di rigore.</li>
+              <li><strong>Tolleranza ritardo:</strong> massimo <strong>10 minuti</strong> rispetto all'orario concordato (oltre scatta la sconfitta a tavolino <strong>3-0</strong>).</li>
+              <li><strong>Partita unica:</strong> è severamente vietato rigiocare match già conclusi.</li>
+              <li><strong>Conferma risultato:</strong> inviare lo <strong>screenshot della schermata finale</strong> sul canale Discord dedicato entro <strong>15 minuti</strong> dalla fine della gara (eventuale link diretta Twitch facoltativo).</li>
             </ul>
           </article>
         </div>
@@ -921,7 +930,7 @@
           <div id="ottavi-rotator" class="ottavi-rotator">
             <div class="ottavi-topbar">
               <div class="ottavi-topbar-left">
-                <span class="ottavi-stage-title">Ottavi di Finale · 8 SX vs 8 DX</span>
+                <span class="ottavi-stage-title">Ottavi di Finale</span>
                 <button type="button" id="ottavi-zoom-out" class="ottavi-zoom-btn" aria-label="Riduci zoom">-</button>
                 <button type="button" id="ottavi-zoom-in" class="ottavi-zoom-btn" aria-label="Aumenta zoom">+</button>
               </div>
@@ -959,7 +968,7 @@
     <canvas id="campione-fx-canvas" class="campione-fx-canvas" aria-hidden="true"></canvas>
 
     <div class="campione-topbar">
-      <span class="campione-badge">CAMPIONE · TORNEO FIFA 27</span>
+      <span class="campione-badge">CAMPIONE · TORNEO EA SPORTS FC 27</span>
       <button type="button" id="btn-close-campione-screen" class="campione-close-btn">
         Chiudi ✕
       </button>
@@ -1185,7 +1194,7 @@
         const right4 = Array.from({ length: 4 }, (_, i) => ({ key: `R4_${i + 1}`, ph: `Quarto DX ${i + 1}` }));
         const right8 = Array.from({ length: 8 }, (_, i) => ({ key: `R8_${i + 1}`, ph: `Ottavo DX ${i + 1}` }));
 
-const centerBox = document.createElement("div");
+        const centerBox = document.createElement("div");
         centerBox.className = "ottavi-center";
         centerBox.innerHTML = `
           <div class="ottavi-trophy-wrap">
@@ -1372,7 +1381,7 @@ const centerBox = document.createElement("div");
         window.addEventListener("resize", layoutFullscreenBracket);
       }
 
-    // 4. Campione + effetti visivi (Coriandoli + Fuochi d'artificio in loop)
+      // 4. Campione + effetti visivi (Coriandoli + Fuochi d'artificio in loop)
       (() => {
         const btnOpen = document.getElementById("btn-open-campione-screen");
         const btnClose = document.getElementById("btn-close-campione-screen");
@@ -1658,7 +1667,7 @@ const centerBox = document.createElement("div");
           }
         });
 
-fetch(CHAMPION_DB_URL, { cache: "no-store" })
+        fetch(CHAMPION_DB_URL, { cache: "no-store" })
           .then((r) => (r.ok ? r.json() : null))
           .then((data) => { if (data && data.name) setDisplayName(data.name); })
           .catch(() => {});
