@@ -132,7 +132,18 @@
         <span class="twitch-brand">twitch</span>
       </div>
     </div>
-
+<!-- BANNER INSTALLAZIONE APP SU SCHERMO -->
+<div id="pwa-install-banner" style="display:none; margin: 12px auto 6px; padding: 12px; border-radius: 10px; background: rgba(14, 116, 144, 0.25); border: 1px solid #38bdf8; text-align: center; max-width: 560px;">
+  <div style="font-size: 13px; font-weight: 800; color: #e0f2fe; margin-bottom: 8px;">
+    Scarica l'App sul telefono per averla sempre a schermo intero
+  </div>
+  <button type="button" id="btn-pwa-install" class="btn-save" style="width: 100%; padding: 10px; font-size: 14px; background: #0284c7; color: #fff;">
+    Installa App sul Telefono
+  </button>
+  <div id="ios-install-hint" style="display:none; margin-top: 8px; font-size: 12px; color: #bae6fd; line-height: 1.4;">
+    Su <strong>iPhone/iPad</strong>: tocca l'icona <strong>Condividi</strong> (in basso su Safari) e poi seleziona <strong>"Aggiungi alla schermata Home"</strong>.
+  </div>
+</div>
     <nav class="home-nav-stack" aria-label="Sezioni del torneo">
       <!-- CARTELLA RISERVATA 1: DATI SENSIBILI (Solo Admin, caricata da Firebase) -->
       <button
@@ -402,5 +413,48 @@
       }
     })();
   </script>
+  <script>
+  (() => {
+    const banner = document.getElementById("pwa-install-banner");
+    const installBtn = document.getElementById("btn-pwa-install");
+    const iosHint = document.getElementById("ios-install-hint");
+    if (!banner || !installBtn) return;
+
+    // Controlla se l'app è già aperta come app installata (a schermo intero)
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    if (isStandalone) return; // Se è già installata, nasconde il banner
+
+    // Rileva iOS (iPhone / iPad)
+    const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+    if (isIos) {
+      banner.style.display = "block";
+      installBtn.style.display = "none";
+      if (iosHint) iosHint.style.display = "block";
+      return;
+    }
+
+    // Rileva Android / Desktop Chrome / Edge
+    let deferredPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      banner.style.display = "block";
+    });
+
+    installBtn.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === "accepted") {
+        banner.style.display = "none";
+      }
+      deferredPrompt = null;
+    });
+
+    window.addEventListener("appinstalled", () => {
+      banner.style.display = "none";
+    });
+  })();
+</script>
 </body>
 </html>
