@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>TORNEO EA SPORTS FC 27 · OFF DUTY DADS</title>
+  <meta name="theme-color" content="#061226" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="OFF DUTY DADS" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-512.png" />
+  <link rel="icon" type="image/png" href="./icon-512.png" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://unpkg.com/html5-qrcode"></script>
+</head>
+<body id="top">
+  <!-- Sfondo animato identico all'Hub -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+  </div>
+
+  <!-- Toast notifiche -->
+  <div id="app-toast" class="toast" role="status" aria-live="polite"></div>
+
+  <header class="top-bar">
+    <!-- Barra strumenti visibile SOLO ai 2 Admin autenticati -->
+    <div id="admin-toolbar" class="admin-edit-toolbar admin-only">
+      <div class="admin-edit-inner">
+        <span><strong>Admin · Torneo FC 27</strong></span>
+        <div class="admin-edit-actions">
+          <button type="button" id="btn-toggle-home-edit" style="background:#38bdf8;color:#082f49;">Modifica Testi: OFF</button>
+          <button type="button" id="btn-save-home-texts" class="hidden" style="background:#22c55e;color:#052e16;">Salva Testi</button>
+          <button type="button" id="btn-admin-logout-bar" style="background:#ef4444;color:#fff;">Esci</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="top-bar-inner">
+      <!-- Trigger Admin: 7 tap entro 2,5s sul logo -->
+      <div class="brand-left channel-brand" aria-label="OFF DUTY DADS">
+        <img
+          id="channel-logo"
+          src="./OFF%20DUTY%20DADS%20LOGO.png"
+          alt="Logo OFF DUTY DADS"
+          class="brand-logo"
+          onerror="if (!this.dataset.triedJpg) { this.dataset.triedJpg = '1'; this.src = './OFF%20DUTY%20DADS%20LOGO.jpg'; } else { this.style.display = 'none'; }"
+        />
+        <div class="brand-text">
+          <span class="brand-name">OFF DUTY DADS</span>
+          <span class="brand-sub">Torneo FC 27</span>
+        </div>
+      </div>
+
+      <div class="top-right-actions">
+        <a href="index.html" class="back-hub-pill">← Hub</a>
+        <a
+          href="https://www.twitch.tv/offdutydadsstreaming"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="twitch-live-pill"
+        >
+          <span class="live-dot" aria-hidden="true"></span>
+          <span>Twitch</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <!-- HERO SCHEDA TORNEO -->
+    <section class="hero-card" aria-label="Intestazione Torneo">
+      <div class="hero-kicker">🟢 Evento Ufficiale · PS5</div>
+      <h1 class="hero-title" data-editable-key="main_title">TORNEO EA SPORTS <span>FC 27</span></h1>
+      <p class="hero-desc">
+        100 giocatori in sfida online fino agli Ottavi e fase finale dal vivo ad <strong>Alba Adriatica</strong>. Consulta il regolamento, iscriviti gratuitamente o segui i 25 gironi live.
+      </p>
+      <div class="hero-chips">
+        <span class="hero-chip">🎮 PlayStation 5</span>
+        <span class="hero-chip">🎟️ Iscrizione Gratuita</span>
+        <span class="hero-chip">👥 100 Giocatori</span>
+      </div>
+      <div class="quick-actions-row">
+        <a href="struttura-torneo.html" class="quick-action-btn btn-install">
+          <span aria-hidden="true">📊</span>
+          <span>Gironi &amp; Tabellone</span>
+        </a>
+        <a
+          href="./regolamento-ufficiale.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+          download="Regolamento-Ufficiale-Torneo-FC27.pdf"
+          class="quick-action-btn btn-share"
+        >
+          <span aria-hidden="true">📄</span>
+          <span>Regolamento PDF</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- MENU A FISARMONICA DEL TORNEO -->
+    <nav class="home-nav-stack" aria-label="Sezioni del torneo">
+      <!-- CARTELLA RISERVATA 1: DATI SENSIBILI (Solo Admin) -->
+      <button
+        type="button"
+        id="btn-nav-dati-sensibili"
+        class="home-nav-btn admin-only admin-section-btn"
+        data-target="panel-dati-sensibili"
+        aria-expanded="false"
+      >
+        <span>🔒 Dati sensibili iscritti (Solo Admin)</span>
+        <span class="home-nav-indicator" aria-hidden="true">▸</span>
+      </button>
+
+      <section id="panel-dati-sensibili" class="nav-panel hidden admin-only">
+        <div class="panel-header-bar">
+          <h2>Cartella Dati Sensibili Iscritti</h2>
+        </div>
+        <div class="rules-content">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <input type="search" id="sensibili-search" class="modern-input" placeholder="Cerca nome, PSN, Twitch, email..." style="flex:1;min-width:180px;" />
+            <button type="button" id="btn-reload-sensibili" class="btn-save" style="width:auto;">Aggiorna</button>
+          </div>
+          <div id="sensibili-stats" style="font-size:13px;color:#38bdf8;font-weight:700;"></div>
+          <div class="folder-scroll-container">
+            <table class="form-sheet">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Timestamp</th>
+                  <th>Nome e Cognome</th>
+                  <th>Data Nascita</th>
+                  <th>18+</th>
+                  <th>ID PSN</th>
+                  <th>Twitch (facoltativo)</th>
+                  <th>Discord</th>
+                  <th>Email</th>
+                  <th>Conferma Presenza</th>
+                </tr>
+              </thead>
+              <tbody id="sensibili-tbody">
+                <tr><td colspan="10">Caricamento dati riservati...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- CARTELLA RISERVATA 2: GESTIONE BIGLIETTI & QR (Solo Admin) -->
+      <button
+        type="button"
+        id="btn-nav-admin-biglietti"
+        class="home-nav-btn admin-only admin-section-btn"
+        data-target="panel-admin-biglietti"
+        aria-expanded="false"
+      >
+        <span>🔒 Gestione Admin Biglietti &amp; QR (Solo Admin)</span>
+        <span class="home-nav-indicator" aria-hidden="true">▸</span>
+      </button>
+
+      <section id="panel-admin-biglietti" class="nav-panel hidden admin-only">
+        <div class="panel-header-bar">
+          <h2>Controllo Biglietti &amp; Lettore QR Ingresso</h2>
+        </div>
+        <div class="rules-content">
+          <article class="rule-card">
+            <h3>Scanner Fotocamera QR</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <button type="button" id="btn-start-qr" class="btn-save" style="width:auto;">Apri Fotocamera QR</button>
+              <button type="button" id="btn-stop-qr" class="btn-save hidden" style="width:auto;background:#ef4444;color:#fff;">Chiudi Fotocamera</button>
+            </div>
+            <div id="qr-scan-status" style="font-size:13px;color:#38bdf8;font-weight:700;">Fotocamera spenta.</div>
+            <div id="qr-reader-box" class="hidden" style="max-width:360px;margin:10px auto;">
+              <div id="qr-reader"></div>
+            </div>
+          </article>
+
+          <article class="rule-card">
+            <h3>Inserimento Manuale Biglietto</h3>
+            <form id="admin-add-ticket-form" style="display:flex;flex-direction:column;gap:8px;">
+              <input type="text" id="admin-buyer-name" class="modern-input" required placeholder="Nome e Cognome" />
+              <input type="email" id="admin-buyer-email" class="modern-input" placeholder="Email" />
+              <input type="text" id="admin-buyer-note" class="modern-input" placeholder="Note / Pagato" />
+              <button type="submit" id="btn-admin-save-ticket" class="btn-save">Aggiungi Biglietto</button>
+            </form>
+            <div id="admin-form-status" style="font-size:13px;color:#22c55e;margin-top:6px;font-weight:700;"></div>
+          </article>
+
+          <article class="rule-card">
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div id="admin-tickets-stats" style="font-size:13px;color:#38bdf8;font-weight:700;">Caricamento...</div>
+              <div style="display:flex;gap:8px;">
+                <input type="search" id="admin-ticket-search" class="modern-input" placeholder="Cerca nome o TCK-..." style="flex:1;" />
+                <button type="button" id="btn-refresh-tickets" class="btn-save" style="width:auto;">Aggiorna</button>
+              </div>
+            </div>
+            <div class="folder-scroll-container" style="margin-top:12px;">
+              <table class="form-sheet" style="min-width:520px;">
+                <thead>
+                  <tr>
+                    <th>Nominativo</th>
+                    <th>Codice</th>
+                    <th>QR</th>
+                    <th>Stato</th>
+                    <th>Azione</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-tickets-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 1. REGOLAMENTO TORNEO -->
+      <button type="button" id="btn-nav-regolamento" class="home-nav-btn" data-target="panel-regolamento" aria-expanded="false">
+        <span>📜 Regolamento Torneo</span>
+        <span class="home-nav-indicator" aria-hidden="true">▸</span>
+      </button>
+
+      <section id="panel-regolamento" class="nav-panel hidden">
+        <div class="panel-header-bar">
+          <h2 data-editable-key="reg_title">Regolamento Ufficiale – Torneo EA SPORTS FC 27 PS5 (100 Giocatori)</h2>
+        </div>
+        <div id="rules-content" class="rules-content" data-editable-key="reg_body">
+          <article class="rule-card">
+            <h3>1. Requisiti di partecipazione</h3>
+            <ul>
+              <li>Una <strong>PlayStation 5</strong> e un abbonamento <strong>PS Plus</strong> attivo per le fasi online.</li>
+              <li>Connessione a internet (cablata consigliata) e maggiore età (18+ anni compiuti).</li>
+              <li>Disponibilità a partecipare di persona alla fase finale in loco, prevista il giorno <strong>[DA DEFINIRE]</strong> presso <strong>Alba Adriatica</strong> (spese di trasferta a carico del partecipante).</li>
+              <li>Le dirette e gli aggiornamenti ufficiali vengono trasmessi sui canali <a href="https://www.twitch.tv/offdutydadsstreaming" target="_blank" rel="noopener noreferrer" style="color:#c084fc;font-weight:700;">Twitch</a> e <a href="https://www.tiktok.com/@offdutydadstreaming" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;font-weight:700;">TikTok</a> di <strong>OFF DUTY DADS</strong>.</li>
+            </ul>
+          </article>
+          <article class="rule-card">
+            <h3>2. Iscrizione gratuita (100 posti)</h3>
+            <ul>
+              <li>La <strong>partecipazione al torneo è totalmente gratuita</strong> (nessuna quota di iscrizione richiesta).</li>
+              <li>I <strong>100 posti disponibili</strong> vengono assegnati in base all'ordine cronologico di arrivo del modulo ufficiale (timestamp). Dal <strong>101° iscritto</strong> si entra nella <strong>lista riserve</strong>.</li>
+              <li>I giocatori rientranti nei primi 100 dovranno confermare la propria presenza entro 24 ore dalla notifica dello staff per non cedere il posto alle riserve.</li>
+            </ul>
+          </article>
+          <article class="rule-card">
+            <h3>3. Premi e Note Legali (D.P.R. 430/2001)</h3>
+            <ul>
+              <li>È previsto un montepremi in <strong>Buoni Acquisto / Gift Card</strong> (non convertibili in denaro) del valore complessivo di <strong>500,00 €</strong> (1° posto: 350 € · 2° posto: 150 €), oltre a gadget commemorativi per 3° e 4° classificato.</li>
+              <li>Il concorso a premio è promosso da <strong>[RAGIONE SOCIALE SRLS – P.IVA – SEDE LEGALE]</strong> ed ideato da <strong>Flavio Barattucci</strong> e <strong>Donato Ciavattella</strong>. Non affiliato, sponsorizzato o approvato da Electronic Arts Inc.</li>
+            </ul>
+          </article>
+        </div>
+        <div style="padding:0 14px 16px;">
+          <a
+            href="./regolamento-ufficiale.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            download="Regolamento-Ufficiale-Torneo-FC27.pdf"
+            class="event-cta cta-primary"
+          >
+            📄 Scarica il Regolamento Ufficiale Completo (PDF)
+          </a>
+        </div>
+      </section>
+
+      <!-- 2. SCHEDA DI ISCRIZIONE -->
+      <button type="button" id="btn-nav-iscrizione" class="home-nav-btn" data-target="panel-iscrizione" aria-expanded="false">
+        <span>📝 Scheda di iscrizione (Gratuita)</span>
+        <span class="home-nav-indicator" aria-hidden="true">▸</span>
+      </button>
+
+      <section id="panel-iscrizione" class="nav-panel hidden">
+        <div class="panel-header-bar">
+          <h2>Scheda di iscrizione gratuita</h2>
+        </div>
+        <div class="rules-content" data-editable-key="iscrizione_body">
+          <article class="rule-card">
+            <h3>Requisiti minimi obbligatori (18+)</h3>
+            <ul>
+              <li><strong>Iscrizione 100% gratuita:</strong> non è richiesto alcun pagamento per iscriversi e giocare.</li>
+              <li><strong>Maggiore età (18+):</strong> partecipazione riservata esclusivamente ai maggiorenni con verifica del documento d'identità prima della fase finale ad Alba Adriatica e della consegna dei premi.</li>
+              <li><strong>Dati richiesti nel modulo:</strong> Nome e Cognome, Data di nascita, ID PSN, contatto Discord ed email per le comunicazioni ufficiali.</li>
+              <li><strong>Presa visione obbligatoria:</strong> prima di inviare la domanda, consulta il <a href="./regolamento-ufficiale.pdf" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;font-weight:700;text-decoration:underline;">Regolamento Ufficiale Completo (PDF)</a>.</li>
+            </ul>
+          </article>
+          <a href="https://forms.gle/VEfcRLxgLmfXYLPd7" target="_blank" rel="noopener noreferrer" class="event-cta cta-primary">
+            Compila il modulo di iscrizione gratuita ↗
+          </a>
+        </div>
+      </section>
+
+      <!-- 3. STRUTTURA DEL TORNEO -->
+      <a href="struttura-torneo.html" id="btn-nav-struttura-torneo" class="home-nav-btn is-highlight">
+        <span>🏆 Struttura del torneo, 25 Gironi &amp; Tabellone</span>
+        <span class="home-nav-indicator" aria-hidden="true">→</span>
+      </a>
+
+      <!-- 4. BIGLIETTI FINALE -->
+      <button type="button" id="btn-nav-biglietti" class="home-nav-btn" data-target="panel-biglietti" aria-expanded="false">
+        <span>🎟️ Acquista i biglietti per vedere la finale</span>
+        <span class="home-nav-indicator" aria-hidden="true">▸</span>
+      </button>
+
+      <section id="panel-biglietti" class="nav-panel hidden">
+        <div class="panel-header-bar">
+          <h2>Biglietti Spettatori · Finale dal Vivo</h2>
+        </div>
+        <div class="rules-content">
+          <article class="rule-card">
+            <h3>Genera il tuo Biglietto Virtuale</h3>
+            <form id="inline-ticket-form" style="display:flex;flex-direction:column;gap:10px;margin-top:10px;">
+              <input type="text" id="ticket-buyer-name" class="modern-input" required placeholder="Nome e Cognome" />
+              <input type="email" id="ticket-buyer-email" class="modern-input" required placeholder="Email" />
+              <button type="submit" id="btn-generate-ticket" class="btn-save">Genera Biglietto e QR Code</button>
+            </form>
+            <div id="ticket-status-msg" style="margin-top:10px;font-size:13px;color:#38bdf8;font-weight:700;"></div>
+            <div id="virtual-ticket-card" class="hidden" style="margin-top:16px;padding:16px;border-radius:14px;background:#051022;border:2px solid #22c55e;text-align:center;">
+              <div style="font-size:12px;color:#22c55e;font-weight:800;">BIGLIETTO UFFICIALE · TORNEO FC 27</div>
+              <div id="vt-name" style="font-size:18px;font-weight:800;margin-top:6px;color:#fff;"></div>
+              <div id="vt-code" style="font-size:15px;font-weight:700;color:#38bdf8;margin-top:4px;"></div>
+              <img id="vt-qr" crossorigin="anonymous" alt="QR Code Biglietto" style="width:190px;height:190px;background:#fff;padding:8px;border-radius:10px;margin:12px auto;display:block;" />
+              <button type="button" id="btn-download-ticket" class="event-cta cta-primary">
+                Scarica Biglietto (PNG)
+              </button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 5. CREDITI & SOCIAL -->
+      <button type="button" id="btn-open-credits-screen" class="home-nav-btn">
+        <span>👥 Crediti &amp; Social</span>
+        <span class="home-nav-indicator" aria-hidden="true">▸</span>
+      </button>
+    </nav>
+
+    <footer class="app-footer">
+      <div class="footer-brand">© 2026 OFF DUTY DADS · Torneo EA SPORTS FC 27</div>
+      <a href="mailto:offdutydadsstreaming@gmail.com" class="footer-sponsor-link">offdutydadsstreaming@gmail.com</a>
+    </footer>
+  </main>
+
+  <!-- BARRA INFERIORE STILE APP -->
+  <nav class="bottom-dock" aria-label="Menu rapido app">
+    <a href="index.html" class="dock-btn">
+      <span class="dock-icon" aria-hidden="true">🏠</span>
+      <span>Hub</span>
+    </a>
+    <a href="#top" class="dock-btn is-active">
+      <span class="dock-icon" aria-hidden="true">🎮</span>
+      <span>Torneo</span>
+    </a>
+    <a href="struttura-torneo.html" class="dock-btn">
+      <span class="dock-icon" aria-hidden="true">🏆</span>
+      <span>Struttura</span>
+    </a>
+    <button type="button" class="dock-btn" id="btn-open-credits-sheet">
+      <span class="dock-icon" aria-hidden="true">👥</span>
+      <span>Team</span>
+    </button>
+  </nav>
+
+  <!-- BOTTOM SHEET: CREDITI & SOCIAL (MODIFICABILE DA ADMIN) -->
+  <div id="credits-sheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Crediti e Social">
+    <div class="sheet-panel">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h3 class="sheet-title">Crediti · Torneo FC 27</h3>
+        <button type="button" class="sheet-close" data-close-sheet="credits-sheet">Chiudi ✕</button>
+      </div>
+      <div data-editable-key="credits_body">
+        <p style="margin:0 0 12px;font-size:0.84rem;color:#cbd5e1;line-height:1.45;">
+          Grazie a tutti i partecipanti per aver reso vivo questo torneo! Ogni fase — dal format allo sviluppo dell'app — è stata realizzata direttamente da <strong style="color:#38bdf8;">Flavio &amp; Donato</strong>.
+        </p>
+        <div class="founder-card">
+          <div class="founder-name">Flavio Barattucci</div>
+          <div class="founder-links">
+            <a href="https://www.twitch.tv/flaviojustchill" target="_blank" rel="noopener noreferrer">Twitch ↗</a>
+            <a href="https://www.instagram.com/flaviobarattucci/" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+            <a href="https://www.tiktok.com/@flaviojustchilling" target="_blank" rel="noopener noreferrer">TikTok ↗</a>
+          </div>
+        </div>
+        <div class="founder-card">
+          <div class="founder-name">Donato Ciavattella</div>
+          <div class="founder-links">
+            <a href="https://www.twitch.tv/xmizuma" target="_blank" rel="noopener noreferrer">Twitch ↗</a>
+            <a href="https://www.instagram.com/xmizuma/" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+            <a href="https://www.tiktok.com/@xmizuma" target="_blank" rel="noopener noreferrer">TikTok ↗</a>
+          </div>
+        </div>
+        <div class="founder-card" style="border-color:rgba(192,132,252,0.55);background:rgba(42,16,74,0.55);">
+          <div class="founder-name">OFF DUTY DADS (@offdutydadsstreaming)</div>
+          <div class="founder-links">
+            <a href="https://www.twitch.tv/offdutydadsstreaming" target="_blank" rel="noopener noreferrer">Twitch Ufficiale ↗</a>
+            <a href="https://www.tiktok.com/@offdutydadstreaming" target="_blank" rel="noopener noreferrer">TikTok Ufficiale ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="auth-admin.js"></script>
+  <script src="app.js"></script>
+  <script>
+    document.getElementById("btn-open-credits-screen")?.addEventListener("click", () => {
+      window.toggleAppSheet("credits-sheet", true);
+    });
+  </script>
+</body>
+</html>

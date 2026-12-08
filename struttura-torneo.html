@@ -2,155 +2,23 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Struttura e svolgimento del torneo · TORNEO EA SPORTS FC 27</title>
-  <meta name="theme-color" content="#111827" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Struttura e svolgimento · TORNEO EA SPORTS FC 27</title>
+  <meta name="theme-color" content="#061226" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-512.png" />
   <link rel="stylesheet" href="style.css" />
   <style>
-    .channel-logo-img {
-      max-height: 44px;
-      width: auto;
-      object-fit: contain;
-      cursor: pointer;
-    }
-
-    body:not(.is-admin-authenticated) .admin-only {
-      display: none !important;
-    }
-
-    .admin-edit-toolbar {
-      position: sticky;
-      top: 0;
-      z-index: 9999;
-      background: #7f1d1d;
-      color: #fff;
-      padding: 8px 12px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      border-bottom: 1px solid #f87171;
-      font-size: 13px;
-    }
-
-    .admin-edit-toolbar button {
-      padding: 6px 12px;
-      border-radius: 6px;
-      border: none;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    [contenteditable="true"].admin-editable-active {
-      outline: 2px dashed #38bdf8;
-      background: rgba(15, 23, 42, 0.75);
-      padding: 4px;
-      border-radius: 6px;
-    }
-
-    .nav-link-exact {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      width: 100%;
-      box-sizing: border-box;
-      text-decoration: none;
-    }
-
-    .page-box {
-      width: 100%;
-      max-width: 780px;
-      margin: 14px auto 0;
-      box-sizing: border-box;
-      border-radius: 10px;
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      background: rgba(6, 18, 38, 0.94);
-      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.55);
-      overflow: hidden;
-    }
-
-    .home-nav-stack .nav-panel,
-    .page-box .nav-panel {
-      width: 100%;
-      box-sizing: border-box;
-      margin-top: -2px;
-      margin-bottom: 6px;
-    }
-
-    .nav-panel.hidden {
-      display: none !important;
-    }
-
-    .turno-grid-mobile {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
-
-    @media (min-width: 768px) {
-      .turno-grid-mobile {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-
-    .sfida-box {
-      border-radius: 10px;
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      background: rgba(8, 23, 46, 0.95);
-      padding: 10px;
-      box-sizing: border-box;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .sfida-box.is-alt {
-      border-color: rgba(251, 146, 60, 0.55);
-    }
-
-    .sfida-edit-field {
-      width: 100%;
-      box-sizing: border-box;
-      border-radius: 7px;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      background: rgba(15, 38, 72, 0.9);
-      color: #f8fafc;
-      font-family: inherit;
-      padding: 8px 10px;
-    }
-
-    .sfida-edit-field:focus {
-      outline: none;
-      border-color: #38bdf8;
-      background: rgba(12, 34, 66, 1);
-    }
-
-    .sfida-title-field {
-      font-weight: 800;
-      font-size: 0.92rem;
-      color: #38bdf8;
-      background: rgba(5, 16, 34, 0.92);
-    }
-
-    .sfida-box.is-alt .sfida-title-field {
-      color: #fb923c;
-    }
-
-    .sfida-player-field {
-      font-size: 0.9rem;
-      font-weight: 600;
-    }
-
+    /* Stili dedicati alle tabelle Spareggi, Ottavi Fullscreen e Campione */
     .spareggi-intro-box {
       margin-bottom: 12px;
-      padding: 10px 12px;
-      border-radius: 8px;
+      padding: 13px 14px;
+      border-radius: 13px;
       border: 1px solid rgba(56, 189, 248, 0.35);
-      background: rgba(8, 23, 46, 0.85);
+      background: rgba(10, 26, 54, 0.88);
       color: #e2e8f0;
-      font-size: 0.88rem;
-      line-height: 1.45;
+      font-size: 0.86rem;
+      line-height: 1.5;
     }
 
     .spareggi-intro-box h3 {
@@ -159,97 +27,22 @@
       color: #38bdf8;
     }
 
-    .spareggi-intro-box p {
-      margin: 0 0 6px;
-    }
+    .spareggi-intro-box p { margin: 0 0 6px; }
+    .spareggi-intro-box p:last-child { margin-bottom: 0; }
+    .spareggi-intro-box ol { margin: 4px 0 8px 18px; padding: 0; }
+    .spareggi-intro-box li { margin-bottom: 3px; }
 
-    .spareggi-intro-box p:last-child {
-      margin-bottom: 0;
-    }
-
-    .spareggi-intro-box ol {
-      margin: 4px 0 8px 18px;
-      padding: 0;
-    }
-
-    .spareggi-intro-box li {
-      margin-bottom: 3px;
-    }
-
-    .spareggi-table-wrap {
-      width: 100%;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      border-radius: 8px;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      background: rgba(8, 23, 46, 0.92);
-    }
-
-    .spareggi-table-wrap + .spareggi-table-wrap {
-      margin-top: 14px;
-    }
-
-    .spareggi-table {
-      width: 100%;
-      min-width: 540px;
-      border-collapse: collapse;
-      font-size: 0.85rem;
-    }
-
-    .spareggi-table th,
-    .spareggi-table td {
-      padding: 7px 6px;
-      border-bottom: 1px solid rgba(56, 189, 248, 0.2);
-      border-right: 1px solid rgba(56, 189, 248, 0.14);
-      text-align: left;
-      color: #f8fafc;
-    }
-
-    .spareggi-table th:last-child,
-    .spareggi-table td:last-child {
-      border-right: none;
-    }
+    .spareggi-table-wrap + .spareggi-table-wrap { margin-top: 14px; }
 
     .spareggi-table thead th.spareggi-banner-row {
       background: rgba(14, 41, 78, 0.98);
       color: #f8fafc;
       text-align: center;
       font-weight: 900;
-      font-size: 0.88rem;
+      font-size: 0.84rem;
       letter-spacing: 0.06em;
       text-transform: uppercase;
       border-bottom: 1px solid rgba(56, 189, 248, 0.35);
-    }
-
-    .spareggi-table thead th.spareggi-col-header {
-      background: rgba(5, 16, 34, 0.95);
-      color: #38bdf8;
-      font-weight: 800;
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.02em;
-    }
-
-    .spareggi-table tbody tr:nth-child(even) {
-      background: rgba(12, 34, 66, 0.55);
-    }
-
-    .spareggi-input {
-      width: 100%;
-      box-sizing: border-box;
-      border-radius: 6px;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      background: rgba(15, 38, 72, 0.9);
-      color: #f8fafc;
-      font-family: inherit;
-      font-size: 0.85rem;
-      padding: 6px 8px;
-    }
-
-    .spareggi-input:focus {
-      outline: none;
-      border-color: #38bdf8;
-      background: rgba(12, 34, 66, 1);
     }
 
     .spareggi-table-wrap.is-orange {
@@ -287,24 +80,14 @@
       background: rgba(67, 27, 10, 1);
     }
 
-    :root {
-      --ottavi-bg-image: url("./sfondo%20coppa.jpg");
-    }
-
-    .ottavi-stage {
-      display: none;
-    }
-
+    /* Ottavi Fullscreen Bracket */
+    :root { --ottavi-bg-image: url("./sfondo%20coppa.jpg"); }
+    .ottavi-stage { display: none; }
     .ottavi-stage.is-fullscreen-lock {
       position: fixed;
       inset: 0;
       width: 100vw;
       height: 100dvh;
-      max-width: none;
-      min-height: 0;
-      border-radius: 0;
-      border: none;
-      padding: 0;
       background-color: #091b38;
       background-image:
         radial-gradient(circle at 50% 50%, rgba(251, 191, 36, 0.14), rgba(6, 18, 38, 0.52) 76%),
@@ -328,7 +111,6 @@
       min-height: 0;
       display: flex;
       flex-direction: column;
-      box-sizing: border-box;
       writing-mode: horizontal-tb;
       overflow: hidden;
     }
@@ -343,11 +125,7 @@
       flex-shrink: 0;
     }
 
-    .ottavi-topbar-left {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .ottavi-topbar-left { display: flex; align-items: center; gap: 6px; }
 
     .ottavi-stage-title {
       font-size: 0.68rem;
@@ -395,64 +173,26 @@
       white-space: nowrap;
     }
 
-    .ottavi-viewport {
-      flex: 1;
-      min-height: 0;
-      width: 100%;
-      position: relative;
-      overflow: hidden;
-      touch-action: none;
-    }
-
-    .ottavi-canvas {
-      width: 100%;
-      height: 100%;
-      transform-origin: center center;
-      will-change: transform;
-    }
+    .ottavi-viewport { flex: 1; min-height: 0; width: 100%; position: relative; overflow: hidden; touch-action: none; }
+    .ottavi-canvas { width: 100%; height: 100%; transform-origin: center center; will-change: transform; }
 
     .ottavi-bracket {
       width: 100%;
       height: 100%;
       display: grid;
       grid-template-columns:
-        minmax(0, 1.2fr)
-        minmax(0, 1.05fr)
-        minmax(0, 0.95fr)
-        minmax(0, 0.9fr)
+        minmax(0, 1.2fr) minmax(0, 1.05fr) minmax(0, 0.95fr) minmax(0, 0.9fr)
         minmax(112px, 1.85fr)
-        minmax(0, 0.9fr)
-        minmax(0, 0.95fr)
-        minmax(0, 1.05fr)
-        minmax(0, 1.2fr);
+        minmax(0, 0.9fr) minmax(0, 0.95fr) minmax(0, 1.05fr) minmax(0, 1.2fr);
       gap: 3px;
       align-items: stretch;
-      z-index: 2;
     }
 
-    .ottavi-col {
-      display: grid;
-      gap: 2px;
-      height: 100%;
-      min-height: 0;
-      align-items: center;
-    }
-
-    .ottavi-col.count-8 {
-      grid-template-rows: repeat(8, minmax(0, 1fr));
-    }
-
-    .ottavi-col.count-4 {
-      grid-template-rows: repeat(4, minmax(0, 1fr));
-    }
-
-    .ottavi-col.count-2 {
-      grid-template-rows: repeat(2, minmax(0, 1fr));
-    }
-
-    .ottavi-col.count-1 {
-      grid-template-rows: minmax(0, 1fr);
-    }
+    .ottavi-col { display: grid; gap: 2px; height: 100%; min-height: 0; align-items: center; }
+    .ottavi-col.count-8 { grid-template-rows: repeat(8, minmax(0, 1fr)); }
+    .ottavi-col.count-4 { grid-template-rows: repeat(4, minmax(0, 1fr)); }
+    .ottavi-col.count-2 { grid-template-rows: repeat(2, minmax(0, 1fr)); }
+    .ottavi-col.count-1 { grid-template-rows: minmax(0, 1fr); }
 
     .ottavi-center {
       display: flex;
@@ -495,7 +235,6 @@
       font-size: 1.15rem;
       background: rgba(245, 158, 11, 0.2);
       border: 2px solid rgba(251, 191, 36, 0.85);
-      box-shadow: 0 0 16px rgba(251, 191, 36, 0.35);
     }
 
     .ottavi-final-label {
@@ -515,7 +254,6 @@
       height: 82%;
       max-height: 36px;
       min-width: 0;
-      box-sizing: border-box;
       border-radius: 4px;
       border: 1px solid rgba(56, 189, 248, 0.48);
       background: rgba(7, 21, 44, 0.92);
@@ -528,9 +266,7 @@
       writing-mode: horizontal-tb;
     }
 
-    .ottavi-col.is-right .ottavi-slot {
-      border-color: rgba(251, 146, 60, 0.58);
-    }
+    .ottavi-col.is-right .ottavi-slot { border-color: rgba(251, 146, 60, 0.58); }
 
     .ottavi-slot.is-final {
       width: 100%;
@@ -547,23 +283,12 @@
       box-shadow: 0 0 18px rgba(251, 191, 36, 0.25);
     }
 
-    .ottavi-slot:focus {
-      outline: none;
-      border-color: #38bdf8;
-      background: rgba(12, 34, 66, 0.98);
-    }
+    .ottavi-slot:focus { outline: none; border-color: #38bdf8; background: rgba(12, 34, 66, 0.98); }
+    .ottavi-slot.is-final:focus { border-color: #fde047; background: rgba(62, 38, 8, 0.98); }
 
-    .ottavi-slot.is-final:focus {
-      border-color: #fde047;
-      background: rgba(62, 38, 8, 0.98);
-    }
+    body.ottavi-lock-scroll { overflow: hidden !important; touch-action: none !important; height: 100dvh !important; }
 
-    body.ottavi-lock-scroll {
-      overflow: hidden !important;
-      touch-action: none !important;
-      height: 100dvh !important;
-    }
-
+    /* Schermata Campione Fullscreen */
     .campione-fullscreen {
       position: fixed;
       inset: 0;
@@ -583,34 +308,12 @@
       flex-direction: column;
       justify-content: space-between;
       align-items: center;
-      padding: 18px 14px 28px 14px;
-      box-sizing: border-box;
+      padding: 18px 14px 28px;
       overflow: hidden;
     }
 
-    .campione-fullscreen.hidden {
-      display: none !important;
-    }
-
-    .campione-fx-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    .campione-topbar {
-      position: relative;
-      z-index: 4;
-      width: 100%;
-      max-width: 480px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
+    .campione-fx-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+    .campione-topbar { position: relative; z-index: 4; width: 100%; max-width: 480px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 
     .campione-badge {
       font-size: 0.75rem;
@@ -653,11 +356,8 @@
       font-weight: 900;
       line-height: 1.08;
       color: #ffffff;
-      text-shadow:
-        0 0 20px rgba(250, 204, 21, 0.45),
-        0 6px 24px rgba(0, 0, 0, 0.9);
+      text-shadow: 0 0 20px rgba(250, 204, 21, 0.45), 0 6px 24px rgba(0, 0, 0, 0.9);
       animation: campioneGentleMove 2.6s ease-in-out infinite;
-      cursor: text;
       outline: none;
       border-bottom: 2px dashed rgba(250, 204, 21, 0.55);
       padding: 4px 10px;
@@ -666,12 +366,7 @@
       word-break: break-word;
     }
 
-    .campione-name-animated:focus {
-      animation: none;
-      background: rgba(5, 16, 34, 0.65);
-      border-bottom-style: solid;
-      border-bottom-color: #facc15;
-    }
+    .campione-name-animated:focus { animation: none; background: rgba(5, 16, 34, 0.65); border-bottom-style: solid; border-bottom-color: #facc15; }
 
     .campione-trophy-img {
       width: min(260px, 68vw);
@@ -684,68 +379,82 @@
       animation: campioneTrophyPulse 3.2s ease-in-out infinite;
     }
 
-    @keyframes campioneGentleMove {
-      0%, 100% { transform: translateY(0px) scale(1); }
-      50% { transform: translateY(-8px) scale(1.03); }
-    }
-
-    @keyframes campioneTrophyPulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.025); }
-    }
+    @keyframes campioneGentleMove { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-8px) scale(1.03); } }
+    @keyframes campioneTrophyPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.025); } }
   </style>
 </head>
-<body>
-  <!-- Barra strumenti visibile SOLO ai 2 Admin loggati -->
-  <div id="admin-toolbar" class="admin-edit-toolbar admin-only">
-    <span><strong>Modalità Admin · Struttura Torneo</strong></span>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;">
-      <button type="button" id="btn-toggle-home-edit" style="background:#38bdf8;color:#082f49;">Modifica Testi: OFF</button>
-      <button type="button" id="btn-save-home-texts" class="hidden" style="background:#22c55e;color:#052e16;">Salva Testi</button>
-      <button type="button" id="btn-save-struttura-extra" style="background:#22c55e;color:#052e16;">Salva Turno/Spareggi/Ottavi</button>
-      <button type="button" id="btn-admin-logout-bar" style="background:#ef4444;color:#fff;">Esci</button>
-    </div>
+<body id="top">
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
   </div>
 
-  <header class="top-header">
-    <div class="admin-bar">
-      <div class="channel-brand" aria-label="Canale Twitch OFF DUTY DADS">
+  <div id="app-toast" class="toast" role="status" aria-live="polite"></div>
+
+  <header class="top-bar">
+    <!-- Barra strumenti visibile SOLO ai 2 Admin autenticati -->
+    <div id="admin-toolbar" class="admin-edit-toolbar admin-only">
+      <div class="admin-edit-inner">
+        <span><strong>Admin · Struttura Torneo</strong></span>
+        <div class="admin-edit-actions">
+          <button type="button" id="btn-toggle-home-edit" style="background:#38bdf8;color:#082f49;">Modifica Testi: OFF</button>
+          <button type="button" id="btn-save-home-texts" class="hidden" style="background:#22c55e;color:#052e16;">Salva Testi</button>
+          <button type="button" id="btn-save-struttura-extra" style="background:#22c55e;color:#052e16;">Salva Turno/Spareggi/Ottavi</button>
+          <button type="button" id="btn-admin-logout-bar" style="background:#ef4444;color:#fff;">Esci</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="top-bar-inner is-wide">
+      <!-- Trigger Admin: 7 tap entro 2,5s sul logo -->
+      <div class="brand-left channel-brand" aria-label="OFF DUTY DADS">
         <img
           id="channel-logo"
           src="./OFF%20DUTY%20DADS%20LOGO.png"
-          alt="OFF DUTY DADS LOGO"
-          class="channel-logo-img"
+          alt="Logo OFF DUTY DADS"
+          class="brand-logo"
           onerror="if (!this.dataset.triedJpg) { this.dataset.triedJpg = '1'; this.src = './OFF%20DUTY%20DADS%20LOGO.jpg'; } else if (!this.dataset.triedJpeg) { this.dataset.triedJpeg = '1'; this.src = './OFF%20DUTY%20DADS%20LOGO.jpeg'; } else { this.style.display = 'none'; }"
         />
-        <span class="channel-label">OFF DUTY DADS</span>
+        <div class="brand-text">
+          <span class="brand-name">OFF DUTY DADS</span>
+          <span class="brand-sub">Struttura &amp; Gironi</span>
+        </div>
+      </div>
+
+      <div class="top-right-actions">
+        <a href="torneo-fc27.html" class="back-hub-pill">← Torneo</a>
+        <a
+          href="https://www.twitch.tv/offdutydadsstreaming"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="twitch-live-pill"
+        >
+          <span class="live-dot" aria-hidden="true"></span>
+          <span>Twitch</span>
+        </a>
       </div>
     </div>
+  </header>
 
-    <div class="title-block">
-      <h1 class="main-title" data-editable-key="struttura_main_title">TORNEO EA SPORTS FC 27</h1>
-      <div class="brands-row">
-        <span class="ps5-brand">
-          <svg class="ps-svg" viewBox="0 0 36 28" aria-hidden="true">
-            <path
-              fill="currentColor"
-              d="M14.2 3.2v21.6l6.4 2V6.3c0-1.1-.4-1.8-1.3-2.1-1-.3-2.9-.7-5.1-1zm8.4 13.7v8.7l5.8-2c1.2-.4 1.8-1.1 1.8-2.2 0-1.2-.8-1.9-2.3-2.4l-5.3-2.1zm-10.2 1.2L4.2 21c-1.8.6-2.7 1.4-2.7 2.4 0 1.2 1.2 2 3.6 2.7l7.3 2.1v-10.1z"
-            />
-          </svg>
-          <span class="ps5-text">PS5</span>
-        </span>
-        <span class="twitch-brand">twitch</span>
+  <main class="app-shell is-wide">
+    <!-- HERO COMPATTO STRUTTURA -->
+    <section class="hero-card" aria-label="Struttura del torneo">
+      <div class="hero-kicker">🏆 Tabellone Live · PS5</div>
+      <h1 class="hero-title" data-editable-key="struttura_main_title">TORNEO EA SPORTS <span>FC 27</span></h1>
+      <p class="hero-desc">
+        Segui tutte le 5 fasi del torneo in tempo reale: cerca il tuo girone, controlla gli incroci, la classifica spareggi e il tabellone finale verso la Coppa.
+      </p>
+      <div class="hero-chips">
+        <span class="hero-chip">🔢 25 Gironi</span>
+        <span class="hero-chip">⚡ Turno Incrociato</span>
+        <span class="hero-chip">🎯 Spareggi &amp; Ottavi</span>
+        <span class="hero-chip">👑 Albo Campione</span>
       </div>
-    </div>
+    </section>
 
-    <nav class="home-nav-stack" aria-label="Navigazione">
-      <a href="index.html" class="home-nav-btn nav-link-exact">
-        <span>← Torna alla Home</span>
-        <span class="home-nav-indicator" aria-hidden="true">◂</span>
-      </a>
-    </nav>
-
-    <section class="page-box" aria-label="Struttura e svolgimento del torneo">
-      <!-- 1. Struttura e svolgimento del torneo -->
+    <!-- SEZIONI A FISARMONICA -->
+    <section class="home-nav-stack" aria-label="Struttura e svolgimento del torneo">
+      <!-- 1. Struttura e svolgimento -->
       <button
         type="button"
         id="btn-nav-struttura-torneo-box"
@@ -754,12 +463,12 @@
         aria-expanded="false"
         aria-controls="panel-struttura-torneo-box"
       >
-        <span>Struttura e svolgimento del torneo</span>
+        <span>📋 Struttura e svolgimento del torneo</span>
         <span class="home-nav-indicator" aria-hidden="true">▸</span>
       </button>
 
-      <section id="panel-struttura-torneo-box" class="nav-panel hidden" aria-label="Dettagli struttura e svolgimento del torneo">
-        <div class="gironi-panel-body" data-editable-key="struttura_intro_body">
+      <section id="panel-struttura-torneo-box" class="nav-panel hidden" aria-label="Dettagli struttura e svolgimento">
+        <div class="rules-content" data-editable-key="struttura_intro_body">
           <article class="rule-card">
             <h3>Le 5 Fasi del Torneo (100 Giocatori)</h3>
             <ul>
@@ -778,7 +487,7 @@
             </ul>
           </article>
 
-          <article class="rule-card" style="margin-top: 12px;">
+          <article class="rule-card">
             <h3>Svolgimento e Regole delle Partite Online</h3>
             <ul>
               <li><strong>Impostazioni match:</strong> modalità <em>Amichevoli Online</em> con squadre standard (rose aggiornate), <strong>6 minuti per tempo</strong>. Nelle fasi a eliminazione diretta, in caso di parità al 90° si disputano tempi supplementari ed eventuali calci di rigore.</li>
@@ -794,12 +503,12 @@
       <button
         type="button"
         id="btn-nav-gironi"
-        class="home-nav-btn"
+        class="home-nav-btn is-highlight"
         data-target="panel-gironi"
         aria-expanded="false"
         aria-controls="panel-gironi"
       >
-        <span>Gironi</span>
+        <span>🔢 Gironi (25 Gironi · Ricerca Live)</span>
         <span class="home-nav-indicator" aria-hidden="true">▸</span>
       </button>
 
@@ -807,7 +516,6 @@
         <div class="panel-header-bar">
           <h2>Gironi – Ricerca e Classifiche</h2>
         </div>
-
         <div class="gironi-panel-body">
           <section class="mobile-controls" aria-label="Filtri e ricerca">
             <input
@@ -823,7 +531,6 @@
               <button type="button" id="reset-filter-btn" class="btn-reset">Mostra tutti</button>
             </div>
           </section>
-
           <section id="groups-grid" class="groups-grid"></section>
         </div>
       </section>
@@ -837,14 +544,14 @@
         aria-expanded="false"
         aria-controls="panel-turno-incrociato-struttura"
       >
-        <span>Turno incrociato</span>
+        <span>⚡ Turno incrociato (25 Sfide)</span>
         <span class="home-nav-indicator" aria-hidden="true">▸</span>
       </button>
 
       <section id="panel-turno-incrociato-struttura" class="nav-panel hidden" aria-label="Turno incrociato">
         <div class="gironi-panel-body">
-          <div class="turno-intro-header" data-editable-key="turno_intro_body" style="margin-bottom: 12px; padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(56, 189, 248, 0.35); background: rgba(8, 23, 46, 0.85);">
-            <h3 style="margin: 0 0 4px; font-size: 0.95rem; color: #38bdf8;">I 25 GIOCATORI CHE HANNO TERMINATO I GIRONI AL PRIMO POSTO SI SCONTRERANNO CON I 25 GIOCATORI TERMINATI AL SECONDO POSTO SEGUENDO UNA STRUTTURA A SPIRALE: IL PRIMO DEL GIRONE 1 SI SCONTRA CON IL SECONDO DEL GIRONE 2 E VIA DISCORRENDO</h3>
+          <div class="turno-caption" data-editable-key="turno_intro_body">
+            <strong>Incrocio a spirale:</strong> I 25 giocatori che hanno terminato i gironi al 1° posto si scontrano con i 25 giocatori terminati al 2° posto (1° del Girone 1 vs 2° del Girone 2 e via discorrendo).
           </div>
           <div id="turno-incrociato-grid" class="turno-grid-mobile" aria-label="25 sfide turno incrociato"></div>
         </div>
@@ -859,7 +566,7 @@
         aria-expanded="false"
         aria-controls="panel-spareggi-struttura"
       >
-        <span>Spareggi</span>
+        <span>🎯 Spareggi (7 Qualificati + 18 Spareggi)</span>
         <span class="home-nav-indicator" aria-hidden="true">▸</span>
       </button>
 
@@ -921,7 +628,7 @@
         aria-expanded="false"
         aria-controls="panel-ottavi-finale-struttura"
       >
-        <span>Ottavi di finale</span>
+        <span>🔥 Ottavi di finale (Tabellone Fullscreen)</span>
         <span class="home-nav-indicator" aria-hidden="true">▸</span>
       </button>
 
@@ -946,18 +653,65 @@
       </section>
 
       <!-- 6. Campione -->
-      <button
-        type="button"
-        id="btn-open-campione-screen"
-        class="home-nav-btn"
-      >
-        <span>Campione</span>
+      <button type="button" id="btn-open-campione-screen" class="home-nav-btn">
+        <span>👑 Campione del Torneo</span>
         <span class="home-nav-indicator" aria-hidden="true">▸</span>
       </button>
     </section>
-  </header>
 
-  <!-- Schermata Campione unica a tutto schermo -->
+    <footer class="app-footer">
+      <div class="footer-brand">© 2026 OFF DUTY DADS · Struttura Ufficiale</div>
+    </footer>
+  </main>
+
+  <!-- BARRA INFERIORE STILE APP -->
+  <nav class="bottom-dock" aria-label="Menu rapido app">
+    <a href="index.html" class="dock-btn">
+      <span class="dock-icon" aria-hidden="true">🏠</span>
+      <span>Hub</span>
+    </a>
+    <a href="torneo-fc27.html" class="dock-btn">
+      <span class="dock-icon" aria-hidden="true">🎮</span>
+      <span>Torneo</span>
+    </a>
+    <a href="#top" class="dock-btn is-active">
+      <span class="dock-icon" aria-hidden="true">🏆</span>
+      <span>Struttura</span>
+    </a>
+    <button type="button" class="dock-btn" id="btn-open-credits-sheet">
+      <span class="dock-icon" aria-hidden="true">👥</span>
+      <span>Team</span>
+    </button>
+  </nav>
+
+  <!-- BOTTOM SHEET TEAM -->
+  <div id="credits-sheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Team OFF DUTY DADS">
+    <div class="sheet-panel">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h3 class="sheet-title">Team · OFF DUTY DADS</h3>
+        <button type="button" class="sheet-close" data-close-sheet="credits-sheet">Chiudi ✕</button>
+      </div>
+      <div class="founder-card">
+        <div class="founder-name">Flavio Barattucci</div>
+        <div class="founder-links">
+          <a href="https://www.twitch.tv/flaviojustchill" target="_blank" rel="noopener noreferrer">Twitch ↗</a>
+          <a href="https://www.instagram.com/flaviobarattucci/" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+          <a href="https://www.tiktok.com/@flaviojustchilling" target="_blank" rel="noopener noreferrer">TikTok ↗</a>
+        </div>
+      </div>
+      <div class="founder-card">
+        <div class="founder-name">Donato Ciavattella</div>
+        <div class="founder-links">
+          <a href="https://www.twitch.tv/xmizuma" target="_blank" rel="noopener noreferrer">Twitch ↗</a>
+          <a href="https://www.instagram.com/xmizuma/" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+          <a href="https://www.tiktok.com/@xmizuma" target="_blank" rel="noopener noreferrer">TikTok ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Schermata Campione a tutto schermo -->
   <div
     id="campione-fullscreen-screen"
     class="campione-fullscreen hidden"
@@ -966,14 +720,10 @@
     aria-label="Campione del torneo"
   >
     <canvas id="campione-fx-canvas" class="campione-fx-canvas" aria-hidden="true"></canvas>
-
     <div class="campione-topbar">
       <span class="campione-badge">CAMPIONE · TORNEO EA SPORTS FC 27</span>
-      <button type="button" id="btn-close-campione-screen" class="campione-close-btn">
-        Chiudi ✕
-      </button>
+      <button type="button" id="btn-close-campione-screen" class="campione-close-btn">Chiudi ✕</button>
     </div>
-
     <div class="campione-center-stage">
       <div
         id="campione-display-name"
@@ -982,13 +732,7 @@
         spellcheck="false"
         title="Nome Campione"
       >[DA ASSEGNARE]</div>
-
-      <img
-        id="campione-cup-png"
-        src="coppa off duty.png"
-        alt="Coppa Campione"
-        class="campione-trophy-img"
-      />
+      <img id="campione-cup-png" src="coppa off duty.png" alt="Coppa Campione" class="campione-trophy-img" />
     </div>
   </div>
 
@@ -1007,32 +751,21 @@
       }
 
       const listeners = [];
-      function onAdminChange(fn) {
-        listeners.push(fn);
-      }
+      function onAdminChange(fn) { listeners.push(fn); }
       window.addEventListener("torneo-admin-auth-change", () => {
         const active = isAdminActive();
         listeners.forEach((fn) => { try { fn(active); } catch (_) {} });
       });
 
-      // Stato condiviso sincronizzato su Firebase (/struttura_extra.json)
-      let extraState = {
-        turno: {},
-        spareggi7: {},
-        spareggi18: {},
-        ottavi: {}
-      };
+      let extraState = { turno: {}, spareggi7: {}, spareggi18: {}, ottavi: {} };
 
-      async function saveStrutturaExtraOnline(showAlert = true) {
+      async function saveStrutturaExtraOnline(showNotice = true) {
         if (!isAdminActive()) return;
         const token = window.getAdminAuthToken ? await window.getAdminAuthToken() : "";
         if (!token) return;
 
         const saveBtn = document.getElementById("btn-save-struttura-extra");
-        if (saveBtn) {
-          saveBtn.disabled = true;
-          saveBtn.textContent = "Salvataggio...";
-        }
+        if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = "Salvo..."; }
 
         try {
           const res = await fetch(`${STRUTTURA_EXTRA_ENDPOINT}?auth=${encodeURIComponent(token)}`, {
@@ -1041,21 +774,15 @@
             body: JSON.stringify(extraState)
           });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          if (showAlert) alert("Turno incrociato, Spareggi e Ottavi salvati online!");
+          if (showNotice) window.showAppToast("Turno incrociato, Spareggi e Ottavi salvati online!");
         } catch (err) {
-          if (showAlert) alert("Errore salvataggio su Firebase: " + err.message);
+          if (showNotice) window.showAppToast("Errore salvataggio Firebase: " + err.message);
         } finally {
-          if (saveBtn) {
-            saveBtn.disabled = false;
-            saveBtn.textContent = "Salva Turno/Spareggi/Ottavi";
-          }
+          if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = "Salva Turno/Spareggi/Ottavi"; }
         }
       }
 
-      const btnSaveExtra = document.getElementById("btn-save-struttura-extra");
-      if (btnSaveExtra) {
-        btnSaveExtra.addEventListener("click", () => saveStrutturaExtraOnline(true));
-      }
+      document.getElementById("btn-save-struttura-extra")?.addEventListener("click", () => saveStrutturaExtraOnline(true));
 
       // 1. Turno incrociato (25 sfide)
       const turnoInputs = [];
@@ -1089,11 +816,7 @@
 
           const syncRow = () => {
             if (!isAdminActive()) return;
-            extraState.turno[i] = {
-              title: titleInput.value,
-              player1: p1Input.value,
-              player2: p2Input.value
-            };
+            extraState.turno[i] = { title: titleInput.value, player1: p1Input.value, player2: p2Input.value };
           };
 
           titleInput.addEventListener("input", syncRow);
@@ -1219,7 +942,6 @@
         );
       }
 
-      // Popola gli input dai dati scaricati da Firebase
       function populateExtraFieldsFromState() {
         turnoInputs.forEach((inp) => {
           const idx = inp.dataset.turnoIdx;
@@ -1228,16 +950,12 @@
             inp.value = extraState.turno[idx][field];
           }
         });
-
         allSpareggiInputs.forEach((inp) => {
-          const k = inp.dataset.spKey;
-          const r = inp.dataset.spRow;
-          const f = inp.dataset.spField;
+          const k = inp.dataset.spKey, r = inp.dataset.spRow, f = inp.dataset.spField;
           if (extraState[k] && extraState[k][r] && extraState[k][r][f] !== undefined) {
             inp.value = extraState[k][r][f];
           }
         });
-
         ottaviSlotInputs.forEach((inp) => {
           const k = inp.dataset.ottaviKey;
           if (extraState.ottavi && extraState.ottavi[k] !== undefined) {
@@ -1277,8 +995,7 @@
         let pinchStartDist = 0, pinchStartScale = 1, lastPinchCenter = null, isPanning = false, lastPanPoint = null;
 
         function clampPan() {
-          const vw = viewportEl.clientWidth || 1;
-          const vh = viewportEl.clientHeight || 1;
+          const vw = viewportEl.clientWidth || 1, vh = viewportEl.clientHeight || 1;
           const maxX = Math.max(0, ((scale - 1) * vw) / 2);
           const maxY = Math.max(0, ((scale - 1) * vh) / 2);
           panX = Math.min(maxX, Math.max(-maxX, panX));
@@ -1299,9 +1016,7 @@
         zoomInBtn?.addEventListener("click", (e) => { e.stopPropagation(); setZoom(scale + 0.4); });
         zoomOutBtn?.addEventListener("click", (e) => { e.stopPropagation(); setZoom(scale - 0.4); });
 
-        function deltaMap(dx, dy) {
-          return isPortraitRotated ? { dx: dy, dy: -dx } : { dx, dy };
-        }
+        function deltaMap(dx, dy) { return isPortraitRotated ? { dx: dy, dy: -dx } : { dx, dy }; }
 
         viewportEl.addEventListener("touchstart", (e) => {
           if (!stageEl.classList.contains("is-fullscreen-lock")) return;
@@ -1374,6 +1089,10 @@
           stageEl.classList.remove("is-fullscreen-lock");
           document.body.classList.remove("ottavi-lock-scroll");
           panelOttavi.classList.add("hidden");
+          btnOttavi.classList.remove("is-active");
+          btnOttavi.setAttribute("aria-expanded", "false");
+          const ind = btnOttavi.querySelector(".home-nav-indicator");
+          if (ind) ind.textContent = "▸";
           layoutFullscreenBracket();
           if (stageEl.parentElement !== panelOttavi) panelOttavi.appendChild(stageEl);
         });
@@ -1381,7 +1100,7 @@
         window.addEventListener("resize", layoutFullscreenBracket);
       }
 
-      // 4. Campione + effetti visivi (Coriandoli + Fuochi d'artificio in loop)
+      // 4. Campione + Coriandoli & Fuochi d'artificio
       (() => {
         const btnOpen = document.getElementById("btn-open-campione-screen");
         const btnClose = document.getElementById("btn-close-campione-screen");
@@ -1393,34 +1112,18 @@
 
         const confettiColors = ["#facc15", "#22c55e", "#38bdf8", "#fb923c", "#f472b6", "#c084fc", "#f87171"];
         const fireworkColors = [
-          ["#facc15", "#fef08a", "#fb923c"],
-          ["#38bdf8", "#bae6fd", "#818cf8"],
-          ["#4ade80", "#bbf7d0", "#facc15"],
-          ["#f472b6", "#fbcfe8", "#38bdf8"],
-          ["#fb7185", "#fde047", "#fb923c"],
-          ["#c084fc", "#e9d5ff", "#38bdf8"],
-          ["#2dd4bf", "#99f6e4", "#facc15"],
-          ["#fb923c", "#fed7aa", "#f472b6"]
+          ["#facc15", "#fef08a", "#fb923c"], ["#38bdf8", "#bae6fd", "#818cf8"],
+          ["#4ade80", "#bbf7d0", "#facc15"], ["#f472b6", "#fbcfe8", "#38bdf8"],
+          ["#fb7185", "#fde047", "#fb923c"], ["#c084fc", "#e9d5ff", "#38bdf8"],
+          ["#2dd4bf", "#99f6e4", "#facc15"], ["#fb923c", "#fed7aa", "#f472b6"]
         ];
-
         const spots916 = [
-          { x: 0.16, y: 0.15 },
-          { x: 0.84, y: 0.15 },
-          { x: 0.50, y: 0.11 },
-          { x: 0.14, y: 0.35 },
-          { x: 0.86, y: 0.36 },
-          { x: 0.22, y: 0.56 },
-          { x: 0.78, y: 0.57 },
-          { x: 0.50, y: 0.26 }
+          { x: 0.16, y: 0.15 }, { x: 0.84, y: 0.15 }, { x: 0.50, y: 0.11 }, { x: 0.14, y: 0.35 },
+          { x: 0.86, y: 0.36 }, { x: 0.22, y: 0.56 }, { x: 0.78, y: 0.57 }, { x: 0.50, y: 0.26 }
         ];
 
-        let rafId = null;
-        let lastTime = 0;
-        let fireworkTimerAcc = 0;
-        let spotCursor = 0;
-        let confettiList = [];
-        let sparksList = [];
-        let saveTimeout = null;
+        let rafId = null, lastTime = 0, fireworkTimerAcc = 0, spotCursor = 0;
+        let confettiList = [], sparksList = [], saveTimeout = null;
 
         function getViewportSize() {
           const w = window.innerWidth || document.documentElement.clientWidth || 390;
@@ -1458,18 +1161,13 @@
 
         nameEl?.addEventListener("keydown", (e) => {
           if (!isAdminActive()) return;
-          if (e.key === "Enter") {
-            e.preventDefault();
-            nameEl.blur();
-          }
+          if (e.key === "Enter") { e.preventDefault(); nameEl.blur(); }
         });
-
         nameEl?.addEventListener("input", () => {
           if (!isAdminActive()) return;
           clearTimeout(saveTimeout);
           saveTimeout = setTimeout(() => persistChampionName(nameEl.textContent), 400);
         });
-
         nameEl?.addEventListener("blur", () => {
           if (!isAdminActive()) return;
           setDisplayName(nameEl.textContent);
@@ -1494,14 +1192,11 @@
           return {
             x: Math.random() * w,
             y: randomY ? Math.random() * h : -15 - Math.random() * 60,
-            w: size,
-            h: size * (0.55 + Math.random() * 0.65),
+            w: size, h: size * (0.55 + Math.random() * 0.65),
             vy: (isPortrait ? 95 : 110) + Math.random() * 115,
             vx: (Math.random() - 0.5) * 45,
-            swayPhase: Math.random() * Math.PI * 2,
-            swaySpeed: 2 + Math.random() * 2.5,
-            rot: Math.random() * Math.PI * 2,
-            vRot: (Math.random() - 0.5) * 7,
+            swayPhase: Math.random() * Math.PI * 2, swaySpeed: 2 + Math.random() * 2.5,
+            rot: Math.random() * Math.PI * 2, vRot: (Math.random() - 0.5) * 7,
             color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
             circle: Math.random() < 0.25
           };
@@ -1513,23 +1208,16 @@
           const spot = spots916[spotCursor % spots916.length];
           const palette = fireworkColors[spotCursor % fireworkColors.length];
           spotCursor += 1;
-
           const cx = spot.x * w + (Math.random() - 0.5) * 24;
           const cy = spot.y * h + (Math.random() - 0.5) * 24;
           const count = isPortrait ? 24 : 28;
           const baseSpeed = isPortrait ? (95 + Math.random() * 65) : (120 + Math.random() * 85);
-
           for (let i = 0; i < count; i++) {
             const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
             const speed = baseSpeed * (0.65 + Math.random() * 0.45);
             sparksList.push({
-              x: cx,
-              y: cy,
-              vx: Math.cos(angle) * speed,
-              vy: Math.sin(angle) * speed,
-              life: 0,
-              maxLife: 0.95 + Math.random() * 0.4,
-              size: 3.2 + Math.random() * 2.8,
+              x: cx, y: cy, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+              life: 0, maxLife: 0.95 + Math.random() * 0.4, size: 3.2 + Math.random() * 2.8,
               color: palette[i % palette.length]
             });
           }
@@ -1537,64 +1225,34 @@
 
         function initParticles() {
           const { w, h } = getViewportSize();
-          const isPortrait = h >= w;
-          const totalConfetti = isPortrait ? 135 : 100;
-
-          confettiList = [];
-          sparksList = [];
-          spotCursor = 0;
-          fireworkTimerAcc = 0;
-
-          for (let i = 0; i < totalConfetti; i++) {
-            confettiList.push(makeConfetto(true));
-          }
-
-          spawnFireworkBurst();
-          spawnFireworkBurst();
-          spawnFireworkBurst();
+          const totalConfetti = h >= w ? 135 : 100;
+          confettiList = []; sparksList = []; spotCursor = 0; fireworkTimerAcc = 0;
+          for (let i = 0; i < totalConfetti; i++) confettiList.push(makeConfetto(true));
+          spawnFireworkBurst(); spawnFireworkBurst(); spawnFireworkBurst();
         }
 
         function renderFrame(now) {
-          if (!screenEl || screenEl.classList.contains("hidden")) {
-            rafId = null;
-            return;
-          }
-
+          if (!screenEl || screenEl.classList.contains("hidden")) { rafId = null; return; }
           if (!lastTime) lastTime = now;
           const dt = Math.min(Math.max((now - lastTime) / 1000, 0.001), 0.05);
           lastTime = now;
-
           const { w, h } = getViewportSize();
 
           if (ctx) {
             ctx.clearRect(0, 0, w, h);
-
             fireworkTimerAcc += dt;
-            if (fireworkTimerAcc >= 0.42) {
-              fireworkTimerAcc = 0;
-              spawnFireworkBurst();
-            }
+            if (fireworkTimerAcc >= 0.42) { fireworkTimerAcc = 0; spawnFireworkBurst(); }
 
             for (let i = sparksList.length - 1; i >= 0; i--) {
               const s = sparksList[i];
               s.life += dt;
-              if (s.life >= s.maxLife) {
-                sparksList.splice(i, 1);
-                continue;
-              }
-              s.vy += 125 * dt;
-              s.x += s.vx * dt;
-              s.y += s.vy * dt;
-
+              if (s.life >= s.maxLife) { sparksList.splice(i, 1); continue; }
+              s.vy += 125 * dt; s.x += s.vx * dt; s.y += s.vy * dt;
               const alpha = Math.max(0, 1 - s.life / s.maxLife);
               ctx.save();
               ctx.globalAlpha = alpha;
-              ctx.fillStyle = s.color;
-              ctx.shadowColor = s.color;
-              ctx.shadowBlur = 10;
-              ctx.beginPath();
-              ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
-              ctx.fill();
+              ctx.fillStyle = s.color; ctx.shadowColor = s.color; ctx.shadowBlur = 10;
+              ctx.beginPath(); ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2); ctx.fill();
               ctx.restore();
             }
 
@@ -1604,68 +1262,27 @@
               c.x += (c.vx + Math.sin(c.swayPhase) * 38) * dt;
               c.y += c.vy * dt;
               c.rot += c.vRot * dt;
-
-              if (c.y > h + 24 || c.x < -30 || c.x > w + 30) {
-                confettiList[j] = makeConfetto(false);
-                continue;
-              }
-
+              if (c.y > h + 24 || c.x < -30 || c.x > w + 30) { confettiList[j] = makeConfetto(false); continue; }
               ctx.save();
-              ctx.translate(c.x, c.y);
-              ctx.rotate(c.rot);
+              ctx.translate(c.x, c.y); ctx.rotate(c.rot);
               ctx.fillStyle = c.color;
-              if (c.circle) {
-                ctx.beginPath();
-                ctx.arc(0, 0, c.w * 0.5, 0, Math.PI * 2);
-                ctx.fill();
-              } else {
-                ctx.fillRect(-c.w * 0.5, -c.h * 0.5, c.w, c.h);
-              }
+              if (c.circle) { ctx.beginPath(); ctx.arc(0, 0, c.w * 0.5, 0, Math.PI * 2); ctx.fill(); }
+              else { ctx.fillRect(-c.w * 0.5, -c.h * 0.5, c.w, c.h); }
               ctx.restore();
             }
           }
-
           rafId = requestAnimationFrame(renderFrame);
         }
 
-        function startEffects() {
-          stopEffects();
-          resizeCanvas();
-          initParticles();
-          lastTime = performance.now();
-          rafId = requestAnimationFrame(renderFrame);
-        }
-
+        function startEffects() { stopEffects(); resizeCanvas(); initParticles(); lastTime = performance.now(); rafId = requestAnimationFrame(renderFrame); }
         function stopEffects() {
-          if (rafId) {
-            cancelAnimationFrame(rafId);
-            rafId = null;
-          }
-          if (ctx && canvas) {
-            const { w, h } = getViewportSize();
-            ctx.clearRect(0, 0, w, h);
-          }
+          if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+          if (ctx && canvas) { const { w, h } = getViewportSize(); ctx.clearRect(0, 0, w, h); }
         }
 
-        btnOpen?.addEventListener("click", (e) => {
-          e.preventDefault();
-          screenEl.classList.remove("hidden");
-          document.body.style.overflow = "hidden";
-          startEffects();
-        });
-
-        btnClose?.addEventListener("click", (e) => {
-          e.preventDefault();
-          screenEl.classList.add("hidden");
-          document.body.style.overflow = "";
-          stopEffects();
-        });
-
-        window.addEventListener("resize", () => {
-          if (!screenEl.classList.contains("hidden")) {
-            resizeCanvas();
-          }
-        });
+        btnOpen?.addEventListener("click", (e) => { e.preventDefault(); screenEl.classList.remove("hidden"); document.body.style.overflow = "hidden"; startEffects(); });
+        btnClose?.addEventListener("click", (e) => { e.preventDefault(); screenEl.classList.add("hidden"); document.body.style.overflow = ""; stopEffects(); });
+        window.addEventListener("resize", () => { if (!screenEl.classList.contains("hidden")) resizeCanvas(); });
 
         fetch(CHAMPION_DB_URL, { cache: "no-store" })
           .then((r) => (r.ok ? r.json() : null))

@@ -2,484 +2,1974 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TORNEO EA SPORTS FC 27 · OFF DUTY DADS</title>
-  <meta name="theme-color" content="#111827" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="OFF DUTY DADS" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="apple-touch-icon" href="./icon-512.png" />
-  <link rel="icon" type="image/png" href="./icon-512.png" />
-  <link rel="stylesheet" href="style.css" />
-  <script src="https://unpkg.com/html5-qrcode"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>OFF DUTY DADS · App Ufficiale</title>
+  <meta name="theme-color" content="#061226" />
+  <link rel="manifest" href="manifest.json" />
   <style>
-    .channel-logo-img { max-height: 44px; width: auto; object-fit: contain; cursor: pointer; }
-    .home-nav-stack .nav-panel { width: 100%; box-sizing: border-box; margin-top: -2px; margin-bottom: 6px; }
-    .nav-panel.hidden { display: none !important; }
+    /* =========================================================
+       AREA DI TEST: MODIFICA QUI COLORI, GRANDEZZE E RAGGI
+       ========================================================= */
+    :root {
+      /* Colori sfondo del sito attuale */
+      --bg-deep: #050d1c;
+      --bg-main: #061226;
+      --bg-card: rgba(10, 25, 50, 0.86);
 
+      /* Accenti del brand */
+      --accent-blue: #38bdf8;
+      --accent-blue-dark: #0284c7;
+      --accent-purple: #c084fc;
+      --accent-orange: #fb923c;
+      --accent-gold: #facc15;
+      --accent-discord: #5865f2;
+
+      /* Colori dei 3 pallini stato eventi */
+      --dot-active: #22c55e;   /* Verde: Iscrizioni / In corso */
+      --dot-soon: #facc15;     /* Giallo: In arrivo */
+      --dot-closed: #94a3b8;   /* Grigio/Argento: Conclusi */
+
+      /* Testi e bordi */
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-soft: rgba(56, 189, 248, 0.28);
+
+      /* Dimensioni e spaziature */
+      --radius-card: 16px;
+      --radius-pill: 999px;
+      --max-app-width: 520px;
+      --logo-height: 40px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-deep);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      padding-bottom: calc(92px + env(safe-area-inset-bottom));
+    }
+
+    /* Elementi riservati ai 2 Admin autenticati */
     body:not(.is-admin-authenticated) .admin-only {
       display: none !important;
     }
 
-    .admin-section-btn {
-      background: rgba(153, 27, 27, 0.92) !important;
-      border-color: rgba(248, 113, 113, 0.85) !important;
-      color: #fee2e2 !important;
+    /* Sfondo dinamico con bagliori lenti */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.16), transparent 45%),
+        radial-gradient(circle at 85% 22%, rgba(168, 85, 247, 0.16), transparent 42%),
+        radial-gradient(circle at 50% 90%, rgba(251, 146, 60, 0.10), transparent 50%),
+        linear-gradient(180deg, #050d1c 0%, #07152e 55%, #040a16 100%);
+      overflow: hidden;
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(60px);
+      opacity: 0.35;
+      animation: floatOrb 12s ease-in-out infinite alternate;
+    }
+
+    .ambient-orb.orb-1 {
+      width: 240px;
+      height: 240px;
+      background: var(--accent-blue);
+      top: -60px;
+      left: -60px;
+    }
+
+    .ambient-orb.orb-2 {
+      width: 220px;
+      height: 220px;
+      background: var(--accent-purple);
+      top: 180px;
+      right: -80px;
+      animation-delay: -5s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(24px, 32px) scale(1.12); }
+    }
+
+    /* Contenitore principale centrato */
+    .app-shell {
+      width: 100%;
+      max-width: var(--max-app-width);
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+
+    /* =========================================================
+       TOP BAR FISSA + BARRA ADMIN INTEGRATA
+       ========================================================= */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 150;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(5, 13, 28, 0.86);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.18);
     }
 
     .admin-edit-toolbar {
-      position: sticky;
-      top: 0;
-      z-index: 9999;
       background: #7f1d1d;
       color: #fff;
-      padding: 8px 12px;
+      padding: 7px 12px;
+      border-bottom: 1px solid #f87171;
+      font-size: 12px;
+    }
+
+    .admin-edit-inner {
+      width: 100%;
+      max-width: var(--max-app-width);
+      margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      border-bottom: 1px solid #f87171;
-      font-size: 13px;
+      gap: 6px;
+    }
+
+    .admin-edit-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .admin-edit-toolbar button {
-      padding: 6px 12px;
+      padding: 5px 10px;
       border-radius: 6px;
       border: none;
-      font-weight: 700;
+      font-size: 12px;
+      font-weight: 800;
       cursor: pointer;
     }
 
-    [contenteditable="true"].admin-editable-active {
-      outline: 2px dashed #38bdf8;
-      background: rgba(15, 23, 42, 0.75);
-      padding: 4px;
+    .top-bar-inner {
+      width: 100%;
+      max-width: var(--max-app-width);
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-primary);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .brand-logo {
+      height: var(--logo-height);
+      width: auto;
+      object-fit: contain;
+      cursor: pointer;
+      filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.35));
+      transition: transform 0.16s ease;
+    }
+
+    .brand-logo:active {
+      transform: scale(0.92);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+
+    .brand-name {
+      font-size: 0.92rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: #ffffff;
+    }
+
+    .brand-sub {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .twitch-live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: var(--radius-pill);
+      background: rgba(88, 28, 135, 0.55);
+      border: 1px solid rgba(192, 132, 252, 0.65);
+      color: #f3e8ff;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-decoration: none;
+      transition: transform 0.2s ease;
+    }
+
+    .twitch-live-pill:active {
+      transform: scale(0.95);
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #c084fc;
+      box-shadow: 0 0 8px #c084fc;
+      animation: pulseGlow 2s infinite;
+    }
+
+    /* =========================================================
+       BANNER AVVISO RAPIDO / LIVE ORA (GESTIBILE DA ADMIN)
+       ========================================================= */
+    .live-alert-banner {
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-decoration: none;
+      color: #ffffff;
+      border: 1px solid rgba(192, 132, 252, 0.6);
+      background: linear-gradient(135deg, rgba(88, 28, 135, 0.72), rgba(24, 18, 58, 0.92));
+      box-shadow: 0 8px 20px rgba(88, 28, 135, 0.28);
+      transition: transform 0.18s ease;
+    }
+
+    .live-alert-banner:active {
+      transform: scale(0.985);
+    }
+
+    .live-alert-banner.is-hidden {
+      display: none !important;
+    }
+
+    .live-alert-banner.theme-blue {
+      border-color: rgba(56, 189, 248, 0.65);
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.45), rgba(8, 23, 46, 0.95));
+      box-shadow: 0 8px 20px rgba(56, 189, 248, 0.2);
+    }
+
+    .live-alert-banner.theme-orange {
+      border-color: rgba(251, 146, 60, 0.72);
+      background: linear-gradient(135deg, rgba(154, 52, 18, 0.65), rgba(38, 18, 10, 0.95));
+      box-shadow: 0 8px 20px rgba(251, 146, 60, 0.22);
+    }
+
+    .live-alert-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .live-alert-pulse {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 0 0 10px #ef4444;
+      flex-shrink: 0;
+      animation: pulseGlow 1.5s infinite;
+    }
+
+    .live-alert-text {
+      font-size: 0.82rem;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .live-alert-arrow {
+      font-size: 0.9rem;
+      font-weight: 900;
+      opacity: 0.9;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================
+       HERO / PRESENTAZIONE BENVENUTO + AZIONI RAPIDE
+       ========================================================= */
+    .hero-card {
+      position: relative;
+      margin-top: 14px;
+      padding: 20px 18px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, rgba(12, 32, 64, 0.92), rgba(7, 18, 38, 0.96));
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.09), transparent);
+      transform: skewX(-20deg);
+      animation: sheenSweep 6.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes sheenSweep {
+      0%, 70% { left: -120%; }
+      100% { left: 160%; }
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent-blue);
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .hero-title {
+      margin: 0 0 10px;
+      font-size: 1.46rem;
+      font-weight: 900;
+      line-height: 1.18;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+    }
+
+    .hero-title span {
+      background: linear-gradient(90deg, #38bdf8, #c084fc, #fb923c);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-desc {
+      margin: 0 0 14px;
+      font-size: 0.89rem;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
+    .hero-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+
+    .hero-chip {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: #e0f2fe;
+      background: rgba(15, 38, 72, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 5px 10px;
+      border-radius: 10px;
+    }
+
+    /* Pulsanti rapidi Installa App + Condividi */
+    .quick-actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .quick-action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.16s ease, filter 0.16s ease;
+    }
+
+    .quick-action-btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-install {
+      border: 1px solid rgba(56, 189, 248, 0.75);
+      background: rgba(2, 132, 199, 0.28);
+      color: #e0f2fe;
+    }
+
+    .btn-share {
+      border: 1px solid rgba(251, 146, 60, 0.65);
+      background: rgba(124, 45, 18, 0.35);
+      color: #ffedd5;
+    }
+
+    /* =========================================================
+       SEZIONE EVENTI + FILTRI CON I 3 PALLINI
+       ========================================================= */
+    .section-block {
+      margin-top: 24px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding: 0 2px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1.14rem;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-count {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--accent-blue);
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+    }
+
+    .status-filters {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 2px 10px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .status-filters::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-pill {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(10, 25, 50, 0.8);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-pill.is-selected {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent-blue);
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.25);
+    }
+
+    /* I 3 pallini di stato */
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .dot-green {
+      background: var(--dot-active);
+      box-shadow: 0 0 9px var(--dot-active);
+      animation: pulseGlow 1.8s infinite;
+    }
+
+    .dot-yellow {
+      background: var(--dot-soon);
+      box-shadow: 0 0 8px rgba(250, 204, 21, 0.75);
+    }
+
+    .dot-gray {
+      background: var(--dot-closed);
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.28); opacity: 0.65; }
+    }
+
+    /* Lista card eventi */
+    .events-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .event-card {
+      position: relative;
+      border-radius: var(--radius-card);
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      padding: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      transition: transform 0.22s ease, border-color 0.22s ease;
+      animation: cardFadeIn 0.35s ease both;
+    }
+
+    @keyframes cardFadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .event-card.hidden-card {
+      display: none;
+    }
+
+    .event-card[data-status="active"] {
+      border-color: rgba(34, 197, 94, 0.55);
+      background: linear-gradient(155deg, rgba(10, 34, 52, 0.94), rgba(8, 20, 42, 0.96));
+    }
+
+    .event-card[data-status="soon"] {
+      border-color: rgba(250, 204, 21, 0.42);
+      background: linear-gradient(155deg, rgba(24, 26, 46, 0.92), rgba(8, 18, 38, 0.95));
+    }
+
+    .event-card[data-status="closed"] {
+      border-color: rgba(148, 163, 184, 0.3);
+      background: rgba(11, 21, 38, 0.78);
+    }
+
+    .event-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .badge-active {
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(34, 197, 94, 0.5);
+      color: #86efac;
+    }
+
+    .badge-soon {
+      background: rgba(250, 204, 21, 0.14);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      color: #fef08a;
+    }
+
+    .badge-closed {
+      background: rgba(148, 163, 184, 0.14);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: #cbd5e1;
+    }
+
+    .platform-tag {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #e0f2fe;
+      background: rgba(2, 132, 199, 0.25);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 3px 8px;
       border-radius: 6px;
     }
 
-    .folder-scroll-container {
+    .event-title {
+      margin: 0 0 6px;
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .event-desc {
+      margin: 0 0 12px;
+      font-size: 0.86rem;
+      line-height: 1.48;
+      color: var(--text-secondary);
+    }
+
+    .event-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .meta-tag {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      padding: 4px 9px;
+      border-radius: 8px;
+    }
+
+    .event-cta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
       width: 100%;
-      max-height: 65dvh;
-      overflow: auto;
-      -webkit-overflow-scrolling: touch;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: none;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.18s ease;
+    }
+
+    .event-cta:active {
+      transform: scale(0.97);
+    }
+
+    .cta-primary {
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      color: #041324;
+      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.35);
+    }
+
+    .cta-soon {
+      background: rgba(250, 204, 21, 0.14);
+      border: 1px solid rgba(250, 204, 21, 0.5);
+      color: #fef08a;
+    }
+
+    .cta-muted {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: #cbd5e1;
+    }
+
+    /* Controllo rapido stato evento visibile SOLO agli Admin */
+    .admin-card-controls {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(248, 113, 113, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.76rem;
+      color: #fca5a5;
+      font-weight: 700;
+    }
+
+    .admin-status-select {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #f87171;
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    /* =========================================================
+       SEZIONE CANALI UFFICIALI (TWITCH, TIKTOK + DISCORD LARGO)
+       ========================================================= */
+    .social-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .social-tile {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 14px;
+      border-radius: 14px;
+      text-decoration: none;
+      color: #ffffff;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      background: rgba(10, 25, 50, 0.82);
+      transition: transform 0.18s ease;
+    }
+
+    .social-tile:active {
+      transform: scale(0.96);
+    }
+
+    .social-tile.is-twitch {
+      border-color: rgba(192, 132, 252, 0.5);
+      background: linear-gradient(145deg, rgba(59, 17, 94, 0.55), rgba(14, 16, 36, 0.92));
+    }
+
+    .social-tile.is-tiktok {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: linear-gradient(145deg, rgba(12, 54, 84, 0.55), rgba(10, 20, 40, 0.92));
+    }
+
+    .social-tile.is-discord {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-color: rgba(88, 101, 242, 0.7);
+      background: linear-gradient(135deg, rgba(88, 101, 242, 0.34), rgba(15, 23, 52, 0.95));
+      box-shadow: 0 8px 20px rgba(88, 101, 242, 0.18);
+    }
+
+    .discord-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .discord-sub {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      line-height: 1.35;
+    }
+
+    .discord-pill {
+      flex-shrink: 0;
+      padding: 7px 12px;
       border-radius: 10px;
-      border: 1px solid rgba(248, 113, 113, 0.45);
-      background: #0d1526;
+      background: var(--accent-discord);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 800;
     }
 
-    table.form-sheet {
-      width: max-content;
-      min-width: 100%;
-      border-collapse: collapse;
-      font-size: 0.8rem;
-      white-space: nowrap;
+    .social-tile-label {
+      font-size: 0.69rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      opacity: 0.85;
     }
 
-    table.form-sheet th, table.form-sheet td {
-      padding: 8px 10px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
-      border-right: 1px solid rgba(148, 163, 184, 0.12);
-      text-align: left;
+    .social-tile-title {
+      font-size: 0.95rem;
+      font-weight: 900;
+    }
+
+    /* =========================================================
+       SEZIONE DOMANDE FREQUENTI (FAQ A TENDINA)
+       ========================================================= */
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .faq-item {
+      border-radius: 14px;
+      background: rgba(10, 25, 50, 0.82);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      overflow: hidden;
+      transition: border-color 0.2s ease;
+    }
+
+    .faq-item[open] {
+      border-color: rgba(56, 189, 248, 0.55);
+      background: rgba(12, 30, 60, 0.92);
+    }
+
+    .faq-item summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 13px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .faq-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq-chevron {
+      color: var(--accent-blue);
+      font-size: 0.95rem;
+      transition: transform 0.22s ease;
+      flex-shrink: 0;
+    }
+
+    .faq-item[open] .faq-chevron {
+      transform: rotate(90deg);
+    }
+
+    .faq-answer {
+      padding: 0 15px 14px;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      border-top: 1px solid rgba(56, 189, 248, 0.14);
+      padding-top: 10px;
+    }
+
+    /* =========================================================
+       FOOTER PULITO CREDIBILITA' & SPONSOR
+       ========================================================= */
+    .app-footer {
+      margin-top: 28px;
+      padding: 18px 14px 10px;
+      border-top: 1px solid rgba(56, 189, 248, 0.2);
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      line-height: 1.6;
+    }
+
+    .footer-brand {
+      font-weight: 900;
       color: #e2e8f0;
+      letter-spacing: 0.05em;
+      font-size: 0.82rem;
+      margin-bottom: 4px;
     }
 
-    table.form-sheet th { background: #162238; color: #38bdf8; position: sticky; top: 0; }
-
-    .credits-fullscreen {
-      position: fixed; inset: 0; width: 100%; height: 100dvh; z-index: 999999;
-      background: #061226; color: #f8fafc; display: flex; flex-direction: column;
-      align-items: center; padding: 18px 16px 24px; box-sizing: border-box; overflow-y: auto;
+    .footer-sponsor-link {
+      display: inline-block;
+      margin: 6px 0;
+      color: var(--accent-blue);
+      text-decoration: none;
+      font-weight: 700;
     }
-    .credits-fullscreen.hidden { display: none !important; }
-    .credits-topbar, .credits-content { width: 100%; max-width: 560px; }
-    .credits-topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .credits-close-btn { padding: 8px 14px; border-radius: 999px; border: 1px solid #fb923c; background: #7c2d12; color: #fff; font-weight: 800; cursor: pointer; }
-    .credits-card { background: rgba(8, 23, 46, 0.92); border: 1px solid rgba(56, 189, 248, 0.38); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
-    .credits-link-btn { display: inline-block; padding: 6px 10px; border-radius: 8px; background: #0f2648; border: 1px solid #38bdf8; color: #e0f2fe; text-decoration: none; font-size: 0.82rem; font-weight: 700; margin-right: 6px; margin-top: 6px; }
+
+    .footer-legal {
+      font-size: 0.7rem;
+      color: #64748b;
+      margin-top: 6px;
+    }
+
+    /* =========================================================
+       BARRA INFERIORE STILE APP NATIVA (MOBILE DOCK)
+       ========================================================= */
+    .bottom-dock {
+      position: fixed;
+      left: 50%;
+      bottom: calc(10px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: calc(var(--max-app-width) - 24px);
+      z-index: 200;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 7px;
+      border-radius: 18px;
+      background: rgba(7, 19, 40, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    .dock-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 7px 4px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-family: inherit;
+      font-size: 0.68rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .dock-btn.is-active,
+    .dock-btn:active {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent-blue);
+    }
+
+    .dock-icon {
+      font-size: 1.05rem;
+      line-height: 1;
+    }
+
+    /* =========================================================
+       BOTTOM SHEETS (TEAM, INSTALLA APP, ADMIN BANNER)
+       ========================================================= */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(3, 8, 18, 0.78);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .sheet-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sheet-panel {
+      width: 100%;
+      max-width: var(--max-app-width);
+      max-height: 85dvh;
+      overflow-y: auto;
+      background: #08172e;
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
+      border-top: 1px solid rgba(56, 189, 248, 0.45);
+      padding: 14px 18px calc(22px + env(safe-area-inset-bottom));
+      transform: translateY(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    .sheet-backdrop.is-open .sheet-panel {
+      transform: translateY(0);
+    }
+
+    .sheet-handle {
+      width: 42px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.45);
+      margin: 0 auto 14px;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .sheet-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--accent-blue);
+    }
+
+    .sheet-close {
+      background: rgba(124, 45, 18, 0.9);
+      border: 1px solid var(--accent-orange);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .founder-card,
+    .install-step-card {
+      background: rgba(15, 31, 61, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .founder-name,
+    .install-step-title {
+      font-weight: 800;
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+      color: #ffffff;
+    }
+
+    .install-step-card ol {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.83rem;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
+    .founder-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .founder-links a {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #e0f2fe;
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: #0f2648;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+
+    /* Campi form Admin dentro bottom sheet */
+    .admin-field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .admin-field-group label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #cbd5e1;
+    }
+
+    .admin-input,
+    .admin-select {
+      width: 100%;
+      padding: 10px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: #0f2648;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.86rem;
+    }
+
+    .admin-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(15, 38, 72, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      margin-bottom: 12px;
+      font-size: 0.86rem;
+      font-weight: 800;
+    }
+
+    /* Toast notifiche */
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translate(-50%, -14px);
+      z-index: 1200;
+      background: rgba(8, 28, 56, 0.96);
+      border: 1px solid var(--accent-blue);
+      color: #e0f2fe;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-align: center;
+      max-width: 90vw;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
   </style>
 </head>
-<body>
-  <!-- Barra strumenti visibile SOLO ai 2 Admin loggati -->
-  <div id="admin-toolbar" class="admin-edit-toolbar admin-only">
-    <span><strong>Modalità Admin Attiva</strong></span>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;">
-      <button type="button" id="btn-toggle-home-edit" style="background:#38bdf8;color:#082f49;">Modifica Testi Home: OFF</button>
-      <button type="button" id="btn-save-home-texts" class="hidden" style="background:#22c55e;color:#052e16;">Salva Modifiche Online</button>
-      <button type="button" id="btn-admin-logout-bar" style="background:#ef4444;color:#fff;">Esci</button>
-    </div>
+<body id="top">
+  <!-- Sfondo animato -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
   </div>
 
-  <header class="top-header">
-    <div class="admin-bar">
-      <div class="channel-brand" aria-label="Canale Twitch OFF DUTY DADS">
+  <!-- Toast notifiche interattive -->
+  <div id="app-toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- TOP BAR FISSA (CON BARRA ADMIN INTEGRATA SOLO PER GLI ADMIN) -->
+  <header class="top-bar">
+    <div id="admin-toolbar" class="admin-edit-toolbar admin-only">
+      <div class="admin-edit-inner">
+        <span><strong>Admin · Hub OFF DUTY DADS</strong></span>
+        <div class="admin-edit-actions">
+          <button type="button" id="btn-open-banner-admin" style="background:#38bdf8;color:#082f49;">Banner Live</button>
+          <button type="button" id="btn-save-hub-online" style="background:#22c55e;color:#052e16;">Salva Hub</button>
+          <button type="button" id="btn-hub-logout" style="background:#ef4444;color:#fff;">Esci</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="top-bar-inner">
+      <!-- Trigger Admin (7 tap entro 2,5s sul logo collegato a auth-admin.js) -->
+      <div class="brand-left channel-brand" aria-label="OFF DUTY DADS">
         <img
           id="channel-logo"
           src="./OFF%20DUTY%20DADS%20LOGO.png"
-          alt="OFF DUTY DADS LOGO"
-          class="channel-logo-img"
+          alt="Logo OFF DUTY DADS"
+          class="brand-logo"
           onerror="if (!this.dataset.triedJpg) { this.dataset.triedJpg = '1'; this.src = './OFF%20DUTY%20DADS%20LOGO.jpg'; } else { this.style.display = 'none'; }"
         />
-        <span class="channel-label">OFF DUTY DADS</span>
+        <div class="brand-text">
+          <span class="brand-name">OFF DUTY DADS</span>
+          <span class="brand-sub">Official App</span>
+        </div>
       </div>
-    </div>
 
-    <div class="title-block">
-      <h1 class="main-title" data-editable-key="main_title">TORNEO EA SPORTS FC 27</h1>
-      <div class="brands-row">
-        <span class="ps5-brand"><span class="ps5-text">PS5</span></span>
-        <span class="twitch-brand">twitch</span>
-      </div>
-    </div>
-
-    <!-- BANNER INSTALLAZIONE APP SU SCHERMO -->
-    <div id="pwa-install-banner" style="display:none; margin: 12px auto 6px; padding: 12px; border-radius: 10px; background: rgba(14, 116, 144, 0.25); border: 1px solid #38bdf8; text-align: center; max-width: 560px;">
-      <div style="font-size: 13px; font-weight: 800; color: #e0f2fe; margin-bottom: 8px;">
-        Scarica l'App sul telefono per averla sempre a schermo intero
-      </div>
-      <button type="button" id="btn-pwa-install" class="btn-save" style="width: 100%; padding: 10px; font-size: 14px; background: #0284c7; color: #fff;">
-        Installa App sul Telefono
-      </button>
-      <div id="ios-install-hint" style="display:none; margin-top: 8px; font-size: 12px; color: #bae6fd; line-height: 1.4;">
-        Su <strong>iPhone/iPad</strong>: tocca l'icona <strong>Condividi</strong> (in basso su Safari) e poi seleziona <strong>"Aggiungi alla schermata Home"</strong>.
-      </div>
-    </div>
-
-    <nav class="home-nav-stack" aria-label="Sezioni del torneo">
-      <!-- CARTELLA RISERVATA 1: DATI SENSIBILI (Solo Admin, caricata da Firebase) -->
-      <button
-        type="button"
-        id="btn-nav-dati-sensibili"
-        class="home-nav-btn admin-only admin-section-btn"
-        data-target="panel-dati-sensibili"
-        aria-expanded="false"
+      <a
+        href="https://www.twitch.tv/offdutydadsstreaming"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="twitch-live-pill"
       >
-        <span>Dati sensibili iscritti (Solo Admin)</span>
-        <span class="home-nav-indicator" aria-hidden="true">▸</span>
-      </button>
-
-      <section id="panel-dati-sensibili" class="nav-panel hidden admin-only">
-        <div class="panel-header-bar">
-          <h2>Cartella Dati Sensibili Iscritti</h2>
-        </div>
-        <div class="rules-content">
-          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-            <input type="search" id="sensibili-search" placeholder="Cerca nome, PSN, Twitch, email..." style="padding:8px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;flex:1;" />
-            <button type="button" id="btn-reload-sensibili" class="btn-save">Aggiorna Dati</button>
-          </div>
-          <div id="sensibili-stats" style="font-size:13px;color:#38bdf8;margin-bottom:8px;font-weight:700;"></div>
-          <div class="folder-scroll-container">
-            <table class="form-sheet">
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>Timestamp</th>
-                  <th>Nome e Cognome</th>
-                  <th>Data Nascita</th>
-                  <th>18+</th>
-                  <th>ID PSN</th>
-                  <th>Twitch (facoltativo)</th>
-                  <th>Discord</th>
-                  <th>Email</th>
-                  <th>Conferma Presenza</th>
-                </tr>
-              </thead>
-              <tbody id="sensibili-tbody">
-                <tr><td colspan="10">Caricamento dati riservati...</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- CARTELLA RISERVATA 2: GESTIONE BIGLIETTI & QR (Solo Admin, caricata da Firebase) -->
-      <button
-        type="button"
-        id="btn-nav-admin-biglietti"
-        class="home-nav-btn admin-only admin-section-btn"
-        data-target="panel-admin-biglietti"
-        aria-expanded="false"
-      >
-        <span>Gestione Admin Biglietti & QR (Solo Admin)</span>
-        <span class="home-nav-indicator" aria-hidden="true">▸</span>
-      </button>
-
-      <section id="panel-admin-biglietti" class="nav-panel hidden admin-only">
-        <div class="panel-header-bar">
-          <h2>Controllo Biglietti & Lettore QR Ingresso</h2>
-        </div>
-        <div class="rules-content">
-          <article class="rule-card">
-            <h3>Scanner Fotocamera QR</h3>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-              <button type="button" id="btn-start-qr" class="btn-save" style="background:#22c55e;color:#052e16;">Apri Fotocamera QR</button>
-              <button type="button" id="btn-stop-qr" class="btn-save hidden" style="background:#ef4444;color:#fff;">Chiudi Fotocamera</button>
-            </div>
-            <div id="qr-scan-status" style="font-size:13px;color:#38bdf8;font-weight:700;">Fotocamera spenta.</div>
-            <div id="qr-reader-box" class="hidden" style="max-width:360px;margin:10px auto;">
-              <div id="qr-reader"></div>
-            </div>
-          </article>
-
-          <article class="rule-card">
-            <h3>Inserimento Manuale Biglietto</h3>
-            <form id="admin-add-ticket-form" style="display:flex;flex-wrap:wrap;gap:8px;">
-              <input type="text" id="admin-buyer-name" required placeholder="Nome e Cognome" style="padding:8px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;flex:1;" />
-              <input type="email" id="admin-buyer-email" placeholder="Email" style="padding:8px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;flex:1;" />
-              <input type="text" id="admin-buyer-note" placeholder="Note / Pagato" style="padding:8px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;flex:1;" />
-              <button type="submit" id="btn-admin-save-ticket" class="btn-save">Aggiungi</button>
-            </form>
-            <div id="admin-form-status" style="font-size:13px;color:#22c55e;margin-top:6px;"></div>
-          </article>
-
-          <article class="rule-card">
-            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
-              <div id="admin-tickets-stats" style="font-size:13px;color:#38bdf8;font-weight:700;">Caricamento...</div>
-              <div style="display:flex;gap:8px;">
-                <input type="search" id="admin-ticket-search" placeholder="Cerca nome o TCK-..." style="padding:8px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;" />
-                <button type="button" id="btn-refresh-tickets" class="btn-save">Aggiorna</button>
-              </div>
-            </div>
-            <div style="width:100%;overflow-x:auto;margin-top:12px;">
-              <table style="width:100%;border-collapse:collapse;font-size:14px;min-width:520px;">
-                <thead>
-                  <tr>
-                    <th style="padding:8px;text-align:left;border-bottom:1px solid #334155;">Nominativo</th>
-                    <th style="padding:8px;text-align:left;border-bottom:1px solid #334155;">Codice</th>
-                    <th style="padding:8px;text-align:left;border-bottom:1px solid #334155;">QR</th>
-                    <th style="padding:8px;text-align:left;border-bottom:1px solid #334155;">Stato</th>
-                    <th style="padding:8px;text-align:left;border-bottom:1px solid #334155;">Azione</th>
-                  </tr>
-                </thead>
-                <tbody id="admin-tickets-tbody"></tbody>
-              </table>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <!-- SEZIONI PUBBLICHE (Sola lettura per utenti, modificabili dai 2 Admin) -->
-      <button type="button" id="btn-nav-regolamento" class="home-nav-btn" data-target="panel-regolamento" aria-expanded="false">
-        <span>Regolamento Torneo</span>
-        <span class="home-nav-indicator" aria-hidden="true">▸</span>
-      </button>
-
-      <section id="panel-regolamento" class="nav-panel hidden">
-        <div class="panel-header-bar">
-          <h2 data-editable-key="reg_title">Regolamento Ufficiale – Torneo EA SPORTS FC 27 PS5 (100 Giocatori)</h2>
-        </div>
-        <div id="rules-content" class="rules-content" data-editable-key="reg_body">
-          <article class="rule-card">
-            <h3>1. Requisiti di partecipazione</h3>
-            <ul>
-              <li>Una <strong>PlayStation 5</strong> e un abbonamento <strong>PS Plus</strong> attivo per le fasi online.</li>
-              <li>Connessione a internet (cablata consigliata) e maggiore età (18+ anni compiuti).</li>
-              <li>Disponibilità a partecipare di persona alla fase finale in loco, prevista il giorno <strong>[DA DEFINIRE]</strong> presso <strong>Alba Adriatica</strong> (spese di trasferta a carico del partecipante).</li>
-              <li>Le dirette e gli aggiornamenti ufficiali vengono trasmessi sui canali <a href="https://www.twitch.tv/offdutydadsstreaming" target="_blank" rel="noopener noreferrer" style="color:#c084fc;font-weight:700;">Twitch</a> e <a href="https://www.tiktok.com/@offdutydadstreaming" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;font-weight:700;">TikTok</a> di <strong>OFF DUTY DADS</strong>.</li>
-            </ul>
-          </article>
-          <article class="rule-card">
-            <h3>2. Iscrizione gratuita (100 posti)</h3>
-            <ul>
-              <li>La <strong>partecipazione al torneo è totalmente gratuita</strong> (nessuna quota di iscrizione richiesta).</li>
-              <li>I <strong>100 posti disponibili</strong> vengono assegnati in base all'ordine cronologico di arrivo del modulo ufficiale (timestamp). Dal <strong>101° iscritto</strong> si entra nella <strong>lista riserve</strong>.</li>
-              <li>I giocatori rientranti nei primi 100 dovranno confermare la propria presenza entro 24 ore dalla notifica dello staff per non cedere il posto alle riserve.</li>
-            </ul>
-          </article>
-          <article class="rule-card">
-            <h3>3. Premi e Note Legali (D.P.R. 430/2001)</h3>
-            <ul>
-              <li>È previsto un montepremi in <strong>Buoni Acquisto / Gift Card</strong> (non convertibili in denaro) del valore complessivo di <strong>500,00 €</strong> (1° posto: 350 € · 2° posto: 150 €), oltre a gadget commemorativi per 3° e 4° classificato.</li>
-              <li>Il concorso a premio è promosso da <strong>[RAGIONE SOCIALE SRLS – P.IVA – SEDE LEGALE]</strong> ed ideato da <strong>Flavio Barattucci</strong> e <strong>Donato Ciavattella</strong>. Non affiliato, sponsorizzato o approvato da Electronic Arts Inc.</li>
-            </ul>
-          </article>
-        </div>
-        <!-- Pulsante download PDF protetto da modifiche accidentali Admin -->
-        <div style="display:flex;justify-content:center;padding:0 14px 18px;">
-          <a
-            href="./regolamento-ufficiale.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-            download="Regolamento-Ufficiale-Torneo-FC27.pdf"
-            class="btn-save"
-            style="text-decoration:none;text-align:center;background:#0284c7;color:#fff;padding:11px 18px;"
-          >
-            📄 Scarica il Regolamento Ufficiale Completo (PDF)
-          </a>
-        </div>
-      </section>
-
-      <button type="button" id="btn-nav-iscrizione" class="home-nav-btn" data-target="panel-iscrizione" aria-expanded="false">
-        <span>Scheda di iscrizione (Gratuita)</span>
-        <span class="home-nav-indicator" aria-hidden="true">▸</span>
-      </button>
-
-      <section id="panel-iscrizione" class="nav-panel hidden">
-        <div class="panel-header-bar">
-          <h2>Scheda di iscrizione gratuita</h2>
-        </div>
-        <div class="rules-content" data-editable-key="iscrizione_body">
-          <article class="rule-card">
-            <h3>Requisiti minimi obbligatori (18+)</h3>
-            <ul>
-              <li><strong>Iscrizione 100% gratuita:</strong> non è richiesto alcun pagamento per iscriversi e giocare.</li>
-              <li><strong>Maggiore età (18+):</strong> partecipazione riservata esclusivamente ai maggiorenni con verifica del documento d'identità prima della fase finale ad Alba Adriatica e della consegna dei premi.</li>
-              <li><strong>Dati richiesti nel modulo:</strong> Nome e Cognome, Data di nascita, ID PSN, contatto Discord ed email per le comunicazioni ufficiali.</li>
-              <li><strong>Presa visione obbligatoria:</strong> prima di inviare la domanda, consulta il <a href="./regolamento-ufficiale.pdf" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;font-weight:700;text-decoration:underline;">Regolamento Ufficiale Completo (PDF)</a>.</li>
-            </ul>
-          </article>
-          <div style="display:flex;justify-content:center;margin-top:16px;">
-            <a href="https://forms.gle/VEfcRLxgLmfXYLPd7" target="_blank" rel="noopener noreferrer" class="btn-save" style="text-decoration:none;text-align:center;">
-              Compila il modulo di iscrizione gratuita
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <a href="struttura-torneo.html" id="btn-nav-struttura-torneo" class="home-nav-btn" style="display:flex;align-items:center;justify-content:space-between;text-decoration:none;">
-        <span>Struttura del torneo</span>
-        <span class="home-nav-indicator" aria-hidden="true">▸</span>
+        <span class="live-dot" aria-hidden="true"></span>
+        <span>Twitch</span>
       </a>
-
-
-      <button type="button" id="btn-nav-biglietti" class="home-nav-btn" data-target="panel-biglietti" aria-expanded="false">
-        <span>Acquista i biglietti per vedere la finale</span>
-        <span class="home-nav-indicator" aria-hidden="true">▸</span>
-      </button>
-
-      <section id="panel-biglietti" class="nav-panel hidden">
-        <div class="panel-header-bar">
-          <h2>Acquista i biglietti per vedere la finale</h2>
-        </div>
-        <div class="rules-content">
-          <article class="rule-card">
-            <h3>Genera il tuo Biglietto Virtuale</h3>
-            <form id="inline-ticket-form" style="display:flex;flex-direction:column;gap:10px;margin-top:12px;">
-              <input type="text" id="ticket-buyer-name" required placeholder="Nome e Cognome" style="padding:10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;" />
-              <input type="email" id="ticket-buyer-email" required placeholder="Email" style="padding:10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;" />
-              <button type="submit" id="btn-generate-ticket" class="btn-save" style="padding:12px;">Genera Biglietto e QR Code</button>
-            </form>
-            <div id="ticket-status-msg" style="margin-top:10px;font-size:13px;color:#38bdf8;"></div>
-            <div id="virtual-ticket-card" class="hidden" style="margin-top:16px;padding:16px;border-radius:10px;background:#051022;border:2px solid #22c55e;text-align:center;">
-              <div style="font-size:12px;color:#22c55e;font-weight:800;">BIGLIETTO UFFICIALE · TORNEO FC 27</div>
-              <div id="vt-name" style="font-size:18px;font-weight:800;margin-top:6px;color:#fff;"></div>
-              <div id="vt-code" style="font-size:15px;font-weight:700;color:#38bdf8;margin-top:4px;"></div>
-              <img id="vt-qr" crossorigin="anonymous" alt="QR Code Biglietto" style="width:190px;height:190px;background:#fff;padding:8px;border-radius:8px;margin:12px auto;display:block;" />
-              <button type="button" id="btn-download-ticket" class="btn-save" style="width:100%;padding:11px;background:#0284c7;color:#fff;">
-                Scarica Biglietto (PNG)
-              </button>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <button type="button" id="btn-open-credits-screen" class="home-nav-btn">
-        <span>Crediti & Social</span>
-        <span class="home-nav-indicator" aria-hidden="true">▸</span>
-      </button>
-    </nav>
+    </div>
   </header>
 
-  <div id="credits-fullscreen-screen" class="credits-fullscreen hidden" role="dialog" aria-modal="true" aria-label="Crediti e Social">
-    <div class="credits-topbar">
-      <span style="color:#38bdf8;font-weight:900;">CREDITI · TORNEO EA SPORTS FC 27</span>
-      <button type="button" id="btn-close-credits-screen" class="credits-close-btn">Chiudi ✕</button>
-    </div>
+  <!-- CONTENUTO PRINCIPALE -->
+  <main class="app-shell">
+    <!-- 1. BANNER AVVISO RAPIDO / LIVE ORA (ACCENDIBILE DA ADMIN) -->
+    <a
+      id="live-alert-banner"
+      href="https://www.twitch.tv/offdutydadsstreaming"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="live-alert-banner"
+    >
+      <div class="live-alert-left">
+        <span class="live-alert-pulse" aria-hidden="true"></span>
+        <span id="live-alert-text" class="live-alert-text">
+          LIVE &amp; NEWS: Seguici su Twitch per gli aggiornamenti sui prossimi tornei!
+        </span>
+      </div>
+      <span class="live-alert-arrow" aria-hidden="true">↗</span>
+    </a>
 
-    <div class="credits-content" data-editable-key="credits_body">
-      <p style="margin:0 0 12px;padding:10px 12px;border-radius:10px;background:rgba(8,23,46,0.88);border:1px solid rgba(56,189,248,0.3);color:#e2e8f0;font-size:13px;line-height:1.4;text-align:center;">
-        Grazie a tutti i partecipanti per aver reso vivo questo torneo! Ogni fase — dall'organizzazione del format allo sviluppo del sito e dell'app — è stata progettata e realizzata direttamente da noi.<br />
-        <strong style="color:#38bdf8;">Flavio & Donato</strong>
+    <!-- 2. PRESENTAZIONE / BENVENUTO + INSTALLA E CONDIVIDI -->
+    <section class="hero-card" aria-label="Presentazione">
+      <div class="hero-kicker">🎮 Hub Ufficiale Community</div>
+      <h1 class="hero-title">
+        Benvenuti nell'app ufficiale di <span>OFF DUTY DADS!</span>
+      </h1>
+      <p class="hero-desc">
+        Il punto di ritrovo della nostra community: qui trovi tutti gli eventi in programma, i tornei gratuiti, i tabelloni aggiornati in tempo reale e i link rapidi alle dirette di <strong>Flavio &amp; Donato</strong>.
+      </p>
+      <div class="hero-chips">
+        <span class="hero-chip">⚡ Ottimizzata Mobile</span>
+        <span class="hero-chip">🏆 Tornei &amp; Sfide</span>
+        <span class="hero-chip">📺 Live su Twitch</span>
+      </div>
+
+      <!-- Pulsanti rapidi Installa App + Condividi -->
+      <div class="quick-actions-row">
+        <button type="button" id="btn-install-app" class="quick-action-btn btn-install">
+          <span aria-hidden="true">📲</span>
+          <span>Installa l'App</span>
+        </button>
+        <button type="button" id="btn-share-app" class="quick-action-btn btn-share">
+          <span aria-hidden="true">🔗</span>
+          <span>Condividi</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. SEZIONE EVENTI CON I 3 PALLINI + CONTROLLO STATO ADMIN -->
+    <section id="sezione-eventi" class="section-block" aria-label="Eventi">
+      <div class="section-head">
+        <h2 class="section-title">Eventi</h2>
+        <span id="events-counter" class="section-count">4 eventi</span>
+      </div>
+
+      <div class="status-filters" role="tablist" aria-label="Filtra eventi per stato">
+        <button type="button" class="filter-pill is-selected" data-filter="all" role="tab" aria-selected="true">
+          Tutti
+        </button>
+        <button type="button" class="filter-pill" data-filter="active" role="tab" aria-selected="false">
+          <span class="status-dot dot-green" aria-hidden="true"></span>
+          Iscrizioni / In corso
+        </button>
+        <button type="button" class="filter-pill" data-filter="soon" role="tab" aria-selected="false">
+          <span class="status-dot dot-yellow" aria-hidden="true"></span>
+          In arrivo
+        </button>
+        <button type="button" class="filter-pill" data-filter="closed" role="tab" aria-selected="false">
+          <span class="status-dot dot-gray" aria-hidden="true"></span>
+          Conclusi
+        </button>
+      </div>
+
+      <div class="events-list" id="events-list">
+        <!-- EVENTO 1 -->
+        <article class="event-card" data-event-id="fc27" data-status="active">
+          <div class="event-card-top">
+            <span class="status-badge badge-active">
+              <span class="status-dot dot-green" aria-hidden="true"></span>
+              <span class="status-label">Iscrizioni / In corso</span>
+            </span>
+            <span class="platform-tag">PS5</span>
+          </div>
+          <h3 class="event-title">Torneo EA SPORTS FC 27</h3>
+          <p class="event-desc">
+            100 giocatori in sfida online fino agli Ottavi e fase finale dal vivo. Consulta il regolamento ufficiale, la struttura del torneo e i gironi in tempo reale.
+          </p>
+          <div class="event-meta-row">
+            <span class="meta-tag">🎟️ Iscrizione Gratuita</span>
+            <span class="meta-tag">👥 100 Posti</span>
+            <span class="meta-tag">🔥 Fase Finale Live</span>
+          </div>
+          <a href="torneo-fc27.html" class="event-cta cta-primary">
+            <span>Apri la scheda del Torneo</span>
+            <span aria-hidden="true">→</span>
+          </a>
+          <div class="admin-card-controls admin-only">
+            <span>Stato Admin:</span>
+            <select class="admin-status-select" data-event-select="fc27" aria-label="Cambia stato Torneo FC 27">
+              <option value="active">🟢 Iscrizioni / In corso</option>
+              <option value="soon">🟡 In arrivo</option>
+              <option value="closed">⚪ Conclusi</option>
+            </select>
+          </div>
+        </article>
+
+        <!-- EVENTO 2 -->
+        <article class="event-card" data-event-id="next_community" data-status="soon">
+          <div class="event-card-top">
+            <span class="status-badge badge-soon">
+              <span class="status-dot dot-yellow" aria-hidden="true"></span>
+              <span class="status-label">In arrivo</span>
+            </span>
+            <span class="platform-tag">PROSSIMAMENTE</span>
+          </div>
+          <h3 class="event-title">Prossimo Torneo Community</h3>
+          <p class="event-desc">
+            Stiamo progettando il nuovo format targato OFF DUTY DADS. Data, gioco e modalità verranno annunciati in diretta sui nostri canali ufficiali.
+          </p>
+          <div class="event-meta-row">
+            <span class="meta-tag">📅 Data da definire</span>
+            <span class="meta-tag">🎮 Format a sorpresa</span>
+          </div>
+          <button
+            type="button"
+            class="event-cta cta-soon"
+            data-toast-msg="Seguici su Twitch e Discord: annunceremo lì l'apertura del prossimo evento!"
+          >
+            <span>Resta aggiornato sull'annuncio</span>
+            <span aria-hidden="true">🔔</span>
+          </button>
+          <div class="admin-card-controls admin-only">
+            <span>Stato Admin:</span>
+            <select class="admin-status-select" data-event-select="next_community" aria-label="Cambia stato Prossimo Torneo">
+              <option value="active">🟢 Iscrizioni / In corso</option>
+              <option value="soon" selected>🟡 In arrivo</option>
+              <option value="closed">⚪ Conclusi</option>
+            </select>
+          </div>
+        </article>
+
+        <!-- EVENTO 3 -->
+        <article class="event-card" data-event-id="live_nights" data-status="soon">
+          <div class="event-card-top">
+            <span class="status-badge badge-soon">
+              <span class="status-dot dot-yellow" aria-hidden="true"></span>
+              <span class="status-label">In arrivo</span>
+            </span>
+            <span class="platform-tag">LIVE</span>
+          </div>
+          <h3 class="event-title">Serate Sfide con la Community</h3>
+          <p class="event-desc">
+            Lobby aperte, sfide serali e mini-tornei amichevoli in diretta Twitch insieme a Flavio e Donato per divertirci tra un grande evento e l'altro.
+          </p>
+          <div class="event-meta-row">
+            <span class="meta-tag">📺 Diretta Twitch</span>
+            <span class="meta-tag">🤝 Aperto a tutti</span>
+          </div>
+          <a
+            href="https://www.twitch.tv/offdutydadsstreaming"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="event-cta cta-soon"
+          >
+            <span>Vai al canale Twitch Ufficiale</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <div class="admin-card-controls admin-only">
+            <span>Stato Admin:</span>
+            <select class="admin-status-select" data-event-select="live_nights" aria-label="Cambia stato Serate Sfide">
+              <option value="active">🟢 Iscrizioni / In corso</option>
+              <option value="soon" selected>🟡 In arrivo</option>
+              <option value="closed">⚪ Conclusi</option>
+            </select>
+          </div>
+        </article>
+
+        <!-- EVENTO 4 -->
+        <article class="event-card" data-event-id="archive" data-status="closed">
+          <div class="event-card-top">
+            <span class="status-badge badge-closed">
+              <span class="status-dot dot-gray" aria-hidden="true"></span>
+              <span class="status-label">Conclusi</span>
+            </span>
+            <span class="platform-tag">ALBO D'ORO</span>
+          </div>
+          <h3 class="event-title">Archivio Tornei &amp; Campioni</h3>
+          <p class="event-desc">
+            Al termine di ogni edizione troverai qui lo storico dei risultati, i tabelloni completati e il nome di ogni Campione incoronato da OFF DUTY DADS.
+          </p>
+          <div class="event-meta-row">
+            <span class="meta-tag">🏆 Prima edizione in preparazione</span>
+          </div>
+          <button
+            type="button"
+            class="event-cta cta-muted"
+            data-toast-msg="L'Albo d'Oro si popolerà non appena incoroneremo il primo Campione!"
+          >
+            <span>Archivio in attesa del primo Campione</span>
+          </button>
+          <div class="admin-card-controls admin-only">
+            <span>Stato Admin:</span>
+            <select class="admin-status-select" data-event-select="archive" aria-label="Cambia stato Archivio">
+              <option value="active">🟢 Iscrizioni / In corso</option>
+              <option value="soon">🟡 In arrivo</option>
+              <option value="closed" selected>⚪ Conclusi</option>
+            </select>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4. CANALI UFFICIALI (TWITCH, TIKTOK + DISCORD) -->
+    <section class="section-block" aria-label="Canali ufficiali">
+      <div class="section-head">
+        <h2 class="section-title">Canali Ufficiali</h2>
+      </div>
+      <div class="social-grid">
+        <a
+          href="https://www.twitch.tv/offdutydadsstreaming"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="social-tile is-twitch"
+        >
+          <span class="social-tile-label">Dirette &amp; Eventi</span>
+          <span class="social-tile-title">Twitch Ufficiale ↗</span>
+        </a>
+        <a
+          href="https://www.tiktok.com/@offdutydadstreaming"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="social-tile is-tiktok"
+        >
+          <span class="social-tile-label">Clip &amp; News</span>
+          <span class="social-tile-title">TikTok Ufficiale ↗</span>
+        </a>
+
+        <!-- INSERISCI QUI IL LINK PERMANENTE DEL SERVER DISCORD AL POSTO DI #discord -->
+        <a
+          href="#discord"
+          id="btn-discord-card"
+          class="social-tile is-discord"
+          data-toast-msg="Ricorda di sostituire #discord con il link invito permanente del vostro server Discord!"
+        >
+          <div class="discord-info">
+            <span class="social-tile-label">Community &amp; Risultati</span>
+            <span class="social-tile-title">Server Discord Ufficiale</span>
+            <span class="discord-sub">Organizza le partite, carica gli screenshot e resta aggiornato sugli eventi.</span>
+          </div>
+          <span class="discord-pill">Entra ↗</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 5. DOMANDE FREQUENTI (FAQ A TENDINA) -->
+    <section id="sezione-faq" class="section-block" aria-label="Domande frequenti">
+      <div class="section-head">
+        <h2 class="section-title">Domande Frequenti</h2>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>
+            <span>I tornei di OFF DUTY DADS sono gratuiti?</span>
+            <span class="faq-chevron" aria-hidden="true">▸</span>
+          </summary>
+          <div class="faq-answer">
+            Sì! L'iscrizione ai nostri tornei ufficiali è sempre gratuita. Eventuali dettagli specifici di ogni edizione sono riportati nel regolamento dentro la scheda del singolo evento.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>
+            <span>Come faccio a iscrivermi a un evento?</span>
+            <span class="faq-chevron" aria-hidden="true">▸</span>
+          </summary>
+          <div class="faq-answer">
+            Ti basta aprire la scheda dell'evento contrassegnato dal pallino verde <strong>Iscrizioni / In corso</strong> e compilare il modulo di iscrizione dedicato prima della chiusura posti.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>
+            <span>Su quali piattaforme si gioca?</span>
+            <span class="faq-chevron" aria-hidden="true">▸</span>
+          </summary>
+          <div class="faq-answer">
+            Ogni torneo indica in alto a destra la piattaforma richiesta (ad esempio <strong>PS5</strong> per il Torneo EA SPORTS FC 27). In futuro apriremo anche format cross-play e sfide multi-piattaforma.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>
+            <span>Come so quando apre un nuovo torneo?</span>
+            <span class="faq-chevron" aria-hidden="true">▸</span>
+          </summary>
+          <div class="faq-answer">
+            Salva questa Web App sulla schermata Home del telefono e unisciti al nostro server Discord e al canale Twitch: tutti gli annunci e le aperture iscrizioni passano sempre prima da lì.
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 6. FOOTER PULITO CREDIBILITA' & SPONSOR -->
+    <footer class="app-footer" aria-label="Informazioni legali e contatti">
+      <div class="footer-brand">© 2026 OFF DUTY DADS · Tutti i diritti riservati</div>
+      <div>Collaborazioni, partnership e sponsorizzazioni eventi:</div>
+      <a href="mailto:offdutydadsstreaming@gmail.com" class="footer-sponsor-link">
+        offdutydadsstreaming@gmail.com
+      </a>
+      <div class="footer-legal">
+        <!-- Inserisci qui la ragione sociale completa e P.IVA della vostra SRLS appena pronti -->
+        OFF DUTY DADS S.R.L.S. · P.IVA / Sede legale in aggiornamento · Web App ufficiale della community.
+      </div>
+    </footer>
+  </main>
+
+  <!-- BARRA DI NAVIGAZIONE INFERIORE STILE APP -->
+  <nav class="bottom-dock" aria-label="Menu rapido app">
+    <a href="#top" class="dock-btn is-active" data-dock="home">
+      <span class="dock-icon" aria-hidden="true">🏠</span>
+      <span>Home</span>
+    </a>
+    <a href="#sezione-eventi" class="dock-btn" data-dock="eventi">
+      <span class="dock-icon" aria-hidden="true">🏆</span>
+      <span>Eventi</span>
+    </a>
+    <a href="#sezione-faq" class="dock-btn" data-dock="faq">
+      <span class="dock-icon" aria-hidden="true">❓</span>
+      <span>FAQ</span>
+    </a>
+    <button type="button" class="dock-btn" id="btn-open-credits-sheet">
+      <span class="dock-icon" aria-hidden="true">👥</span>
+      <span>Team</span>
+    </button>
+  </nav>
+
+  <!-- BOTTOM SHEET 1: TEAM & CREDITI -->
+  <div id="credits-sheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Team OFF DUTY DADS">
+    <div class="sheet-panel">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h3 class="sheet-title">Team · OFF DUTY DADS</h3>
+        <button type="button" class="sheet-close" data-close-sheet="credits-sheet">Chiudi ✕</button>
+      </div>
+      <p style="margin:0 0 12px;font-size:0.84rem;color:#cbd5e1;line-height:1.45;">
+        App e format ideati e sviluppati direttamente da <strong>Flavio &amp; Donato</strong> per tutta la community.
       </p>
 
-      <div class="credits-card">
-        <div style="color:#38bdf8;font-size:0.75rem;font-weight:800;text-transform:uppercase;margin-bottom:4px;">SOCIAL</div>
-        <div style="font-size:1rem;font-weight:800;margin-bottom:8px;">Flavio Barattucci</div>
-        <div>
-          <a href="https://www.twitch.tv/flaviojustchill" target="_blank" rel="noopener noreferrer" class="credits-link-btn">Twitch ↗</a>
-          <a href="https://www.instagram.com/flaviobarattucci/" target="_blank" rel="noopener noreferrer" class="credits-link-btn">Instagram ↗</a>
-          <a href="https://www.tiktok.com/@flaviojustchilling" target="_blank" rel="noopener noreferrer" class="credits-link-btn">TikTok ↗</a>
+      <div class="founder-card">
+        <div class="founder-name">Flavio Barattucci</div>
+        <div class="founder-links">
+          <a href="https://www.twitch.tv/flaviojustchill" target="_blank" rel="noopener noreferrer">Twitch ↗</a>
+          <a href="https://www.instagram.com/flaviobarattucci/" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+          <a href="https://www.tiktok.com/@flaviojustchilling" target="_blank" rel="noopener noreferrer">TikTok ↗</a>
         </div>
       </div>
 
-      <div class="credits-card">
-        <div style="color:#38bdf8;font-size:0.75rem;font-weight:800;text-transform:uppercase;margin-bottom:4px;">SOCIAL</div>
-        <div style="font-size:1rem;font-weight:800;margin-bottom:8px;">Donato Ciavattella</div>
-        <div>
-          <a href="https://www.twitch.tv/xmizuma" target="_blank" rel="noopener noreferrer" class="credits-link-btn">Twitch ↗</a>
-          <a href="https://www.instagram.com/xmizuma/" target="_blank" rel="noopener noreferrer" class="credits-link-btn">Instagram ↗</a>
-          <a href="https://www.tiktok.com/@xmizuma" target="_blank" rel="noopener noreferrer" class="credits-link-btn">TikTok ↗</a>
-        </div>
-      </div>
-
-      <div class="credits-card" style="border-color:rgba(168,85,247,0.65);background:rgba(24,12,46,0.92);">
-        <div style="color:#c084fc;font-size:0.75rem;font-weight:800;text-transform:uppercase;margin-bottom:4px;">Canale Ufficiale del Torneo</div>
-        <div style="font-size:1rem;font-weight:800;margin-bottom:8px;">OFF DUTY DADS (@offdutydadsstreaming)</div>
-        <div>
-          <a href="https://www.twitch.tv/offdutydadsstreaming" target="_blank" rel="noopener noreferrer" class="credits-link-btn" style="background:rgba(88,28,135,0.65);border-color:#c084fc;color:#f3e8ff;">Twitch Ufficiale ↗</a>
-          <a href="https://www.tiktok.com/@offdutydadstreaming" target="_blank" rel="noopener noreferrer" class="credits-link-btn" style="background:rgba(88,28,135,0.65);border-color:#c084fc;color:#f3e8ff;">TikTok Ufficiale ↗</a>
+      <div class="founder-card">
+        <div class="founder-name">Donato Ciavattella</div>
+        <div class="founder-links">
+          <a href="https://www.twitch.tv/xmizuma" target="_blank" rel="noopener noreferrer">Twitch ↗</a>
+          <a href="https://www.instagram.com/xmizuma/" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+          <a href="https://www.tiktok.com/@xmizuma" target="_blank" rel="noopener noreferrer">TikTok ↗</a>
         </div>
       </div>
     </div>
   </div>
 
+  <!-- BOTTOM SHEET 2: GUIDA INSTALLAZIONE APP (IOS & ANDROID) -->
+  <div id="install-sheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Installa l'App sul telefono">
+    <div class="sheet-panel">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h3 class="sheet-title">Installa l'App sul telefono</h3>
+        <button type="button" class="sheet-close" data-close-sheet="install-sheet">Chiudi ✕</button>
+      </div>
+
+      <div class="install-step-card">
+        <div class="install-step-title">🍎 Su iPhone (Safari)</div>
+        <ol>
+          <li>Tocca l'icona <strong>Condividi</strong> (il quadrato con la freccia verso l'alto) in basso.</li>
+          <li>Scorri e scegli <strong>Aggiungi alla schermata Home</strong>.</li>
+          <li>Tocca <strong>Aggiungi</strong> in alto a destra: troverai l'icona OFF DUTY DADS tra le tue app.</li>
+        </ol>
+      </div>
+
+      <div class="install-step-card">
+        <div class="install-step-title">🤖 Su Android (Chrome)</div>
+        <ol>
+          <li>Tocca i <strong>tre puntini (⋮)</strong> in alto a destra.</li>
+          <li>Seleziona <strong>Installa app</strong> oppure <strong>Aggiungi a schermata Home</strong>.</li>
+          <li>Conferma per avere l'app a schermo intero sul telefono.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM SHEET 3: CONFIGURAZIONE BANNER LIVE (SOLO ADMIN) -->
+  <div id="admin-banner-sheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Gestione Banner Avviso">
+    <div class="sheet-panel">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h3 class="sheet-title">Gestione Banner Avviso / Live</h3>
+        <button type="button" class="sheet-close" data-close-sheet="admin-banner-sheet">Chiudi ✕</button>
+      </div>
+
+      <label class="admin-toggle-row">
+        <span>Mostra banner in cima all'app</span>
+        <input type="checkbox" id="admin-banner-enabled" checked style="width:20px;height:20px;" />
+      </label>
+
+      <div class="admin-field-group">
+        <label for="admin-banner-text">Testo dell'avviso</label>
+        <input type="text" id="admin-banner-text" class="admin-input" placeholder="Es. Siamo LIVE ora su Twitch!" />
+      </div>
+
+      <div class="admin-field-group">
+        <label for="admin-banner-url">Link al clic (opzionale)</label>
+        <input type="url" id="admin-banner-url" class="admin-input" placeholder="https://www.twitch.tv/offdutydadsstreaming" />
+      </div>
+
+      <div class="admin-field-group">
+        <label for="admin-banner-theme">Colore del banner</label>
+        <select id="admin-banner-theme" class="admin-select">
+          <option value="purple">Viola (Live Twitch)</option>
+          <option value="blue">Azzurro (Avviso / News)</option>
+          <option value="orange">Arancio (Avviso importante)</option>
+        </select>
+      </div>
+
+      <button type="button" id="btn-apply-banner-admin" class="event-cta cta-primary">
+        Applica e Salva Online
+      </button>
+    </div>
+  </div>
+
+  <!-- Firebase + Auth Admin (stessa configurazione delle altre pagine del sito) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="auth-admin.js"></script>
-  <script src="app.js"></script>
+
   <script>
     (() => {
-      const btnOpen = document.getElementById("btn-open-credits-screen");
-      const btnClose = document.getElementById("btn-close-credits-screen");
-      const screenEl = document.getElementById("credits-fullscreen-screen");
-      if (btnOpen && btnClose && screenEl) {
-        btnOpen.addEventListener("click", () => screenEl.classList.remove("hidden"));
-        btnClose.addEventListener("click", () => screenEl.classList.add("hidden"));
-      }
-      if ("serviceWorker" in navigator) {
-        window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));
-      }
-    })();
-  </script>
-  <script>
-    (() => {
-      const banner = document.getElementById("pwa-install-banner");
-      const installBtn = document.getElementById("btn-pwa-install");
-      const iosHint = document.getElementById("ios-install-hint");
-      if (!banner || !installBtn) return;
+      const DB_URL = "https://torneo-fifa-27-default-rtdb.europe-west1.firebasedatabase.app";
+      const HUB_STATE_ENDPOINT = `${DB_URL}/hub_state.json`;
 
-      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-      if (isStandalone) return;
-
-      const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
-      if (isIos) {
-        banner.style.display = "block";
-        installBtn.style.display = "none";
-        if (iosHint) iosHint.style.display = "block";
-        return;
+      function isAdminActive() {
+        return Boolean(window.__isTorneoAdmin === true || window.__isAdminAuthenticated === true);
       }
 
-      let deferredPrompt = null;
+      // Stato predefinito dell'Hub (sincronizzato su Firebase /hub_state.json)
+      let hubState = {
+        banner: {
+          enabled: true,
+          text: "LIVE & NEWS: Seguici su Twitch per gli aggiornamenti sui prossimi tornei!",
+          url: "https://www.twitch.tv/offdutydadsstreaming",
+          theme: "purple"
+        },
+        statuses: {
+          fc27: "active",
+          next_community: "soon",
+          live_nights: "soon",
+          archive: "closed"
+        }
+      };
+
+      const STATUS_META = {
+        active: { label: "Iscrizioni / In corso", badgeClass: "badge-active", dotClass: "dot-green" },
+        soon:   { label: "In arrivo",             badgeClass: "badge-soon",   dotClass: "dot-yellow" },
+        closed: { label: "Conclusi",              badgeClass: "badge-closed", dotClass: "dot-gray" }
+      };
+
+      // =========================================================
+      // 1. TOAST NOTIFICHE
+      // =========================================================
+      const toastEl = document.getElementById("app-toast");
+      let toastTimer = null;
+
+      function showToast(message) {
+        if (!toastEl) return;
+        toastEl.textContent = message;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3200);
+      }
+
+      document.querySelectorAll("[data-toast-msg]").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          if (el.getAttribute("href") === "#discord") {
+            e.preventDefault();
+          }
+          showToast(el.dataset.toastMsg);
+        });
+      });
+
+      // =========================================================
+      // 2. GESTIONE BOTTOM SHEETS (TEAM, INSTALLA, ADMIN BANNER)
+      // =========================================================
+      function toggleSheet(sheetId, open) {
+        const el = document.getElementById(sheetId);
+        if (!el) return;
+        el.classList.toggle("is-open", open);
+        document.body.style.overflow = open ? "hidden" : "";
+      }
+
+      document.querySelectorAll("[data-close-sheet]").forEach((btn) => {
+        btn.addEventListener("click", () => toggleSheet(btn.dataset.closeSheet, false));
+      });
+
+      document.querySelectorAll(".sheet-backdrop").forEach((backdrop) => {
+        backdrop.addEventListener("click", (e) => {
+          if (e.target === backdrop) toggleSheet(backdrop.id, false);
+        });
+      });
+
+      document.getElementById("btn-open-credits-sheet")?.addEventListener("click", () => {
+        toggleSheet("credits-sheet", true);
+      });
+
+      // =========================================================
+      // 3. PULSANTE GUIDATO "INSTALLA L'APP" + "CONDIVIDI"
+      // =========================================================
+      let deferredInstallPrompt = null;
+
       window.addEventListener("beforeinstallprompt", (e) => {
         e.preventDefault();
-        deferredPrompt = e;
-        banner.style.display = "block";
+        deferredInstallPrompt = e;
       });
 
-      installBtn.addEventListener("click", async () => {
-        if (!deferredPrompt) return;
-        deferredPrompt.prompt();
-        const { outcome } = await deferredPrompt.userChoice;
-        if (outcome === "accepted") {
-          banner.style.display = "none";
+      document.getElementById("btn-install-app")?.addEventListener("click", async () => {
+        const isStandalone =
+          window.matchMedia("(display-mode: standalone)").matches ||
+          window.navigator.standalone === true;
+
+        if (isStandalone) {
+          showToast("L'app è già installata sul tuo telefono!");
+          return;
         }
-        deferredPrompt = null;
+
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          if (choice.outcome === "accepted") {
+            showToast("Installazione avviata! Troverai l'app sulla Home.");
+          }
+        } else {
+          toggleSheet("install-sheet", true);
+        }
       });
 
-      window.addEventListener("appinstalled", () => {
-        banner.style.display = "none";
+      document.getElementById("btn-share-app")?.addEventListener("click", async () => {
+        const shareData = {
+          title: "OFF DUTY DADS · App Ufficiale",
+          text: "Scopri i tornei gratuiti, i tabelloni live e gli eventi di OFF DUTY DADS!",
+          url: window.location.href
+        };
+
+        if (navigator.share) {
+          try {
+            await navigator.share(shareData);
+            return;
+          } catch (_) {
+            // Utente ha annullato la condivisione
+            return;
+          }
+        }
+
+        try {
+          await navigator.clipboard.writeText(window.location.href);
+          showToast("Link copiato! Incollalo su WhatsApp o Telegram.");
+        } catch (_) {
+          showToast("Copia l'indirizzo dalla barra del browser per condividerlo!");
+        }
       });
+
+      // =========================================================
+      // 4. FILTRO EVENTI + AGGIORNAMENTO STATI CARD
+      // =========================================================
+      const filterButtons = document.querySelectorAll(".filter-pill");
+      const eventCards = document.querySelectorAll(".event-card");
+      const counterEl = document.getElementById("events-counter");
+      let currentFilter = "all";
+
+      function applyFilter(filter) {
+        currentFilter = filter;
+        let visibleCount = 0;
+        eventCards.forEach((card) => {
+          const match = filter === "all" || card.dataset.status === filter;
+          card.classList.toggle("hidden-card", !match);
+          if (match) visibleCount++;
+        });
+        if (counterEl) {
+          counterEl.textContent = visibleCount === 1 ? "1 evento" : `${visibleCount} eventi`;
+        }
+      }
+
+      function applyCardStatus(card, statusKey) {
+        const meta = STATUS_META[statusKey] || STATUS_META.soon;
+        card.dataset.status = statusKey;
+
+        const badge = card.querySelector(".status-badge");
+        const dot = card.querySelector(".status-badge .status-dot");
+        const label = card.querySelector(".status-badge .status-label");
+
+        if (badge) {
+          badge.classList.remove("badge-active", "badge-soon", "badge-closed");
+          badge.classList.add(meta.badgeClass);
+        }
+        if (dot) {
+          dot.classList.remove("dot-green", "dot-yellow", "dot-gray");
+          dot.classList.add(meta.dotClass);
+        }
+        if (label) {
+          label.textContent = meta.label;
+        }
+
+        const select = card.querySelector(".admin-status-select");
+        if (select) select.value = statusKey;
+      }
+
+      filterButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          filterButtons.forEach((b) => {
+            b.classList.remove("is-selected");
+            b.setAttribute("aria-selected", "false");
+          });
+          btn.classList.add("is-selected");
+          btn.setAttribute("aria-selected", "true");
+          applyFilter(btn.dataset.filter);
+        });
+      });
+
+      // Cambio stato evento da parte degli Admin
+      document.querySelectorAll(".admin-status-select").forEach((sel) => {
+        sel.addEventListener("change", () => {
+          if (!isAdminActive()) return;
+          const evId = sel.dataset.eventSelect;
+          const nextStatus = sel.value;
+          hubState.statuses[evId] = nextStatus;
+          const card = document.querySelector(`.event-card[data-event-id="${evId}"]`);
+          if (card) applyCardStatus(card, nextStatus);
+          applyFilter(currentFilter);
+          showToast("Stato aggiornato! Premi 'Salva Hub' per renderlo pubblico.");
+        });
+      });
+
+      // =========================================================
+      // 5. BANNER LIVE + SALVATAGGIO / LETTURA FIREBASE
+      // =========================================================
+      const bannerEl = document.getElementById("live-alert-banner");
+      const bannerTextEl = document.getElementById("live-alert-text");
+
+      function renderHubState() {
+        // Banner
+        const b = hubState.banner || {};
+        if (bannerEl) {
+          bannerEl.classList.toggle("is-hidden", !b.enabled);
+          bannerEl.classList.remove("theme-blue", "theme-orange");
+          if (b.theme === "blue") bannerEl.classList.add("theme-blue");
+          if (b.theme === "orange") bannerEl.classList.add("theme-orange");
+
+          if (b.url && b.url.trim()) {
+            bannerEl.href = b.url.trim();
+            bannerEl.setAttribute("target", "_blank");
+            bannerEl.style.pointerEvents = "auto";
+          } else {
+            bannerEl.removeAttribute("href");
+            bannerEl.style.pointerEvents = "none";
+          }
+        }
+        if (bannerTextEl && b.text) {
+          bannerTextEl.textContent = b.text;
+        }
+
+        // Stati delle card eventi
+        const st = hubState.statuses || {};
+        eventCards.forEach((card) => {
+          const id = card.dataset.eventId;
+          if (id && st[id]) {
+            applyCardStatus(card, st[id]);
+          }
+        });
+        applyFilter(currentFilter);
+      }
+
+      async function saveHubStateOnline() {
+        if (!isAdminActive()) return;
+        const token = window.getAdminAuthToken ? await window.getAdminAuthToken() : "";
+        if (!token) {
+          showToast("Sessione Admin non valida. Effettua di nuovo il login.");
+          return;
+        }
+
+        const saveBtn = document.getElementById("btn-save-hub-online");
+        if (saveBtn) {
+          saveBtn.disabled = true;
+          saveBtn.textContent = "Salvo...";
+        }
+
+        try {
+          const res = await fetch(`${HUB_STATE_ENDPOINT}?auth=${encodeURIComponent(token)}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(hubState)
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          showToast("Hub salvato online su Firebase!");
+        } catch (err) {
+          showToast("Errore salvataggio Firebase: " + err.message);
+        } finally {
+          if (saveBtn) {
+            saveBtn.disabled = false;
+            saveBtn.textContent = "Salva Hub";
+          }
+        }
+      }
+
+      // Carica lo stato salvato da Firebase all'apertura
+      fetch(HUB_STATE_ENDPOINT, { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (data && typeof data === "object") {
+            if (data.banner) hubState.banner = { ...hubState.banner, ...data.banner };
+            if (data.statuses) hubState.statuses = { ...hubState.statuses, ...data.statuses };
+            renderHubState();
+          }
+        })
+        .catch(() => {});
+
+      renderHubState();
+
+      // Gestione pannello Admin del Banner
+      document.getElementById("btn-open-banner-admin")?.addEventListener("click", () => {
+        document.getElementById("admin-banner-enabled").checked = Boolean(hubState.banner.enabled);
+        document.getElementById("admin-banner-text").value = hubState.banner.text || "";
+        document.getElementById("admin-banner-url").value = hubState.banner.url || "";
+        document.getElementById("admin-banner-theme").value = hubState.banner.theme || "purple";
+        toggleSheet("admin-banner-sheet", true);
+      });
+
+      document.getElementById("btn-apply-banner-admin")?.addEventListener("click", async () => {
+        hubState.banner = {
+          enabled: document.getElementById("admin-banner-enabled").checked,
+          text: document.getElementById("admin-banner-text").value.trim() || "Aggiornamento OFF DUTY DADS",
+          url: document.getElementById("admin-banner-url").value.trim(),
+          theme: document.getElementById("admin-banner-theme").value
+        };
+        renderHubState();
+        toggleSheet("admin-banner-sheet", false);
+        await saveHubStateOnline();
+      });
+
+      document.getElementById("btn-save-hub-online")?.addEventListener("click", saveHubStateOnline);
+
+      document.getElementById("btn-hub-logout")?.addEventListener("click", async () => {
+        try {
+          if (window.firebase && firebase.auth) {
+            await firebase.auth().signOut();
+            showToast("Uscito dalla Modalità Admin.");
+          }
+        } catch (_) {}
+      });
+
+      // =========================================================
+      // 6. EVIDENZIAZIONE ATTIVA SULLA BARRA IN BASSO
+      // =========================================================
+      const dockHome = document.querySelector('[data-dock="home"]');
+      const dockEventi = document.querySelector('[data-dock="eventi"]');
+      const dockFaq = document.querySelector('[data-dock="faq"]');
+      const eventiSection = document.getElementById("sezione-eventi");
+      const faqSection = document.getElementById("sezione-faq");
+
+      window.addEventListener("scroll", () => {
+        if (!eventiSection || !faqSection) return;
+        const evTop = eventiSection.getBoundingClientRect().top;
+        const faqTop = faqSection.getBoundingClientRect().top;
+
+        dockHome?.classList.toggle("is-active", evTop > 180);
+        dockEventi?.classList.toggle("is-active", evTop <= 180 && faqTop > 220);
+        dockFaq?.classList.toggle("is-active", faqTop <= 220);
+      }, { passive: true });
     })();
   </script>
 </body>

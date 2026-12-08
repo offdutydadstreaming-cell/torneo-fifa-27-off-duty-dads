@@ -14,7 +14,50 @@ function isAdminModeActive() {
   return Boolean(window.__isTorneoAdmin === true || window.__isAdminAuthenticated === true);
 }
 
-// --- NAVIGAZIONE PANNELLI ---
+// Notifica elegante stile app (con fallback se non presente in pagina)
+let __toastTimer = null;
+window.showAppToast = function showAppToast(message) {
+  const toastEl = document.getElementById("app-toast");
+  if (!toastEl) {
+    alert(message);
+    return;
+  }
+  toastEl.textContent = message;
+  toastEl.classList.add("show");
+  clearTimeout(__toastTimer);
+  __toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3200);
+};
+
+// Gestione Bottom Sheets condivisa tra le pagine
+window.toggleAppSheet = function toggleAppSheet(sheetId, open) {
+  const el = document.getElementById(sheetId);
+  if (!el) return;
+  el.classList.toggle("is-open", open);
+  document.body.style.overflow = open ? "hidden" : "";
+};
+
+document.querySelectorAll("[data-close-sheet]").forEach((btn) => {
+  btn.addEventListener("click", () => window.toggleAppSheet(btn.dataset.closeSheet, false));
+});
+
+document.querySelectorAll(".sheet-backdrop").forEach((backdrop) => {
+  backdrop.addEventListener("click", (e) => {
+    if (e.target === backdrop) window.toggleAppSheet(backdrop.id, false);
+  });
+});
+
+document.getElementById("btn-open-credits-sheet")?.addEventListener("click", () => {
+  window.toggleAppSheet("credits-sheet", true);
+});
+
+// Registrazione Service Worker PWA
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+  });
+}
+
+// --- NAVIGAZIONE PANNELLI A FISARMONICA ---
 const navButtons = Array.from(document.querySelectorAll(".home-nav-btn"));
 const navPanels = Array.from(document.querySelectorAll(".nav-panel"));
 
@@ -49,7 +92,7 @@ navButtons.forEach((btn) => {
   });
 });
 
-// --- MODIFICA LIVE TESTI HOME PAGE (SOLO ADMIN) ---
+// --- MODIFICA LIVE TESTI PAGINA TORNEO (torneo-fc27.html · SOLO ADMIN) ---
 (() => {
   const btnToggleEdit = document.getElementById("btn-toggle-home-edit");
   const btnSaveEdit = document.getElementById("btn-save-home-texts");
@@ -57,12 +100,14 @@ navButtons.forEach((btn) => {
   const editableEls = Array.from(document.querySelectorAll("[data-editable-key]"));
 
   if (btnLogoutBar) {
-    btnLogoutBar.addEventListener("click", () => {
-      if (window.firebase && firebase.auth) firebase.auth().signOut();
+    btnLogoutBar.addEventListener("click", async () => {
+      if (window.firebase && firebase.auth) {
+        await firebase.auth().signOut();
+        window.showAppToast("Uscito dalla Modalità Admin.");
+      }
     });
   }
 
-  // Carica testi aggiornati da Firebase per tutti gli utenti
   if (editableEls.length) {
     fetch(`${FIREBASE_DB_URL}/home_texts.json`, { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
@@ -81,7 +126,7 @@ navButtons.forEach((btn) => {
     btnToggleEdit.addEventListener("click", () => {
       if (!isAdminModeActive()) return;
       isEditingHome = !isEditingHome;
-      btnToggleEdit.textContent = isEditingHome ? "Modifica Testi Home: ON" : "Modifica Testi Home: OFF";
+      btnToggleEdit.textContent = isEditingHome ? "Modifica Testi: ON" : "Modifica Testi: OFF";
       btnSaveEdit.classList.toggle("hidden", !isEditingHome);
       editableEls.forEach((el) => {
         el.setAttribute("contenteditable", isEditingHome ? "true" : "false");
@@ -100,20 +145,20 @@ navButtons.forEach((btn) => {
       });
 
       btnSaveEdit.disabled = true;
-      btnSaveEdit.textContent = "Salvataggio...";
+      btnSaveEdit.textContent = "Salvo...";
       try {
-        const res = await fetch(`${FIREBASE_DB_URL}/home_texts.json?auth=${encodeURIComponent(token)}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
+const res = await fetch(`${FIREBASE_DB_URL}/home_texts.json?auth=${encodeURIComponent(token)}`, {
+  method: "PATCH",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(payload)
+});
         if (!res.ok) throw new Error("Errore HTTP");
-        alert("Testi della Home salvati online con successo!");
-      } catch (e) {
-        alert("Errore durante il salvataggio su Firebase.");
+        window.showAppToast("Testi del torneo salvati online!");
+      } catch (_) {
+        window.showAppToast("Errore durante il salvataggio su Firebase.");
       } finally {
         btnSaveEdit.disabled = false;
-        btnSaveEdit.textContent = "Salva Modifiche Online";
+        btnSaveEdit.textContent = "Salva Testi";
       }
     });
   }
@@ -203,16 +248,16 @@ if (groupsGrid) {
         `).join("");
 
       const editorHtml = isEditingThis ? `
-        <div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.2);display:flex;flex-direction:column;gap:8px;">
+        <div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(56,189,248,0.25);display:flex;flex-direction:column;gap:8px;">
           ${group.players.map((pl, pIdx) => `
             <div style="display:flex;gap:8px;">
-              <input type="text" data-player-name-idx="${pIdx}" value="${escapeHtml(pl.name)}" style="flex:1;padding:8px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;" />
-              <input type="number" data-player-pts-idx="${pIdx}" min="0" max="99" value="${pl.points}" style="width:70px;padding:8px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;" />
+              <input type="text" data-player-name-idx="${pIdx}" value="${escapeHtml(pl.name)}" class="modern-input" style="flex:1;" />
+              <input type="number" data-player-pts-idx="${pIdx}" min="0" max="99" value="${pl.points}" class="modern-input" style="width:74px;" />
             </div>
           `).join("")}
-          <div style="display:flex;gap:8px;justify-content:flex-end;">
-            <button type="button" class="btn-cancel-inline" style="padding:8px 12px;border-radius:8px;background:transparent;border:1px solid #94a3b8;color:#fff;">Annulla</button>
-            <button type="button" class="btn-save-inline" style="padding:8px 14px;border-radius:8px;background:#22c55e;border:none;color:#052e16;font-weight:700;">Salva</button>
+          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px;">
+            <button type="button" class="btn-cancel-inline btn-reset">Annulla</button>
+            <button type="button" class="btn-save-inline btn-save" style="width:auto;">Salva</button>
           </div>
         </div>
       ` : "";
@@ -245,9 +290,9 @@ if (groupsGrid) {
               await saveData();
               editingGroupId = null;
               renderGroups(searchInput ? searchInput.value : "", groupJumpSelect ? groupJumpSelect.value : "all");
-              alert(`${group.name} salvato online!`);
-            } catch (err) {
-              alert("Errore salvataggio Firebase.");
+              window.showAppToast(`${group.name} salvato online!`);
+            } catch (_) {
+              window.showAppToast("Errore salvataggio Firebase.");
             }
           });
           card.querySelector(".btn-cancel-inline").addEventListener("click", (e) => {
@@ -536,12 +581,11 @@ function renderAdminTickets() {
   }
 })();
 
-// --- CARTELLA ADMIN 2: DATI SENSIBILI ISCRITTI ---
+// --- CARTELLA ADMIN 2: DATI SENSIBILI ISCRITTI (10 COLONNE ALLINEATE) ---
 let sensibiliCache = [];
 async function loadDatiSensibili() {
   if (!isAdminModeActive()) return;
   const tbody = document.getElementById("sensibili-tbody");
-  const stats = document.getElementById("sensibili-stats");
   if (!tbody) return;
 
   try {
@@ -552,7 +596,7 @@ async function loadDatiSensibili() {
     sensibiliCache = data ? (Array.isArray(data) ? data.filter(Boolean) : Object.values(data)) : [];
     renderDatiSensibili();
   } catch (err) {
-    tbody.innerHTML = `<tr><td colspan="11">Errore caricamento: ${escapeHtml(err.message)}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="10">Errore caricamento: ${escapeHtml(err.message)}</td></tr>`;
   }
 }
 
@@ -562,14 +606,16 @@ function renderDatiSensibili() {
   const q = (document.getElementById("sensibili-search")?.value || "").trim().toLowerCase();
   if (!tbody) return;
 
-  if (stats) stats.textContent = `Totale iscritti registrati: ${sensibiliCache.length} (Posti: ${Math.min(100, sensibiliCache.length)}/100 · Riserve: ${Math.max(0, sensibiliCache.length - 100)})`;
+  if (stats) {
+    stats.textContent = `Totale iscritti registrati: ${sensibiliCache.length} (Posti: ${Math.min(100, sensibiliCache.length)}/100 · Riserve: ${Math.max(0, sensibiliCache.length - 100)})`;
+  }
 
   const rows = sensibiliCache
     .map((r, i) => ({ ...r, _idx: i + 1 }))
     .filter((r) => !q || JSON.stringify(r).toLowerCase().includes(q));
 
   if (!rows.length) {
-    tbody.innerHTML = `<tr><td colspan="11">Nessun iscritto trovato nel nodo /dati_sensibili di Firebase.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="10">Nessun iscritto trovato nel nodo /dati_sensibili di Firebase.</td></tr>`;
     return;
   }
 
@@ -582,10 +628,9 @@ function renderDatiSensibili() {
       <td>${r.maggiorenne18 ? "Sì" : "No"}</td>
       <td>${escapeHtml(r.psnId || "-")}</td>
       <td>${escapeHtml(r.twitchNick || "-")}</td>
-      <td>${r.followTwitch ? "Sì" : "No"}</td>
       <td>${escapeHtml(r.discordContact || "-")}</td>
       <td>${escapeHtml(r.recapitoEmail || "-")}</td>
-      <td>${r.impegnoQuota10 ? "Sì" : "No"}</td>
+      <td>${r.confermaPresenza ?? r.impegnoQuota10 ? "Sì" : "No"}</td>
     </tr>
   `).join("");
 }
