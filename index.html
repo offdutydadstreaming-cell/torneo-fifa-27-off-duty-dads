@@ -1076,7 +1076,7 @@
     }
 
     /* =========================================================
-       BOTTOM SHEETS (TEAM, INSTALLA APP, ADMIN BANNER, SPOT)
+       BOTTOM SHEETS (TEAM, INSTALLA APP, ADMIN BANNER, SPOT, GUIDA)
        ========================================================= */
     .sheet-backdrop {
       position: fixed;
@@ -1263,45 +1263,46 @@
       opacity: 1;
       transform: translate(-50%, 0);
     }
+
     .guide-intro {
-  margin: 0 0 12px;
-  font-size: 0.82rem;
-  line-height: 1.45;
-  color: var(--text-secondary);
-}
+      margin: 0 0 12px;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
 
-.guide-list {
-  margin: 6px 0 0;
-  padding-left: 17px;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  font-size: 0.82rem;
-  line-height: 1.45;
-  color: var(--text-secondary);
-}
+    .guide-list {
+      margin: 6px 0 0;
+      padding-left: 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
 
-.guide-pill {
-  display: inline-block;
-  padding: 1px 7px;
-  border-radius: 6px;
-  background: rgba(56, 189, 248, 0.16);
-  border: 1px solid rgba(56, 189, 248, 0.35);
-  color: #e0f2fe;
-  font-size: 0.76rem;
-  font-weight: 800;
-}
+    .guide-pill {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #e0f2fe;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
 
-.guide-warn {
-  margin-top: 12px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: rgba(127, 29, 29, 0.35);
-  border: 1px solid rgba(248, 113, 113, 0.5);
-  font-size: 0.78rem;
-  line-height: 1.45;
-  color: #fecaca;
-}
+    .guide-warn {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(127, 29, 29, 0.35);
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: #fecaca;
+    }
   </style>
 </head>
 <body id="top">
@@ -1658,12 +1659,12 @@
           <span class="social-tile-title">TikTok Ufficiale ↗</span>
         </a>
 
-        <!-- INSERISCI QUI IL LINK PERMANENTE DEL SERVER DISCORD AL POSTO DI #discord -->
         <a
           href="https://discord.gg/WzWRzHbt9R"
+          target="_blank"
+          rel="noopener noreferrer"
           id="btn-discord-card"
           class="social-tile is-discord"
-          data-toast-msg="Ricorda di sostituire #discord con il link invito permanente del vostro server Discord!"
         >
           <div class="discord-info">
             <span class="social-tile-label">Community &amp; Risultati</span>
@@ -1783,7 +1784,7 @@
   </main>
 
   <!-- BARRA DI NAVIGAZIONE INFERIORE STILE APP -->
-<nav class="bottom-dock" aria-label="Menu rapido app">
+  <nav class="bottom-dock" aria-label="Menu rapido app">
     <a href="#top" class="dock-btn is-active" data-dock="home">
       <span class="dock-icon" aria-hidden="true">🏠</span>
       <span>Home</span>
@@ -1927,8 +1928,65 @@
         <h3 class="sheet-title">Regia Spot / Player in Evidenza</h3>
         <button type="button" class="sheet-close" data-close-sheet="admin-promo-sheet">Chiudi ✕</button>
       </div>
-<!-- BOTTOM SHEET 5: GUIDA OPERATIVA ADMIN (SOLO ADMIN) -->
-  <div id="admin-guide-sheet" class="sheet-backdrop admin-only" role="dialog" aria-modal="true" aria-label="Guida Completa Admin">
+
+      <div class="admin-field-group">
+        <label for="admin-promo-mode">Stato tendina Spot / Player</label>
+        <select id="admin-promo-mode" class="admin-select">
+          <option value="modifiable">Modificabile (parte chiuso)</option>
+          <option value="open">Aperto</option>
+          <option value="closed">Chiuso</option>
+        </select>
+      </div>
+
+      <label class="admin-toggle-row">
+        <span>Consenti agli utenti di aprire/chiudere la tendina</span>
+        <input type="checkbox" id="admin-promo-allow-toggle" checked style="width:20px;height:20px;" />
+      </label>
+
+      <div class="admin-field-group">
+        <label for="admin-promo-badge">Etichetta in alto (es. SPOT · SPONSOR / LIVE)</label>
+        <input type="text" id="admin-promo-badge" class="admin-input" placeholder="IN EVIDENZA · SPOT" />
+      </div>
+
+      <div class="admin-field-group">
+        <label for="admin-promo-title">Titolo del box</label>
+        <input type="text" id="admin-promo-title" class="admin-input" placeholder="Video & Dirette in Evidenza" />
+      </div>
+
+      <div class="admin-field-group">
+        <label for="admin-promo-url">URL Media (Twitch Live/VOD/Clip, YouTube, ./file.mp4, link diretto)</label>
+        <input
+          type="text"
+          id="admin-promo-url"
+          class="admin-input"
+          placeholder="https://www.twitch.tv/offdutydadsstreaming oppure ./spot.mp4"
+        />
+        <span class="admin-hint">
+          Accetta: link Twitch (live, VOD, clip), YouTube (video, live, Shorts), file video/immagine sul tuo sito (es. <code>./spot.mp4</code>) o link incorporabile.
+        </span>
+      </div>
+
+      <div class="admin-field-group">
+        <label for="admin-promo-file">Oppure carica Immagine / GIF dal dispositivo (max 450 KB)</label>
+        <input type="file" id="admin-promo-file" accept="image/*,video/*" class="admin-input" />
+        <span class="admin-hint">
+          Immagini/GIF ≤ 450 KB vengono salvate su Firebase. Per video <code>.mp4</code> caricali nella cartella del sito e scrivi <code>./nomefile.mp4</code> sopra.
+        </span>
+      </div>
+
+      <div class="admin-field-group">
+        <label for="admin-promo-cta-url">Link pulsante "Scopri di più" (opzionale, lascia vuoto per nasconderlo)</label>
+        <input type="url" id="admin-promo-cta-url" class="admin-input" placeholder="https://..." />
+      </div>
+
+      <button type="button" id="btn-apply-promo-admin" class="event-cta cta-primary">
+        Salva Spot / Player Online per Tutti
+      </button>
+    </div>
+  </div>
+
+  <!-- BOTTOM SHEET 5: GUIDA OPERATIVA ADMIN -->
+  <div id="admin-guide-sheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Guida Completa Admin">
     <div class="sheet-panel">
       <div class="sheet-handle" aria-hidden="true"></div>
       <div class="sheet-header">
@@ -2024,63 +2082,6 @@
       <div class="guide-warn">
         <strong>Promemoria:</strong> prima di modificare una sezione, apri sempre il relativo pannello (es. <em>Spot / Player</em> o <em>Match Live</em>): l'app scarica in automatico l'ultima versione salvata dall'altro Admin così evitate di sovrascrivervi a vicenda.
       </div>
-    </div>
-  </div>
-
-
-      <div class="admin-field-group">
-        <label for="admin-promo-mode">Stato tendina Spot / Player</label>
-        <select id="admin-promo-mode" class="admin-select">
-          <option value="modifiable">Modificabile (parte chiuso)</option>
-          <option value="open">Aperto</option>
-          <option value="closed">Chiuso</option>
-        </select>
-      </div>
-
-      <label class="admin-toggle-row">
-        <span>Consenti agli utenti di aprire/chiudere la tendina</span>
-        <input type="checkbox" id="admin-promo-allow-toggle" checked style="width:20px;height:20px;" />
-      </label>
-
-      <div class="admin-field-group">
-        <label for="admin-promo-badge">Etichetta in alto (es. SPOT · SPONSOR / LIVE)</label>
-        <input type="text" id="admin-promo-badge" class="admin-input" placeholder="IN EVIDENZA · SPOT" />
-      </div>
-
-      <div class="admin-field-group">
-        <label for="admin-promo-title">Titolo del box</label>
-        <input type="text" id="admin-promo-title" class="admin-input" placeholder="Video & Dirette in Evidenza" />
-      </div>
-
-      <div class="admin-field-group">
-        <label for="admin-promo-url">URL Media (Twitch Live/VOD/Clip, YouTube, ./file.mp4, link diretto)</label>
-        <input
-          type="text"
-          id="admin-promo-url"
-          class="admin-input"
-          placeholder="https://www.twitch.tv/offdutydadsstreaming oppure ./spot.mp4"
-        />
-        <span class="admin-hint">
-          Accetta: link Twitch (live, VOD, clip), YouTube (video, live, Shorts), file video/immagine sul tuo sito (es. <code>./spot.mp4</code>) o link incorporabile.
-        </span>
-      </div>
-
-      <div class="admin-field-group">
-        <label for="admin-promo-file">Oppure carica Immagine / GIF dal dispositivo (max 450 KB)</label>
-        <input type="file" id="admin-promo-file" accept="image/*,video/*" class="admin-input" />
-        <span class="admin-hint">
-          Immagini/GIF ≤ 450 KB vengono salvate su Firebase. Per video <code>.mp4</code> caricali nella cartella del sito e scrivi <code>./nomefile.mp4</code> sopra.
-        </span>
-      </div>
-
-      <div class="admin-field-group">
-        <label for="admin-promo-cta-url">Link pulsante "Scopri di più" (opzionale, lascia vuoto per nasconderlo)</label>
-        <input type="url" id="admin-promo-cta-url" class="admin-input" placeholder="https://..." />
-      </div>
-
-      <button type="button" id="btn-apply-promo-admin" class="event-cta cta-primary">
-        Salva Spot / Player Online per Tutti
-      </button>
     </div>
   </div>
 
@@ -2186,7 +2187,7 @@
       });
 
       // =========================================================
-      // 2. GESTIONE BOTTOM SHEETS (TEAM, INSTALLA, ADMIN BANNER, SPOT)
+      // 2. GESTIONE BOTTOM SHEETS (TEAM, INSTALLA, ADMIN BANNER, SPOT, GUIDA)
       // =========================================================
       function isAnyAdminSheetOpen() {
         return Boolean(
@@ -2836,6 +2837,7 @@
           "Hub completo salvato online per tutti!"
         );
       });
+
       document.getElementById("btn-open-admin-guide")?.addEventListener("click", () => {
         toggleSheet("admin-guide-sheet", true);
       });
@@ -2854,18 +2856,14 @@
       // =========================================================
       const dockHome = document.querySelector('[data-dock="home"]');
       const dockEventi = document.querySelector('[data-dock="eventi"]');
-      const dockFaq = document.querySelector('[data-dock="faq"]');
       const eventiSection = document.getElementById("sezione-eventi");
-      const faqSection = document.getElementById("sezione-faq");
 
       window.addEventListener("scroll", () => {
-        if (!eventiSection || !faqSection) return;
+        if (!eventiSection) return;
         const evTop = eventiSection.getBoundingClientRect().top;
-        const faqTop = faqSection.getBoundingClientRect().top;
 
         dockHome?.classList.toggle("is-active", evTop > 180);
-        dockEventi?.classList.toggle("is-active", evTop <= 180 && faqTop > 220);
-        dockFaq?.classList.toggle("is-active", faqTop <= 220);
+        dockEventi?.classList.toggle("is-active", evTop <= 180);
       }, { passive: true });
     })();
   </script>
