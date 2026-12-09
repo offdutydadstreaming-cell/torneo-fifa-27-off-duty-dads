@@ -1263,6 +1263,45 @@
       opacity: 1;
       transform: translate(-50%, 0);
     }
+    .guide-intro {
+  margin: 0 0 12px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.guide-list {
+  margin: 6px 0 0;
+  padding-left: 17px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.guide-pill {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #e0f2fe;
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.guide-warn {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(127, 29, 29, 0.35);
+  border: 1px solid rgba(248, 113, 113, 0.5);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: #fecaca;
+}
   </style>
 </head>
 <body id="top">
@@ -1284,6 +1323,7 @@
           <button type="button" id="btn-open-promo-admin" style="background:#facc15;color:#1c1204;">Spot / Player</button>
           <button type="button" id="btn-open-banner-admin" style="background:#38bdf8;color:#082f49;">Banner &amp; Live</button>
           <button type="button" id="btn-save-hub-online" style="background:#22c55e;color:#052e16;">Salva Hub</button>
+          <button type="button" id="btn-open-admin-guide" style="background:#f8fafc;color:#0f172a;">📘 Guida</button>
           <button type="button" id="btn-hub-logout" style="background:#ef4444;color:#fff;">Esci</button>
         </div>
       </div>
@@ -1743,7 +1783,7 @@
   </main>
 
   <!-- BARRA DI NAVIGAZIONE INFERIORE STILE APP -->
-  <nav class="bottom-dock" aria-label="Menu rapido app">
+<nav class="bottom-dock" aria-label="Menu rapido app">
     <a href="#top" class="dock-btn is-active" data-dock="home">
       <span class="dock-icon" aria-hidden="true">🏠</span>
       <span>Home</span>
@@ -1752,9 +1792,9 @@
       <span class="dock-icon" aria-hidden="true">🏆</span>
       <span>Eventi</span>
     </a>
-    <a href="#sezione-faq" class="dock-btn" data-dock="faq">
-      <span class="dock-icon" aria-hidden="true">❓</span>
-      <span>FAQ</span>
+    <a href="fan-zone.html" class="dock-btn">
+      <span class="dock-icon" aria-hidden="true">🔥</span>
+      <span>Fan Zone</span>
     </a>
     <button type="button" class="dock-btn" id="btn-open-credits-sheet">
       <span class="dock-icon" aria-hidden="true">👥</span>
@@ -1887,6 +1927,106 @@
         <h3 class="sheet-title">Regia Spot / Player in Evidenza</h3>
         <button type="button" class="sheet-close" data-close-sheet="admin-promo-sheet">Chiudi ✕</button>
       </div>
+<!-- BOTTOM SHEET 5: GUIDA OPERATIVA ADMIN (SOLO ADMIN) -->
+  <div id="admin-guide-sheet" class="sheet-backdrop admin-only" role="dialog" aria-modal="true" aria-label="Guida Completa Admin">
+    <div class="sheet-panel">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h3 class="sheet-title">📘 Manuale Rapido Admin</h3>
+        <button type="button" class="sheet-close" data-close-sheet="admin-guide-sheet">Chiudi ✕</button>
+      </div>
+
+      <p class="guide-intro">
+        Ogni modifica salvata da PC o telefono viene pubblicata su Firebase e si aggiorna in automatico per tutti gli utenti e per l'altro Admin entro <strong>5–10 secondi</strong>.
+      </p>
+
+      <div class="faq-list">
+        <!-- 1. ACCESSO -->
+        <details class="faq-item" open>
+          <summary>
+            <span>1. Come entrare e uscire da Admin</span>
+            <span class="faq-chevron" aria-hidden="true">▸</span>
+          </summary>
+          <div class="faq-answer">
+            <ul class="guide-list">
+              <li><strong>Accesso:</strong> tocca <strong>7 volte di fila</strong> (entro 2,5 secondi) il logo <strong>OFF DUTY DADS</strong> in alto a sinistra su qualsiasi pagina ed entra con una delle 2 email Admin.</li>
+              <li><strong>Barra rossa:</strong> quando sei autenticato compare in alto. Gli utenti normali non la vedono mai.</li>
+              <li><strong>Uscita:</strong> premi <span class="guide-pill">Esci</span> nella barra rossa per tornare alla visualizzazione utente.</li>
+            </ul>
+          </div>
+        </details>
+
+        <!-- 2. HOME -->
+        <details class="faq-item">
+          <summary>
+            <span>2. Funzioni nella Home (index.html)</span>
+            <span class="faq-chevron" aria-hidden="true">▸</span>
+          </summary>
+          <div class="faq-answer">
+            <ul class="guide-list">
+              <li><span class="guide-pill">Spot / Player</span> — Gestisce il box fisso sotto il benvenuto. Puoi incollare un link <strong>Twitch</strong> (live, VOD <code>/videos/...</code>, clip), <strong>YouTube</strong>, un video sul sito (es. <code>./spot.mp4</code>) oppure caricare un'immagine/GIF (max 450 KB). Puoi decidere se la tendina parte <em>Aperta</em>, <em>Chiusa</em> o <em>Modificabile</em> e se bloccare o no l'apertura agli utenti. Salva subito online.</li>
+              <li><span class="guide-pill">Banner &amp; Live</span> — Parte alta: accende/spegne la striscia avviso in cima all'app, cambia testo, link e colore. Parte bassa: gestisce il link Twitch del box <em>Diretta &amp; Replay</em> in fondo alla pagina e permette di forzarlo visibile anche senza partita attiva. Salva subito online.</li>
+              <li><strong>Stato Eventi (Pallini 🟢 🟡 ⚪):</strong> dentro ogni card della sezione <em>Eventi</em> trovi il menu <em>Stato Admin</em> per cambiare il pallino tra <em>Iscrizioni / In corso</em>, <em>In arrivo</em> e <em>Conclusi</em>. Dopo averlo cambiato, premi <span class="guide-pill">Salva Hub</span> nella barra rossa per pubblicarlo.</li>
+              <li><span class="guide-pill">Salva Hub</span> — Salva online tutte le impostazioni della Home (obbligatorio dopo aver cambiato i pallini degli eventi).</li>
+            </ul>
+          </div>
+        </details>
+
+        <!-- 3. FAN ZONE -->
+        <details class="faq-item">
+          <summary>
+            <span>3. Funzioni nella Fan Zone (fan-zone.html)</span>
+            <span class="faq-chevron" aria-hidden="true">▸</span>
+          </summary>
+          <div class="faq-answer">
+            <ul class="guide-list">
+              <li><span class="guide-pill">Match Live</span> — Regia della partita in diretta. Spuntando <em>Diretta / Match attivo ora</em> fai comparire il tabellone punteggio in fondo alla Home e sull'overlay OBS. Da qui aggiorni fase, nomi, gol e il <strong>Link Twitch</strong> (si sincronizza in automatico sia sulla Home sia in Tifo Live).</li>
+              <li><span class="guide-pill">Tifo Live</span> — Regia del sondaggio in diretta. Usa <em>Salva Modifiche</em> per correggere un nome senza perdere i voti; usa <em>Avvia Nuovo Match &amp; Azzera Voti</em> quando inizia una partita nuova.</li>
+              <li><span class="guide-pill">Fanta-Torneo</span> — Regia della classifica pronostici (+3 pt esito 1/X/2, +2 pt risultato esatto).
+                <br>① Inserisci titolo e giocatori e premi <em>Avvia Nuovo Match Pronostici</em> per aprire le giocate.
+                <br>② Prima del calcio d'inizio puoi togliere la spunta <em>Pronostici aperti</em> e salvare per bloccare nuovi pronostici.
+                <br>③ A fine partita inserisci i gol reali e premi <em>Calcola Punti &amp; Aggiorna Classifica</em> (assegna i punti a tutti in automatico).</li>
+              <li><strong>Scheda Libero Ora:</strong> come Admin vedi il tasto <span class="guide-pill">🧹 Pulisci scaduti</span> (elimina dal database gli annunci vecchi oltre 60 min) e <span class="guide-pill">🗑 Rimuovi</span> su ogni annuncio per moderare lo spam.</li>
+              <li><strong>Scheda Risultati:</strong> come Admin vedi <span class="guide-pill">✔ Approva ufficiale</span> (rende definitivo un risultato confermato o risolve una contestazione) e <span class="guide-pill">🗑 Elimina</span> per cancellare invii errati.</li>
+            </ul>
+          </div>
+        </details>
+
+        <!-- 4. TORNEO -->
+        <details class="faq-item">
+          <summary>
+            <span>4. Pagina Torneo (torneo-fc27.html)</span>
+            <span class="faq-chevron" aria-hidden="true">▸</span>
+          </summary>
+          <div class="faq-answer">
+            <ul class="guide-list">
+              <li>Con lo stesso accesso Admin (7 tap sul logo) si sbloccano le modifiche ai gironi, ai turni e ai testi del torneo. Ricorda sempre di premere il tasto di salvataggio della sezione dopo ogni modifica.</li>
+            </ul>
+          </div>
+        </details>
+
+        <!-- 5. ERRORI COMUNI -->
+        <details class="faq-item">
+          <summary>
+            <span>5. Risoluzione problemi rapidi</span>
+            <span class="faq-chevron" aria-hidden="true">▸</span>
+          </summary>
+          <div class="faq-answer">
+            <ul class="guide-list">
+              <li><strong>Errore HTTP 401 al salvataggio:</strong> la sessione Admin scade dopo 1 ora. Premi <span class="guide-pill">Esci</span>, ricarica la pagina, rifai i 7 tap sul logo e accedi di nuovo.</li>
+              <li><strong>Il video Twitch non si carica:</strong> controlla di non aver incollato il link due volte di seguito nel campo URL e verifica che il video non sia riservato ai soli abbonati.</li>
+              <li><strong>Modifica non ancora visibile sul telefono:</strong> attendi 10 secondi oppure chiudi e riapri l'app per forzare il ricaricamento.</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+
+      <div class="guide-warn">
+        <strong>Promemoria:</strong> prima di modificare una sezione, apri sempre il relativo pannello (es. <em>Spot / Player</em> o <em>Match Live</em>): l'app scarica in automatico l'ultima versione salvata dall'altro Admin così evitate di sovrascrivervi a vicenda.
+      </div>
+    </div>
+  </div>
+
 
       <div class="admin-field-group">
         <label for="admin-promo-mode">Stato tendina Spot / Player</label>
@@ -2695,6 +2835,9 @@
           },
           "Hub completo salvato online per tutti!"
         );
+      });
+      document.getElementById("btn-open-admin-guide")?.addEventListener("click", () => {
+        toggleSheet("admin-guide-sheet", true);
       });
 
       document.getElementById("btn-hub-logout")?.addEventListener("click", async () => {

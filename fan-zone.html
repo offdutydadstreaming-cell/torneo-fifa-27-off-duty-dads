@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="style.css" />
   <style>
     /* =========================================================
-       STILI SPECIFICI FAN ZONE (PLAYER PASS, TIFO LIVE & CARICA)
+       STILI SPECIFICI FAN ZONE (6 SEZIONI A TASTI SINGOLI)
        ========================================================= */
     .fanzone-tabs {
       display: grid;
@@ -27,15 +27,15 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       min-height: 48px;
-      padding: 10px 8px;
+      padding: 9px 6px;
       border-radius: 14px;
       border: 1px solid rgba(56, 189, 248, 0.35);
       background: rgba(10, 25, 50, 0.85);
       color: var(--text-secondary);
       font-family: inherit;
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       font-weight: 900;
       cursor: pointer;
       text-align: center;
@@ -68,6 +68,27 @@
       box-shadow: 0 6px 18px rgba(251, 146, 60, 0.28);
     }
 
+    .fanzone-tab-btn.is-active-fanta {
+      background: linear-gradient(135deg, rgba(234, 179, 8, 0.34), rgba(14, 34, 68, 0.95));
+      border-color: #fde047;
+      color: #fef9c3;
+      box-shadow: 0 6px 18px rgba(250, 204, 21, 0.25);
+    }
+
+    .fanzone-tab-btn.is-active-libero {
+      background: linear-gradient(135deg, rgba(22, 163, 74, 0.36), rgba(6, 36, 24, 0.95));
+      border-color: #22c55e;
+      color: #dcfce7;
+      box-shadow: 0 6px 18px rgba(34, 197, 94, 0.26);
+    }
+
+    .fanzone-tab-btn.is-active-risultati {
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.42), rgba(8, 28, 56, 0.95));
+      border-color: #38bdf8;
+      color: #e0f2fe;
+      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.28);
+    }
+
     .fanzone-panel {
       margin-top: 16px;
       animation: cardFadeIn 0.28s ease both;
@@ -81,12 +102,24 @@
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
     }
 
+    .fanzone-card + .fanzone-card {
+      margin-top: 14px;
+    }
+
     .fanzone-card.is-live-card {
       border-color: rgba(192, 132, 252, 0.48);
     }
 
     .fanzone-card.is-hype-card {
       border-color: rgba(251, 146, 60, 0.52);
+    }
+
+    .fanzone-card.is-green-card {
+      border-color: rgba(34, 197, 94, 0.48);
+    }
+
+    .fanzone-card.is-blue-card {
+      border-color: rgba(56, 189, 248, 0.5);
     }
 
     /* Anteprima Canvas Prestige Gold */
@@ -120,9 +153,15 @@
       gap: 9px;
     }
 
+    .pass-form-row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
     .pass-label {
       display: block;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.05em;
@@ -140,7 +179,7 @@
       background: #08152b;
       color: #ffffff;
       font-family: inherit;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 700;
     }
 
@@ -181,8 +220,51 @@
       transform: scale(0.97);
     }
 
+    .btn-mini {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 11px;
+      border-radius: 9px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(15, 38, 72, 0.9);
+      color: #e0f2fe;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-mini.is-green {
+      border-color: rgba(34, 197, 94, 0.65);
+      background: rgba(22, 163, 74, 0.22);
+      color: #86efac;
+    }
+
+    .btn-mini.is-red {
+      border-color: rgba(239, 68, 68, 0.65);
+      background: rgba(153, 27, 27, 0.35);
+      color: #fecaca;
+    }
+
+    .btn-mini.is-gold {
+      border-color: rgba(250, 204, 21, 0.65);
+      background: rgba(202, 138, 4, 0.25);
+      color: #fef08a;
+    }
+
+    .card-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
     /* =========================================================
-       TIFO LIVE (VOTAZIONE IN TEMPO REALE)
+       TIFO LIVE (VOTAZIONE IN TEMPO REALE + PLAYER TWITCH)
        ========================================================= */
     .tifo-header-badge {
       display: inline-flex;
@@ -206,17 +288,33 @@
       color: #cbd5e1;
     }
 
+    .tifo-header-badge.is-green {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: rgba(34, 197, 94, 0.55);
+      color: #86efac;
+    }
+
     .tifo-match-title {
       margin: 0 0 4px;
-      font-size: 1.2rem;
+      font-size: 1.16rem;
       font-weight: 900;
       color: #ffffff;
     }
 
     .tifo-match-sub {
-      margin: 0 0 16px;
-      font-size: 0.84rem;
+      margin: 0 0 14px;
+      font-size: 0.83rem;
       color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .tifo-player-box {
+      margin-bottom: 16px;
+    }
+
+    .tifo-player-box .twitch-embed-wrap {
+      margin-top: 0;
+      margin-bottom: 10px;
     }
 
     .tifo-vs-board {
@@ -363,6 +461,186 @@
     }
 
     /* =========================================================
+       FANTA-TORNEO, LIBERO ORA & RISULTATI
+       ========================================================= */
+    .fanta-pick-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .fanta-pick-btn {
+      min-height: 44px;
+      padding: 8px 6px;
+      border-radius: 11px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(8, 21, 44, 0.9);
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .fanta-pick-btn.is-selected {
+      border-color: #facc15;
+      background: rgba(202, 138, 4, 0.32);
+      color: #fef08a;
+    }
+
+    .leaderboard-list,
+    .board-items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 10px;
+    }
+
+    .lb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(8, 21, 44, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+    }
+
+    .lb-row.is-top1 {
+      border-color: rgba(250, 204, 21, 0.65);
+      background: linear-gradient(90deg, rgba(202, 138, 4, 0.22), rgba(8, 21, 44, 0.92));
+    }
+
+    .lb-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .lb-rank {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 900;
+      background: rgba(56, 189, 248, 0.16);
+      color: #38bdf8;
+      flex-shrink: 0;
+    }
+
+    .lb-row.is-top1 .lb-rank {
+      background: #facc15;
+      color: #1c1204;
+    }
+
+    .lb-name {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #ffffff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .lb-meta {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .lb-pts {
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: #fde047;
+      flex-shrink: 0;
+    }
+
+    .board-item-card {
+      padding: 12px;
+      border-radius: 13px;
+      background: rgba(8, 21, 44, 0.92);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .board-item-card.is-report {
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .board-item-card.status-pending {
+      border-color: rgba(250, 204, 21, 0.45);
+    }
+
+    .board-item-card.status-confirmed,
+    .board-item-card.status-approved {
+      border-color: rgba(34, 197, 94, 0.5);
+    }
+
+    .board-item-card.status-disputed {
+      border-color: rgba(239, 68, 68, 0.6);
+    }
+
+    .board-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .board-psn {
+      font-size: 0.96rem;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .board-note {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .board-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .report-score-big {
+      text-align: center;
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: #ffffff;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(15, 34, 66, 0.8);
+    }
+
+    .report-confirm-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .empty-state-box {
+      padding: 16px;
+      border-radius: 12px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      background: rgba(8, 21, 44, 0.65);
+      border: 1px dashed rgba(148, 163, 184, 0.3);
+    }
+
+    /* =========================================================
        CARICA PRE-MATCH (SPOGLIATOIO & ESULTANZA)
        ========================================================= */
     .hype-quote-box {
@@ -427,12 +705,13 @@
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: calc(18px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+      padding: calc(18px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
       background:
         radial-gradient(circle at 50% 22%, rgba(250, 204, 21, 0.18), transparent 52%),
         radial-gradient(circle at 20% 75%, rgba(56, 189, 248, 0.18), transparent 48%),
         linear-gradient(180deg, #040914 0%, #07142b 60%, #030711 100%);
-      overflow: hidden;
+      overflow-y: auto;
+      overflow-x: hidden;
     }
 
     .hype-fx-canvas {
@@ -448,11 +727,12 @@
       position: relative;
       z-index: 3;
       width: 100%;
-      max-width: 480px;
+      max-width: 520px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-shrink: 0;
     }
 
     .hype-badge {
@@ -483,16 +763,17 @@
       position: relative;
       z-index: 3;
       width: 100%;
-      max-width: 480px;
+      max-width: 520px;
       text-align: center;
       margin: auto 0;
+      padding: 12px 0;
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
 
     .hype-big-nick {
-      font-size: clamp(2rem, 8.8vw, 3rem);
+      font-size: clamp(1.8rem, min(8.2vw, 9dvh), 3rem);
       font-weight: 900;
       letter-spacing: 0.02em;
       background: linear-gradient(90deg, #fef08a, #38bdf8, #c084fc);
@@ -501,15 +782,16 @@
       color: transparent;
       text-transform: uppercase;
       text-shadow: 0 6px 24px rgba(0, 0, 0, 0.65);
+      line-height: 1.1;
     }
 
     .hype-big-quote {
-      font-size: clamp(1.05rem, 4.2vw, 1.35rem);
+      font-size: clamp(0.95rem, min(4vw, 4.4dvh), 1.32rem);
       font-weight: 800;
-      line-height: 1.42;
+      line-height: 1.4;
       color: #ffffff;
       text-shadow: 0 4px 20px rgba(0, 0, 0, 0.85);
-      padding: 15px 16px;
+      padding: 14px 16px;
       border-radius: 18px;
       background: rgba(6, 16, 36, 0.78);
       border: 1px solid rgba(250, 204, 21, 0.45);
@@ -519,11 +801,12 @@
       position: relative;
       z-index: 3;
       width: 100%;
-      max-width: 480px;
+      max-width: 520px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      flex-shrink: 0;
     }
 
     .hype-bottom-tag {
@@ -545,6 +828,29 @@
       font-weight: 900;
       cursor: pointer;
     }
+
+    @media (orientation: landscape) and (max-height: 540px) {
+      .hype-fullscreen {
+        padding-top: calc(10px + env(safe-area-inset-top));
+        padding-bottom: calc(12px + env(safe-area-inset-bottom));
+      }
+      .hype-top-bar,
+      .hype-stage-center,
+      .hype-bottom-bar {
+        max-width: 680px;
+      }
+      .hype-stage-center {
+        gap: 8px;
+        padding: 6px 0;
+      }
+      .hype-big-nick {
+        font-size: clamp(1.4rem, 7.5dvh, 2.2rem);
+      }
+      .hype-big-quote {
+        font-size: clamp(0.85rem, 3.8dvh, 1.05rem);
+        padding: 10px 14px;
+      }
+    }
   </style>
 </head>
 <body id="top">
@@ -562,7 +868,8 @@
         <span><strong>Admin · Fan Zone</strong></span>
         <div class="admin-edit-actions">
           <button type="button" id="btn-open-livematch-admin" style="background:#38bdf8;color:#041324;">Match Live</button>
-          <button type="button" id="btn-open-tifo-admin" style="background:#c084fc;color:#1e0836;">Imposta Tifo Live</button>
+          <button type="button" id="btn-open-tifo-admin" style="background:#c084fc;color:#1e0836;">Tifo Live</button>
+          <button type="button" id="btn-open-fanta-admin" style="background:#facc15;color:#1c1204;">Fanta-Torneo</button>
           <button type="button" id="btn-admin-logout-bar" style="background:#ef4444;color:#fff;">Esci</button>
         </div>
       </div>
@@ -602,14 +909,14 @@
   <main class="app-shell">
     <!-- HERO FAN ZONE -->
     <section class="hero-card" aria-label="Fan Zone OFF DUTY DADS">
-      <div class="hero-kicker">🔥 Community &amp; Social</div>
+      <div class="hero-kicker">🔥 Community &amp; Arena</div>
       <h1 class="hero-title">Fan Zone <span>OFF DUTY DADS</span></h1>
       <p class="hero-desc">
-        Crea il tuo <strong>Player Pass Prestige Gold</strong> in formato Storie 9:16, vota nel <strong>Tifo Live</strong> in tempo reale oppure accendi la <strong>Carica Match</strong> con fuochi d'artificio o animazione del gol.
+        Player Pass 9:16, Tifo Live, Carica Match, Classifica Pronostici <strong>Fanta-Torneo</strong>, bacheca <strong>Libero Ora</strong> per amichevoli 1v1 e invio <strong>Risultati</strong> con conferma avversario.
       </p>
     </section>
 
-    <!-- TRE TASTI PRINCIPALI: PLAYER PASS, TIFO LIVE & CARICA MATCH -->
+    <!-- 6 TASTI SINGOLI FAN ZONE -->
     <div class="fanzone-tabs" role="tablist" aria-label="Sezioni Fan Zone">
       <button type="button" id="tab-player-pass" class="fanzone-tab-btn is-active-gold" role="tab" aria-selected="true">
         <span>👑 Player Pass</span>
@@ -619,6 +926,15 @@
       </button>
       <button type="button" id="tab-hype-match" class="fanzone-tab-btn" role="tab" aria-selected="false">
         <span>⚡ Carica Match</span>
+      </button>
+      <button type="button" id="tab-fanta-torneo" class="fanzone-tab-btn" role="tab" aria-selected="false">
+        <span>🏆 Fanta-Torneo</span>
+      </button>
+      <button type="button" id="tab-libero-ora" class="fanzone-tab-btn" role="tab" aria-selected="false">
+        <span>🎮 Libero Ora</span>
+      </button>
+      <button type="button" id="tab-risultati" class="fanzone-tab-btn" role="tab" aria-selected="false">
+        <span>⚽ Risultati</span>
       </button>
     </div>
 
@@ -709,13 +1025,13 @@
         </div>
 
         <p style="margin:12px 0 0;font-size:0.74rem;color:#94a3b8;text-align:center;line-height:1.4;">
-          Il Player Pass viene generato in locale sul tuo telefono in Alta Definizione (1080×1920) senza occupare memoria online. Taggaci con <strong>@offdutydadstreaming</strong>!
+          Generato in locale sul dispositivo (1080×1920, 0 byte su Firebase). Taggaci con <strong>@offdutydadstreaming</strong>!
         </p>
       </div>
     </section>
 
     <!-- =========================================================
-         SEZIONE 2: TIFO LIVE (VOTAZIONE IN TEMPO REALE)
+         SEZIONE 2: TIFO LIVE (PLAYER INTEGRATO + VOTAZIONE REALTIME)
          ========================================================= -->
     <section id="panel-tifo-live" class="fanzone-panel hidden" aria-label="Tifo Live votazione match">
       <div class="fanzone-card is-live-card">
@@ -725,7 +1041,29 @@
         </div>
 
         <h2 id="tifo-stage-title" class="tifo-match-title">Match in Diretta · OFF DUTY DADS</h2>
-        <p id="tifo-stage-sub" class="tifo-match-sub">Chi vincerà questa sfida? Esprimi il tuo voto e guarda le percentuali muoversi in tempo reale!</p>
+        <p id="tifo-stage-sub" class="tifo-match-sub">Chi vincerà questa sfida? Guarda la diretta qui sotto ed esprimi il tuo voto in tempo reale!</p>
+
+        <div class="tifo-player-box">
+          <div id="tifo-twitch-embed-wrap" class="twitch-embed-wrap hidden">
+            <button type="button" id="btn-exit-tifo-fullscreen" class="btn-exit-fullscreen">✕ Esci</button>
+            <iframe
+              id="tifo-twitch-iframe"
+              src=""
+              allow="autoplay; fullscreen; picture-in-picture"
+              allowfullscreen
+              title="Diretta Twitch OFF DUTY DADS"
+            ></iframe>
+          </div>
+
+          <div id="tifo-player-actions" class="hub-live-actions single-col" style="margin-top:0;">
+            <button type="button" id="btn-toggle-tifo-twitch" class="event-cta cta-soon">
+              <span>▶ Guarda Diretta qui</span>
+            </button>
+            <button type="button" id="btn-expand-tifo-twitch" class="event-cta cta-muted hidden">
+              <span>⛶ Schermo intero</span>
+            </button>
+          </div>
+        </div>
 
         <div class="tifo-vs-board">
           <div class="tifo-player-card side-a">
@@ -761,7 +1099,7 @@
           Tocca un giocatore per esprimere il tuo pronostico!
         </div>
         <div id="tifo-total-votes" class="tifo-total-line">
-          Totale voti registrati: 0 · Aggiornamento automatico ogni 5s
+          Totale voti registrati: 0 · Aggiornamento automatico ogni 10s
         </div>
       </div>
 
@@ -769,10 +1107,10 @@
         href="https://www.twitch.tv/offdutydadsstreaming"
         target="_blank"
         rel="noopener noreferrer"
-        class="event-cta cta-primary"
-        style="margin-top: 12px;"
+        class="event-cta cta-muted"
+        style="margin-top: 10px;"
       >
-        <span>📺 Segui la partita in diretta su Twitch</span>
+        <span>📺 Apri chat e canale su Twitch</span>
         <span aria-hidden="true">↗</span>
       </a>
     </section>
@@ -787,7 +1125,7 @@
         </div>
         <h2 class="tifo-match-title">Carica Match</h2>
         <p class="tifo-match-sub">
-          <strong>Carica Pre-Match</strong> fa esplodere fuochi d'artificio a tutto schermo; <strong>Esultanza Gol</strong> fa partire il pallone in rete con rete che si gonfia e scoppio finale.
+          <strong>Carica Pre-Match</strong> fa esplodere fuochi d'artificio a tutto schermo; <strong>Esultanza Gol</strong> fa partire il pallone in rete con scoppio finale.
         </p>
 
         <div class="pass-form-row-2">
@@ -819,10 +1157,201 @@
             🚀 Avvia Animazione
           </button>
         </div>
+      </div>
+    </section>
 
-        <p style="margin:12px 0 0;font-size:0.74rem;color:#94a3b8;text-align:center;line-height:1.4;">
-          Effetto locale sul dispositivo (0 byte su Firebase). Ideale prima di un match o per clip da condividere.
+    <!-- =========================================================
+         SEZIONE 4: FANTA-TORNEO (CLASSIFICA PRONOSTICI STAGIONALE)
+         ========================================================= -->
+    <section id="panel-fanta-torneo" class="fanzone-panel hidden" aria-label="Fanta-Torneo Classifica Pronostici">
+      <div class="fanzone-card">
+        <div class="card-top-bar">
+          <div id="fanta-status-badge" class="tifo-header-badge is-closed" style="margin-bottom:0;">
+            <span id="fanta-badge-text">PRONOSTICI CHIUSI</span>
+          </div>
+          <button type="button" id="btn-refresh-fanta" class="btn-mini">↻ Aggiorna</button>
+        </div>
+
+        <h2 id="fanta-match-title" class="tifo-match-title">Nessun match aperto al momento</h2>
+        <p id="fanta-match-sub" class="tifo-match-sub">
+          Regole punti: <strong>+3 pt</strong> esito (1/X/2) corretto · <strong>+2 pt bonus</strong> risultato esatto (max 5 pt a partita).
         </p>
+
+        <div id="fanta-form-wrap" class="pass-form-grid">
+          <div>
+            <label for="fanta-user-psn" class="pass-label">Il tuo ID PSN (usato in classifica)</label>
+            <input type="text" id="fanta-user-psn" class="pass-input" maxlength="20" placeholder="Es. FLAVIO_DADS" />
+          </div>
+
+          <div>
+            <span class="pass-label">Esito 1 / X / 2</span>
+            <div class="fanta-pick-row">
+              <button type="button" class="fanta-pick-btn is-selected" data-fanta-pick="A" id="btn-fanta-pick-a">1 · Player A</button>
+              <button type="button" class="fanta-pick-btn" data-fanta-pick="X" id="btn-fanta-pick-x">X · Pareggio</button>
+              <button type="button" class="fanta-pick-btn" data-fanta-pick="B" id="btn-fanta-pick-b">2 · Player B</button>
+            </div>
+          </div>
+
+          <div class="pass-form-row-2">
+            <div>
+              <label for="fanta-score-a" class="pass-label" id="lbl-fanta-score-a">Gol Player A</label>
+              <input type="number" id="fanta-score-a" class="pass-input" min="0" max="20" value="2" />
+            </div>
+            <div>
+              <label for="fanta-score-b" class="pass-label" id="lbl-fanta-score-b">Gol Player B</label>
+              <input type="number" id="fanta-score-b" class="pass-input" min="0" max="20" value="1" />
+            </div>
+          </div>
+
+          <button type="button" id="btn-submit-fanta-pick" class="btn-gold">
+            <span>🏆 Invia Pronostico</span>
+          </button>
+        </div>
+
+        <div id="fanta-user-feedback" class="tifo-status-note"></div>
+      </div>
+
+      <div class="fanzone-card">
+        <div class="card-top-bar">
+          <h3 class="tifo-match-title" style="margin:0;font-size:1.05rem;">🏆 Classifica Stagionale</h3>
+          <span id="fanta-lb-count" class="section-count">0 giocatori</span>
+        </div>
+        <div id="fanta-leaderboard-list" class="leaderboard-list">
+          <div class="empty-state-box">Classifica vuota: i punti compaiono appena viene chiuso il primo match.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SEZIONE 5: LIBERO ORA (BACHECA MATCHMAKING 1V1 + ANTI-SPAM)
+         ========================================================= -->
+    <section id="panel-libero-ora" class="fanzone-panel hidden" aria-label="Bacheca Libero Ora 1v1">
+      <div class="fanzone-card is-green-card">
+        <div class="card-top-bar">
+          <div class="tifo-header-badge is-green" style="margin-bottom:0;">
+            <span class="status-dot dot-green" aria-hidden="true"></span>
+            <span>MATCHMAKING RAPIDO 1V1</span>
+          </div>
+          <button type="button" id="btn-refresh-libero" class="btn-mini">↻ Aggiorna</button>
+        </div>
+
+        <h2 class="tifo-match-title">Cerchi un'amichevole adesso?</h2>
+        <p class="tifo-match-sub">
+          Pubblica il tuo ID PSN: l'annuncio resta visibile per <strong>60 minuti</strong>. Anti-spam attivo: 1 slot per PSN, aggiornabile ogni 5 minuti.
+        </p>
+
+        <div class="pass-form-grid">
+          <div>
+            <label for="libero-psn" class="pass-label">Il tuo ID PSN (3–20 caratteri)</label>
+            <input type="text" id="libero-psn" class="pass-input" maxlength="20" placeholder="Es. PLAYER_ONE" />
+          </div>
+
+          <div class="pass-form-row-2">
+            <div>
+              <label for="libero-platform" class="pass-label">Piattaforma</label>
+              <select id="libero-platform" class="pass-select">
+                <option value="PS5">PS5</option>
+                <option value="Cross-play">Cross-play</option>
+              </select>
+            </div>
+            <div>
+              <label for="libero-window" class="pass-label">Disponibilità</label>
+              <select id="libero-window" class="pass-select">
+                <option value="Ora (60 min)">Ora (60 min)</option>
+                <option value="Stasera 21-23">Stasera 21-23</option>
+                <option value="Prossime 2 ore">Prossime 2 ore</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="libero-note" class="pass-label">Nota breve (facoltativa, max 60 caratteri)</label>
+            <input type="text" id="libero-note" class="pass-input" maxlength="60" placeholder="Es. FC 27 amichevole secca 6 min" />
+          </div>
+
+          <button type="button" id="btn-post-libero" class="btn-save" style="width:100%;">
+            <span>🎮 Pubblica "Sono Libero Ora"</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="fanzone-card is-green-card">
+        <div class="card-top-bar">
+          <h3 class="tifo-match-title" style="margin:0;font-size:1.05rem;">Giocatori disponibili ora</h3>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <span id="libero-count" class="section-count">0 online</span>
+            <button type="button" id="btn-clean-libero-admin" class="btn-mini is-red admin-only">🧹 Pulisci scaduti</button>
+          </div>
+        </div>
+        <div id="libero-board-list" class="board-items-list">
+          <div class="empty-state-box">Nessun giocatore disponibile negli ultimi 60 minuti.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SEZIONE 6: RISULTATI IN-APP (SOLO PUNTEGGI + CONFERMA AVVERSARIO)
+         ========================================================= -->
+    <section id="panel-risultati" class="fanzone-panel hidden" aria-label="Invio e Conferma Risultati">
+      <div class="fanzone-card is-blue-card">
+        <div class="card-top-bar">
+          <div class="hero-kicker" style="margin-bottom:0;">⚽ Solo Punteggi · Zero Screenshot</div>
+          <button type="button" id="btn-refresh-reports" class="btn-mini">↻ Aggiorna</button>
+        </div>
+
+        <h2 class="tifo-match-title">Invia Risultato Partita</h2>
+        <p class="tifo-match-sub">
+          Inserisci il punteggio del tuo match. L'avversario potrà confermarlo in 1 tap (senza poter cambiare i gol) e gli Admin lo renderanno ufficiale.
+        </p>
+
+        <div class="pass-form-grid">
+          <div class="pass-form-row-2">
+            <div>
+              <label for="rep-stage" class="pass-label">Girone / Turno</label>
+              <input type="text" id="rep-stage" class="pass-input" maxlength="40" placeholder="Es. Girone 08" />
+            </div>
+            <div>
+              <label for="rep-submitter" class="pass-label">Il tuo ID PSN</label>
+              <input type="text" id="rep-submitter" class="pass-input" maxlength="20" placeholder="Chi invia" />
+            </div>
+          </div>
+
+          <div class="pass-form-row-2">
+            <div>
+              <label for="rep-player-a" class="pass-label">Giocatore Casa (A)</label>
+              <input type="text" id="rep-player-a" class="pass-input" maxlength="20" placeholder="ID PSN A" />
+            </div>
+            <div>
+              <label for="rep-score-a" class="pass-label">Gol Casa (0–30)</label>
+              <input type="number" id="rep-score-a" class="pass-input" min="0" max="30" value="0" />
+            </div>
+          </div>
+
+          <div class="pass-form-row-2">
+            <div>
+              <label for="rep-player-b" class="pass-label">Giocatore Ospite (B)</label>
+              <input type="text" id="rep-player-b" class="pass-input" maxlength="20" placeholder="ID PSN B" />
+            </div>
+            <div>
+              <label for="rep-score-b" class="pass-label">Gol Ospite (0–30)</label>
+              <input type="number" id="rep-score-b" class="pass-input" min="0" max="30" value="0" />
+            </div>
+          </div>
+
+          <button type="button" id="btn-submit-report" class="event-cta cta-primary">
+            <span>📨 Invia Risultato per Conferma</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="fanzone-card is-blue-card">
+        <div class="card-top-bar">
+          <h3 class="tifo-match-title" style="margin:0;font-size:1.05rem;">Ultimi Risultati Inviati</h3>
+          <span id="reports-count" class="section-count">0 match</span>
+        </div>
+        <div id="reports-list" class="board-items-list">
+          <div class="empty-state-box">Nessun risultato inviato al momento.</div>
+        </div>
       </div>
     </section>
 
@@ -856,7 +1385,7 @@
     </div>
   </div>
 
-  <!-- BARRA INFERIORE STILE APP (INVARIATA) -->
+  <!-- BARRA INFERIORE STILE APP -->
   <nav class="bottom-dock" aria-label="Menu rapido app">
     <a href="index.html" class="dock-btn">
       <span class="dock-icon" aria-hidden="true">🏠</span>
@@ -876,7 +1405,7 @@
     </a>
   </nav>
 
-  <!-- BOTTOM SHEET ADMIN: IMPOSTA MATCH TIFO LIVE -->
+  <!-- BOTTOM SHEET ADMIN 1: IMPOSTA MATCH TIFO LIVE -->
   <div id="tifo-admin-sheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Imposta Tifo Live">
     <div class="sheet-panel">
       <div class="sheet-handle" aria-hidden="true"></div>
@@ -921,7 +1450,7 @@
     </div>
   </div>
 
-  <!-- BOTTOM SHEET ADMIN: IMPOSTA MATCH IN DIRETTA -->
+  <!-- BOTTOM SHEET ADMIN 2: IMPOSTA MATCH IN DIRETTA -->
   <div id="livematch-admin-sheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Imposta Match in Diretta">
     <div class="sheet-panel">
       <div class="sheet-handle" aria-hidden="true"></div>
@@ -946,7 +1475,17 @@
       </label>
 
       <div class="admin-field-group">
-        <label for="admin-lm-stage">Fase / Girone (es. Girone 08 · Scontro diretto)</label>
+        <label for="admin-lm-media-url">Link Twitch da riprodurre (Live, VOD o Clip · sincronizzato con Home)</label>
+        <input
+          type="url"
+          id="admin-lm-media-url"
+          class="admin-input"
+          placeholder="https://www.twitch.tv/offdutydadsstreaming o /videos/123456"
+        />
+      </div>
+
+      <div class="admin-field-group">
+        <label for="admin-lm-stage">Fase / Girone</label>
         <input type="text" id="admin-lm-stage" class="admin-input" placeholder="Girone 08 · Scontro diretto" />
       </div>
 
@@ -971,7 +1510,70 @@
       </div>
 
       <button type="button" id="btn-save-livematch-admin" class="event-cta cta-primary">
-        Salva Match in Diretta
+        Salva Match &amp; Link per Tutti
+      </button>
+    </div>
+  </div>
+
+  <!-- BOTTOM SHEET ADMIN 3: REGIA FANTA-TORNEO (APRI MATCH & CALCOLA PUNTI) -->
+  <div id="fanta-admin-sheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Regia Admin Fanta-Torneo">
+    <div class="sheet-panel">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h3 class="sheet-title">Regia Admin · Fanta-Torneo</h3>
+        <button type="button" class="sheet-close" data-close-sheet="fanta-admin-sheet">Chiudi ✕</button>
+      </div>
+
+      <label class="admin-toggle-row">
+        <span>Pronostici aperti per il match attuale</span>
+        <input type="checkbox" id="admin-fanta-active" style="width:20px;height:20px;" />
+      </label>
+
+      <div class="admin-field-group">
+        <label for="admin-fanta-stage">Titolo Match (es. Quarti · Gara 1)</label>
+        <input type="text" id="admin-fanta-stage" class="admin-input" placeholder="Es. Girone 08 · Big Match" />
+      </div>
+
+      <div class="pass-form-row-2" style="margin-bottom:12px;">
+        <div class="admin-field-group" style="margin-bottom:0;">
+          <label for="admin-fanta-a">Giocatore A (1)</label>
+          <input type="text" id="admin-fanta-a" class="admin-input" placeholder="PLAYER A" />
+        </div>
+        <div class="admin-field-group" style="margin-bottom:0;">
+          <label for="admin-fanta-b">Giocatore B (2)</label>
+          <input type="text" id="admin-fanta-b" class="admin-input" placeholder="PLAYER B" />
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button type="button" id="btn-save-fanta-match" class="event-cta cta-primary">
+          Salva Stato Match Attuale
+        </button>
+        <button type="button" id="btn-new-fanta-match" class="event-cta cta-soon">
+          🆕 Avvia Nuovo Match Pronostici (Apri)
+        </button>
+      </div>
+
+      <hr style="border:0;border-top:1px solid rgba(56,189,248,0.22);margin:16px 0;" />
+
+      <div class="pass-label" style="margin-bottom:8px;">Chiudi Match &amp; Assegna Punti in Classifica</div>
+      <div class="pass-form-row-2" style="margin-bottom:10px;">
+        <div class="admin-field-group" style="margin-bottom:0;">
+          <label for="admin-fanta-final-a">Gol Finali A</label>
+          <input type="number" id="admin-fanta-final-a" class="admin-input" min="0" max="20" value="0" />
+        </div>
+        <div class="admin-field-group" style="margin-bottom:0;">
+          <label for="admin-fanta-final-b">Gol Finali B</label>
+          <input type="number" id="admin-fanta-final-b" class="admin-input" min="0" max="20" value="0" />
+        </div>
+      </div>
+
+      <button type="button" id="btn-score-fanta-match" class="btn-save" style="width:100%;margin-bottom:12px;">
+        🏆 Calcola Punti &amp; Aggiorna Classifica
+      </button>
+
+      <button type="button" id="btn-reset-fanta-lb" class="btn-mini is-red" style="width:100%;min-height:40px;">
+        🗑 Azzera Intera Classifica Stagionale
       </button>
     </div>
   </div>
@@ -985,9 +1587,58 @@
       const DB_URL = "https://torneo-fifa-27-default-rtdb.europe-west1.firebasedatabase.app";
       const TIFO_BASE_URL = `${DB_URL}/tifo_live`;
       const LIVE_MATCH_URL = `${DB_URL}/live_match.json`;
+      const HUB_PLAYER_URL = `${DB_URL}/hub_state/player/mediaUrl.json`;
+      const FANTA_BASE_URL = `${DB_URL}/fanta_torneo`;
+      const LIBERO_BASE_URL = `${DB_URL}/libero_ora`;
+      const REPORTS_BASE_URL = `${DB_URL}/match_reports`;
+      const DEFAULT_TWITCH_URL = "https://www.twitch.tv/offdutydadsstreaming";
+
+      const LIBERO_EXPIRE_MS = 60 * 60 * 1000;      // 60 minuti visibilità
+      const LIBERO_COOLDOWN_MS = 5 * 60 * 1000;     // 5 minuti anti-spam
+      const REPORT_COOLDOWN_MS = 60 * 1000;         // 60 secondi anti-spam tra invii
 
       function isAdminActive() {
         return Boolean(window.__isTorneoAdmin === true || window.__isAdminAuthenticated === true);
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function normalizePsnKey(raw) {
+        return String(raw || "")
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9_-]/g, "")
+          .slice(0, 20);
+      }
+
+      function getSavedPsn() {
+        return localStorage.getItem("odd_user_psn") || "";
+      }
+
+      function saveUserPsn(psn) {
+        const clean = String(psn || "").trim().slice(0, 20);
+        if (clean.length >= 3) {
+          localStorage.setItem("odd_user_psn", clean);
+        }
+      }
+
+      function notify(msg) {
+        if (typeof window.showAppToast === "function") {
+          window.showAppToast(msg);
+          return;
+        }
+        const el = document.getElementById("app-toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        setTimeout(() => el.classList.remove("show"), 3400);
       }
 
       function setSheetVisibility(sheetId, open) {
@@ -1001,50 +1652,180 @@
         el.style.display = open ? "flex" : "";
       }
 
-      document.querySelectorAll('[data-close-sheet="livematch-admin-sheet"]').forEach((btn) => {
-        btn.addEventListener("click", () => setSheetVisibility("livematch-admin-sheet", false));
+      ["livematch-admin-sheet", "tifo-admin-sheet", "fanta-admin-sheet"].forEach((id) => {
+        document.querySelectorAll(`[data-close-sheet="${id}"]`).forEach((btn) => {
+          btn.addEventListener("click", () => setSheetVisibility(id, false));
+        });
+        document.getElementById(id)?.addEventListener("click", (e) => {
+          if (e.target && e.target.id === id) setSheetVisibility(id, false);
+        });
+      });
+
+      // Precompila ID PSN salvato nei nuovi campi
+      const initialSavedPsn = getSavedPsn();
+      if (initialSavedPsn) {
+        ["fanta-user-psn", "libero-psn", "rep-submitter"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el && !el.value) el.value = initialSavedPsn;
+        });
+      }
+
+      // =========================================================
+      // 0. PLAYER TWITCH INTEGRATO IN TIFO LIVE + FULLSCREEN STABILE
+      // =========================================================
+      const tifoWrap = document.getElementById("tifo-twitch-embed-wrap");
+      const tifoIframe = document.getElementById("tifo-twitch-iframe");
+      const tifoActions = document.getElementById("tifo-player-actions");
+      const tifoToggleBtn = document.getElementById("btn-toggle-tifo-twitch");
+      const tifoExpandBtn = document.getElementById("btn-expand-tifo-twitch");
+      const tifoExitFsBtn = document.getElementById("btn-exit-tifo-fullscreen");
+
+      let syncedTwitchUrl = DEFAULT_TWITCH_URL;
+      let mountedTifoUrl = "";
+
+      function buildTwitchEmbedUrl(rawInput) {
+        const input = (rawInput || DEFAULT_TWITCH_URL).trim();
+        const parent = encodeURIComponent(window.location.hostname || "localhost");
+
+        const vodMatch = input.match(/twitch\.tv\/videos\/(\d+)/i);
+        if (vodMatch) {
+          return `https://player.twitch.tv/?video=v${vodMatch[1]}&parent=${parent}&autoplay=true`;
+        }
+
+        const clipMatch = input.match(/(?:clips\.twitch\.tv\/|\/clip\/)([A-Za-z0-9_-]+)/i);
+        if (clipMatch) {
+          return `https://clips.twitch.tv/embed?clip=${encodeURIComponent(clipMatch[1])}&parent=${parent}&autoplay=true`;
+        }
+
+        const channelMatch = input.match(/twitch\.tv\/([A-Za-z0-9_]+)/i);
+        const channel = channelMatch ? channelMatch[1] : input.replace(/^@/, "");
+        return `https://player.twitch.tv/?channel=${encodeURIComponent(channel)}&parent=${parent}&autoplay=true`;
+      }
+
+      function setTifoFullscreen(enable) {
+        if (!tifoWrap) return;
+        tifoWrap.classList.toggle("is-fullscreen", enable);
+        document.body.classList.toggle("player-lock", enable);
+        if (enable && tifoWrap.requestFullscreen) {
+          tifoWrap.requestFullscreen().catch(() => {});
+        } else if (!enable && document.fullscreenElement) {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+
+      function closeTifoPlayer() {
+        if (!tifoWrap || !tifoIframe) return;
+        setTifoFullscreen(false);
+        tifoWrap.classList.add("hidden");
+        tifoExpandBtn?.classList.add("hidden");
+        tifoActions?.classList.add("single-col");
+        tifoIframe.src = "";
+        mountedTifoUrl = "";
+        if (tifoToggleBtn) {
+          tifoToggleBtn.querySelector("span").textContent = "▶ Guarda Diretta qui";
+        }
+      }
+
+      async function syncTwitchUrlFromFirebase() {
+        try {
+          const [lmRes, hubRes] = await Promise.all([
+            fetch(`${LIVE_MATCH_URL}?_t=${Date.now()}`, { cache: "no-store" }).catch(() => null),
+            fetch(`${HUB_PLAYER_URL}?_t=${Date.now()}`, { cache: "no-store" }).catch(() => null)
+          ]);
+          const lmData = lmRes && lmRes.ok ? await lmRes.json() : null;
+          const hubUrl = hubRes && hubRes.ok ? await hubRes.json() : null;
+
+          const resolved = (lmData && lmData.mediaUrl && String(lmData.mediaUrl).trim())
+            || (typeof hubUrl === "string" && hubUrl.trim())
+            || DEFAULT_TWITCH_URL;
+
+          syncedTwitchUrl = resolved;
+
+          if (tifoWrap && tifoIframe && !tifoWrap.classList.contains("hidden") && mountedTifoUrl !== syncedTwitchUrl) {
+            tifoIframe.src = buildTwitchEmbedUrl(syncedTwitchUrl);
+            mountedTifoUrl = syncedTwitchUrl;
+          }
+        } catch (_) {}
+      }
+
+      tifoToggleBtn?.addEventListener("click", async () => {
+        if (!tifoWrap || !tifoIframe) return;
+        const willOpen = tifoWrap.classList.contains("hidden");
+        if (willOpen) {
+          await syncTwitchUrlFromFirebase();
+          tifoWrap.classList.remove("hidden");
+          tifoExpandBtn?.classList.remove("hidden");
+          tifoActions?.classList.remove("single-col");
+          tifoIframe.src = buildTwitchEmbedUrl(syncedTwitchUrl);
+          mountedTifoUrl = syncedTwitchUrl;
+          tifoToggleBtn.querySelector("span").textContent = "■ Chiudi Diretta";
+        } else {
+          closeTifoPlayer();
+        }
+      });
+
+      tifoExpandBtn?.addEventListener("click", () => setTifoFullscreen(true));
+      tifoExitFsBtn?.addEventListener("click", () => setTifoFullscreen(false));
+
+      document.addEventListener("fullscreenchange", () => {
+        if (!document.fullscreenElement && tifoWrap?.classList.contains("is-fullscreen")) {
+          tifoWrap.classList.remove("is-fullscreen");
+          document.body.classList.remove("player-lock");
+        }
       });
 
       // =========================================================
-      // 1. SWITCH TRA "PLAYER PASS", "TIFO LIVE" & "CARICA MATCH"
+      // 1. SWITCH TRA I 6 TASTI SINGOLI DELLA FAN ZONE
       // =========================================================
-      const tabPass = document.getElementById("tab-player-pass");
-      const tabTifo = document.getElementById("tab-tifo-live");
-      const tabHype = document.getElementById("tab-hype-match");
-      const panelPass = document.getElementById("panel-player-pass");
-      const panelTifo = document.getElementById("panel-tifo-live");
-      const panelHype = document.getElementById("panel-hype-match");
+      const TABS_CONFIG = [
+        { key: "pass",      btnId: "tab-player-pass",  panelId: "panel-player-pass",  activeClass: "is-active-gold" },
+        { key: "tifo",      btnId: "tab-tifo-live",    panelId: "panel-tifo-live",    activeClass: "is-active-live" },
+        { key: "hype",      btnId: "tab-hype-match",   panelId: "panel-hype-match",   activeClass: "is-active-hype" },
+        { key: "fanta",     btnId: "tab-fanta-torneo", panelId: "panel-fanta-torneo", activeClass: "is-active-fanta" },
+        { key: "libero",    btnId: "tab-libero-ora",   panelId: "panel-libero-ora",   activeClass: "is-active-libero" },
+        { key: "risultati", btnId: "tab-risultati",    panelId: "panel-risultati",    activeClass: "is-active-risultati" }
+      ];
+
       let activeTab = "pass";
 
       function switchTab(mode) {
         activeTab = mode;
-        const isPass = mode === "pass";
-        const isTifo = mode === "tifo";
-        const isHype = mode === "hype";
+        if (mode !== "tifo") closeTifoPlayer();
 
-        panelPass.classList.toggle("hidden", !isPass);
-        panelTifo.classList.toggle("hidden", !isTifo);
-        panelHype.classList.toggle("hidden", !isHype);
+        TABS_CONFIG.forEach((t) => {
+          const isTarget = t.key === mode;
+          const btn = document.getElementById(t.btnId);
+          const panel = document.getElementById(t.panelId);
+          panel?.classList.toggle("hidden", !isTarget);
+          btn?.classList.toggle(t.activeClass, isTarget);
+          btn?.setAttribute("aria-selected", String(isTarget));
+        });
 
-        tabPass.classList.toggle("is-active-gold", isPass);
-        tabTifo.classList.toggle("is-active-live", isTifo);
-        tabHype.classList.toggle("is-active-hype", isHype);
-
-        tabPass.setAttribute("aria-selected", String(isPass));
-        tabTifo.setAttribute("aria-selected", String(isTifo));
-        tabHype.setAttribute("aria-selected", String(isHype));
-
-        if (isTifo) fetchTifoState();
+        if (mode === "tifo") {
+          fetchTifoState();
+          syncTwitchUrlFromFirebase();
+        } else if (mode === "fanta") {
+          fetchFantaState();
+        } else if (mode === "libero") {
+          fetchLiberoBoard();
+        } else if (mode === "risultati") {
+          fetchMatchReports();
+        }
       }
 
-      tabPass?.addEventListener("click", () => switchTab("pass"));
-      tabTifo?.addEventListener("click", () => switchTab("tifo"));
-      tabHype?.addEventListener("click", () => switchTab("hype"));
+      TABS_CONFIG.forEach((t) => {
+        document.getElementById(t.btnId)?.addEventListener("click", () => switchTab(t.key));
+      });
 
-      if (window.location.hash === "#tifo-live") {
-        switchTab("tifo");
-      } else if (window.location.hash === "#carica-match") {
-        switchTab("hype");
+      const hashMap = {
+        "#tifo-live": "tifo",
+        "#carica-match": "hype",
+        "#fanta-torneo": "fanta",
+        "#libero-ora": "libero",
+        "#risultati": "risultati"
+      };
+      if (hashMap[window.location.hash]) {
+        switchTab(hashMap[window.location.hash]);
       }
 
       // =========================================================
@@ -1343,7 +2124,7 @@
         link.download = `PlayerPass_ODD_${psnClean}.png`;
         link.href = canvas.toDataURL("image/png");
         link.click();
-        window.showAppToast("Player Pass 9:16 scaricato! Condividilo nelle Storie!");
+        notify("Player Pass 9:16 scaricato! Condividilo nelle Storie!");
       });
 
       document.getElementById("btn-share-pass")?.addEventListener("click", async () => {
@@ -1419,7 +2200,7 @@
         if (votesBEl) votesBEl.textContent = tifoCounts.B === 1 ? "1 voto" : `${tifoCounts.B} voti`;
         if (barA) barA.style.width = `${pctA}%`;
         if (barB) barB.style.width = `${pctB}%`;
-        if (totalEl) totalEl.textContent = `Totale voti registrati: ${total} · Aggiornamento automatico ogni 5s`;
+        if (totalEl) totalEl.textContent = `Totale voti registrati: ${total} · Aggiornamento automatico ogni 10s`;
 
         const userVote = localStorage.getItem(getVotedStorageKey(tifoConfig.matchId));
         const canVote = Boolean(tifoConfig.active) && !userVote;
@@ -1441,7 +2222,7 @@
 
       async function fetchTifoState() {
         try {
-          const res = await fetch(`${TIFO_BASE_URL}.json`, { cache: "no-store" });
+          const res = await fetch(`${TIFO_BASE_URL}.json?_t=${Date.now()}`, { cache: "no-store" });
           if (!res.ok) return;
           const data = await res.json();
           if (data && data.config) {
@@ -1464,7 +2245,7 @@
         if (!tifoConfig.active) return;
         const storageKey = getVotedStorageKey(tifoConfig.matchId);
         if (localStorage.getItem(storageKey)) {
-          window.showAppToast("Hai già votato per questo match!");
+          notify("Hai già votato per questo match!");
           return;
         }
 
@@ -1484,9 +2265,9 @@
           localStorage.setItem(storageKey, side);
           tifoCounts[side] += 1;
           renderTifoUI();
-          window.showAppToast("Voto registrato! Forza!");
+          notify("Voto registrato! Forza!");
         } catch (_) {
-          window.showAppToast("Impossibile votare ora (controlla le regole Firebase per /tifo_live/votes).");
+          notify("Impossibile votare ora (controlla le regole Firebase).");
           renderTifoUI();
         }
       }
@@ -1494,31 +2275,32 @@
       document.getElementById("btn-vote-a")?.addEventListener("click", () => castVote("A"));
       document.getElementById("btn-vote-b")?.addEventListener("click", () => castVote("B"));
 
+      // Polling leggero SOLO quando la scheda Tifo Live è aperta (ogni 10s per risparmiare banda Spark)
       setInterval(() => {
         if (activeTab === "tifo" && !document.hidden) {
           fetchTifoState();
+          syncTwitchUrlFromFirebase();
         }
-      }, 5000);
-
-      fetchTifoState();
+      }, 10000);
 
       // =========================================================
       // 4. CONTROLLI ADMIN TIFO LIVE & MATCH IN DIRETTA
       // =========================================================
-      document.getElementById("btn-open-tifo-admin")?.addEventListener("click", () => {
+      document.getElementById("btn-open-tifo-admin")?.addEventListener("click", async () => {
+        await fetchTifoState();
         document.getElementById("admin-tifo-active").checked = Boolean(tifoConfig.active);
         document.getElementById("admin-tifo-stage").value = tifoConfig.stage || "";
         document.getElementById("admin-tifo-sub").value = tifoConfig.subtitle || "";
         document.getElementById("admin-tifo-a").value = tifoConfig.playerA || "";
         document.getElementById("admin-tifo-b").value = tifoConfig.playerB || "";
-        window.toggleAppSheet("tifo-admin-sheet", true);
+        setSheetVisibility("tifo-admin-sheet", true);
       });
 
       async function saveTifoConfigAdmin(resetMatch = false) {
         if (!isAdminActive()) return;
         const token = window.getAdminAuthToken ? await window.getAdminAuthToken() : "";
         if (!token) {
-          window.showAppToast("Sessione Admin non valida.");
+          notify("Sessione Admin non valida.");
           return;
         }
 
@@ -1541,10 +2323,10 @@
           tifoConfig = nextConfig;
           if (resetMatch) tifoCounts = { A: 0, B: 0 };
           renderTifoUI();
-          window.toggleAppSheet("tifo-admin-sheet", false);
-          window.showAppToast(resetMatch ? "Nuovo match avviato e voti azzerati!" : "Impostazioni Tifo Live salvate!");
+          setSheetVisibility("tifo-admin-sheet", false);
+          notify(resetMatch ? "Nuovo match avviato e voti azzerati!" : "Impostazioni Tifo Live salvate!");
         } catch (err) {
-          window.showAppToast("Errore salvataggio Admin: " + err.message);
+          notify("Errore salvataggio Admin: " + err.message);
         }
       }
 
@@ -1555,6 +2337,7 @@
         isLive: false,
         hideWhenOffline: true,
         showTifo: true,
+        mediaUrl: DEFAULT_TWITCH_URL,
         stage: "Girone 08 · Scontro diretto",
         playerA: "PLAYER A",
         playerB: "PLAYER B",
@@ -1564,15 +2347,26 @@
 
       async function loadLiveMatchAdmin() {
         try {
-          const res = await fetch(LIVE_MATCH_URL, { cache: "no-store" });
-          if (res.ok) {
-            const data = await res.json();
+          const [lmRes, hubRes] = await Promise.all([
+            fetch(`${LIVE_MATCH_URL}?_t=${Date.now()}`, { cache: "no-store" }).catch(() => null),
+            fetch(`${HUB_PLAYER_URL}?_t=${Date.now()}`, { cache: "no-store" }).catch(() => null)
+          ]);
+          if (lmRes && lmRes.ok) {
+            const data = await lmRes.json();
             if (data) currentLiveMatch = { ...currentLiveMatch, ...data };
           }
+          if (hubRes && hubRes.ok) {
+            const hubUrl = await hubRes.json();
+            if (typeof hubUrl === "string" && hubUrl.trim() && !currentLiveMatch.mediaUrl) {
+              currentLiveMatch.mediaUrl = hubUrl.trim();
+            }
+          }
         } catch (_) {}
+
         document.getElementById("admin-lm-active").checked = Boolean(currentLiveMatch.isLive);
         document.getElementById("admin-lm-hide-obs").checked = currentLiveMatch.hideWhenOffline !== false;
         document.getElementById("admin-lm-show-tifo").checked = currentLiveMatch.showTifo !== false;
+        document.getElementById("admin-lm-media-url").value = currentLiveMatch.mediaUrl || syncedTwitchUrl || DEFAULT_TWITCH_URL;
         document.getElementById("admin-lm-stage").value = currentLiveMatch.stage || "";
         document.getElementById("admin-lm-a").value = currentLiveMatch.playerA || "";
         document.getElementById("admin-lm-score-a").value = Number(currentLiveMatch.scoreA ?? 0);
@@ -1589,14 +2383,16 @@
         if (!isAdminActive()) return;
         const token = window.getAdminAuthToken ? await window.getAdminAuthToken() : "";
         if (!token) {
-          window.showAppToast("Sessione Admin non valida.");
+          notify("Sessione Admin non valida.");
           return;
         }
 
+        const mediaUrl = document.getElementById("admin-lm-media-url").value.trim() || DEFAULT_TWITCH_URL;
         const nextMatch = {
           isLive: document.getElementById("admin-lm-active").checked,
           hideWhenOffline: document.getElementById("admin-lm-hide-obs").checked,
           showTifo: document.getElementById("admin-lm-show-tifo").checked,
+          mediaUrl,
           stage: document.getElementById("admin-lm-stage").value.trim() || "Girone 08 · Scontro diretto",
           playerA: document.getElementById("admin-lm-a").value.trim() || "PLAYER A",
           playerB: document.getElementById("admin-lm-b").value.trim() || "PLAYER B",
@@ -1606,22 +2402,730 @@
         };
 
         try {
-          const res = await fetch(`${LIVE_MATCH_URL}?auth=${encodeURIComponent(token)}`, {
+          const [lmSave, hubSave] = await Promise.all([
+            fetch(`${LIVE_MATCH_URL}?auth=${encodeURIComponent(token)}`, {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(nextMatch)
+            }),
+            fetch(`${HUB_PLAYER_URL}?auth=${encodeURIComponent(token)}`, {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(mediaUrl)
+            })
+          ]);
+          if (!lmSave.ok) throw new Error(`HTTP ${lmSave.status}`);
+          if (!hubSave.ok) throw new Error(`Sync Home HTTP ${hubSave.status}`);
+
+          currentLiveMatch = nextMatch;
+          syncedTwitchUrl = mediaUrl;
+          if (tifoWrap && tifoIframe && !tifoWrap.classList.contains("hidden")) {
+            tifoIframe.src = buildTwitchEmbedUrl(mediaUrl);
+            mountedTifoUrl = mediaUrl;
+          }
+          setSheetVisibility("livematch-admin-sheet", false);
+          notify("Match in Diretta e Link Twitch aggiornati per tutti!");
+        } catch (err) {
+          notify("Errore salvataggio Match Live: " + err.message);
+        }
+      });
+
+      // =========================================================
+      // 5. FANTA-TORNEO (CLASSIFICA PRONOSTICI STAGIONALE)
+      // =========================================================
+      let fantaMatch = {
+        matchId: "fanta_01",
+        active: false,
+        scored: false,
+        stage: "Prossimo Big Match",
+        playerA: "Player A",
+        playerB: "Player B",
+        finalScore: ""
+      };
+      let fantaLeaderboard = {};
+      let selectedFantaPick = "A";
+
+      const fantaPickBtns = document.querySelectorAll("[data-fanta-pick]");
+      const fantaScoreAEl = document.getElementById("fanta-score-a");
+      const fantaScoreBEl = document.getElementById("fanta-score-b");
+
+      function selectFantaPickBtn(pick) {
+        selectedFantaPick = pick;
+        fantaPickBtns.forEach((b) => b.classList.toggle("is-selected", b.dataset.fantaPick === pick));
+      }
+
+      fantaPickBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const p = btn.dataset.fantaPick;
+          selectFantaPickBtn(p);
+          if (fantaScoreAEl && fantaScoreBEl) {
+            if (p === "A" && Number(fantaScoreAEl.value) <= Number(fantaScoreBEl.value)) {
+              fantaScoreAEl.value = 2; fantaScoreBEl.value = 1;
+            } else if (p === "B" && Number(fantaScoreBEl.value) <= Number(fantaScoreAEl.value)) {
+              fantaScoreAEl.value = 1; fantaScoreBEl.value = 2;
+            } else if (p === "X") {
+              fantaScoreAEl.value = 1; fantaScoreBEl.value = 1;
+            }
+          }
+        });
+      });
+
+      function syncPickFromScores() {
+        const a = parseInt(fantaScoreAEl?.value, 10) || 0;
+        const b = parseInt(fantaScoreBEl?.value, 10) || 0;
+        selectFantaPickBtn(a > b ? "A" : (b > a ? "B" : "X"));
+      }
+      fantaScoreAEl?.addEventListener("input", syncPickFromScores);
+      fantaScoreBEl?.addEventListener("input", syncPickFromScores);
+
+      function renderFantaUI() {
+        const badge = document.getElementById("fanta-status-badge");
+        const badgeText = document.getElementById("fanta-badge-text");
+        const titleEl = document.getElementById("fanta-match-title");
+        const formWrap = document.getElementById("fanta-form-wrap");
+        const feedbackEl = document.getElementById("fanta-user-feedback");
+        const submitBtn = document.getElementById("btn-submit-fanta-pick");
+
+        const pA = fantaMatch.playerA || "Player A";
+        const pB = fantaMatch.playerB || "Player B";
+
+        if (badge) {
+          badge.classList.toggle("is-closed", !fantaMatch.active);
+          badge.classList.toggle("is-green", Boolean(fantaMatch.active));
+        }
+        if (badgeText) {
+          badgeText.textContent = fantaMatch.active
+            ? "PRONOSTICI APERTI"
+            : (fantaMatch.scored ? `CHIUSO · FINALE ${fantaMatch.finalScore || ""}` : "PRONOSTICI CHIUSI");
+        }
+        if (titleEl) {
+          titleEl.textContent = `${fantaMatch.stage || "Match"}: ${pA} vs ${pB}`;
+        }
+
+        document.getElementById("btn-fanta-pick-a").textContent = `1 · ${pA}`;
+        document.getElementById("btn-fanta-pick-b").textContent = `2 · ${pB}`;
+        document.getElementById("lbl-fanta-score-a").textContent = `Gol ${pA}`;
+        document.getElementById("lbl-fanta-score-b").textContent = `Gol ${pB}`;
+
+        const alreadyPicked = localStorage.getItem(`odd_fanta_pick_${fantaMatch.matchId}`);
+        if (formWrap) formWrap.classList.toggle("hidden", !fantaMatch.active || Boolean(alreadyPicked));
+        if (submitBtn) submitBtn.disabled = !fantaMatch.active || Boolean(alreadyPicked);
+
+        if (feedbackEl) {
+          if (alreadyPicked) {
+            feedbackEl.textContent = `✅ Pronostico inviato per questo match: ${alreadyPicked}`;
+          } else if (!fantaMatch.active) {
+            feedbackEl.textContent = "Attendi l'apertura del prossimo match da parte degli Admin.";
+          } else {
+            feedbackEl.textContent = "Puoi inviare 1 solo pronostico per questo match (non modificabile).";
+          }
+        }
+
+        // Render Classifica (Top 25)
+        const listEl = document.getElementById("fanta-leaderboard-list");
+        const countEl = document.getElementById("fanta-lb-count");
+        const rows = Object.values(fantaLeaderboard || {})
+          .filter((r) => r && r.psn)
+          .sort((a, b) => (b.points - a.points) || (b.exact - a.exact) || (b.hits - a.hits));
+
+        if (countEl) countEl.textContent = rows.length === 1 ? "1 giocatore" : `${rows.length} giocatori`;
+        if (!listEl) return;
+
+        if (!rows.length) {
+          listEl.innerHTML = `<div class="empty-state-box">Classifica vuota: i punti compaiono appena viene chiuso il primo match.</div>`;
+          return;
+        }
+
+        listEl.innerHTML = rows.slice(0, 25).map((r, idx) => `
+          <div class="lb-row ${idx === 0 ? "is-top1" : ""}">
+            <div class="lb-left">
+              <span class="lb-rank">${idx + 1}</span>
+              <div style="min-width:0;">
+                <div class="lb-name">${escapeHtml(r.psn)}</div>
+                <div class="lb-meta">${Number(r.hits || 0)} esiti · ${Number(r.exact || 0)} ris. esatti · ${Number(r.played || 0)} giocate</div>
+              </div>
+            </div>
+            <div class="lb-pts">${Number(r.points || 0)} pt</div>
+          </div>
+        `).join("");
+      }
+
+      async function fetchFantaState() {
+        try {
+          const [mRes, lbRes] = await Promise.all([
+            fetch(`${FANTA_BASE_URL}/match.json?_t=${Date.now()}`, { cache: "no-store" }),
+            fetch(`${FANTA_BASE_URL}/leaderboard.json?_t=${Date.now()}`, { cache: "no-store" })
+          ]);
+          if (mRes.ok) {
+            const m = await mRes.json();
+            if (m && typeof m === "object") fantaMatch = { ...fantaMatch, ...m };
+          }
+          if (lbRes.ok) {
+            const lb = await lbRes.json();
+            fantaLeaderboard = (lb && typeof lb === "object") ? lb : {};
+          }
+          renderFantaUI();
+        } catch (_) {}
+      }
+
+      document.getElementById("btn-refresh-fanta")?.addEventListener("click", async () => {
+        await fetchFantaState();
+        notify("Fanta-Torneo aggiornato.");
+      });
+
+      document.getElementById("btn-submit-fanta-pick")?.addEventListener("click", async () => {
+        if (!fantaMatch.active) {
+          notify("Pronostici chiusi per questo match.");
+          return;
+        }
+        const psnRaw = (document.getElementById("fanta-user-psn")?.value || "").trim();
+        const psnKey = normalizePsnKey(psnRaw);
+        if (psnKey.length < 3) {
+          notify("Inserisci un ID PSN valido (almeno 3 caratteri alfanumerici).");
+          return;
+        }
+
+        const scoreA = Math.max(0, Math.min(20, parseInt(fantaScoreAEl?.value, 10) || 0));
+        const scoreB = Math.max(0, Math.min(20, parseInt(fantaScoreBEl?.value, 10) || 0));
+        const pick = scoreA > scoreB ? "A" : (scoreB > scoreA ? "B" : "X");
+        const btn = document.getElementById("btn-submit-fanta-pick");
+        if (btn) btn.disabled = true;
+
+        try {
+          const res = await fetch(`${FANTA_BASE_URL}/picks/${encodeURIComponent(fantaMatch.matchId)}/${psnKey}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              psn: psnRaw.slice(0, 20),
+              pick,
+              scoreA,
+              scoreB,
+              ts: { ".sv": "timestamp" }
+            })
+          });
+          if (!res.ok) {
+            throw new Error(res.status === 401 ? "Hai già votato con questo ID PSN o pronostici chiusi." : `HTTP ${res.status}`);
+          }
+          saveUserPsn(psnRaw);
+          const pickLabel = pick === "A" ? `1 (${fantaMatch.playerA})` : (pick === "B" ? `2 (${fantaMatch.playerB})` : "X (Pareggio)");
+          localStorage.setItem(`odd_fanta_pick_${fantaMatch.matchId}`, `${pickLabel} · ${scoreA}-${scoreB}`);
+          renderFantaUI();
+          notify("Pronostico registrato!");
+        } catch (err) {
+          notify(err.message || "Errore invio pronostico.");
+          if (btn) btn.disabled = false;
+        }
+      });
+
+      // Regia Admin Fanta-Torneo
+      document.getElementById("btn-open-fanta-admin")?.addEventListener("click", async () => {
+        await fetchFantaState();
+        document.getElementById("admin-fanta-active").checked = Boolean(fantaMatch.active);
+        document.getElementById("admin-fanta-stage").value = fantaMatch.stage || "";
+        document.getElementById("admin-fanta-a").value = fantaMatch.playerA || "";
+        document.getElementById("admin-fanta-b").value = fantaMatch.playerB || "";
+        setSheetVisibility("fanta-admin-sheet", true);
+      });
+
+      async function saveFantaMatchAdmin(isNewMatch) {
+        if (!isAdminActive()) return;
+        const token = window.getAdminAuthToken ? await window.getAdminAuthToken() : "";
+        if (!token) { notify("Sessione Admin non valida."); return; }
+
+        const nextMatch = {
+          matchId: isNewMatch ? `fanta_${Date.now()}` : (fantaMatch.matchId || `fanta_${Date.now()}`),
+          active: isNewMatch ? true : document.getElementById("admin-fanta-active").checked,
+          scored: isNewMatch ? false : Boolean(fantaMatch.scored),
+          stage: document.getElementById("admin-fanta-stage").value.trim() || "Big Match · OFF DUTY DADS",
+          playerA: document.getElementById("admin-fanta-a").value.trim() || "Player A",
+          playerB: document.getElementById("admin-fanta-b").value.trim() || "Player B",
+          finalScore: isNewMatch ? "" : (fantaMatch.finalScore || "")
+        };
+
+        try {
+          const res = await fetch(`${FANTA_BASE_URL}/match.json?auth=${encodeURIComponent(token)}`, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(nextMatch)
           });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          currentLiveMatch = nextMatch;
-          setSheetVisibility("livematch-admin-sheet", false);
-          window.showAppToast("Match in Diretta aggiornato!");
+          fantaMatch = nextMatch;
+          renderFantaUI();
+          setSheetVisibility("fanta-admin-sheet", false);
+          notify(isNewMatch ? "Nuovo match Fanta-Torneo aperto!" : "Match Fanta-Torneo salvato!");
         } catch (err) {
-          window.showAppToast("Errore salvataggio Match Live: " + err.message);
+          notify("Errore salvataggio Fanta: " + err.message);
+        }
+      }
+
+      document.getElementById("btn-save-fanta-match")?.addEventListener("click", () => saveFantaMatchAdmin(false));
+      document.getElementById("btn-new-fanta-match")?.addEventListener("click", () => saveFantaMatchAdmin(true));
+
+      document.getElementById("btn-score-fanta-match")?.addEventListener("click", async () => {
+        if (!isAdminActive()) return;
+        if (fantaMatch.scored) {
+          notify("Punti già assegnati per questo match. Avvia un nuovo match.");
+          return;
+        }
+        const token = window.getAdminAuthToken ? await window.getAdminAuthToken() : "";
+        if (!token) { notify("Sessione Admin non valida."); return; }
+
+        const finalA = Math.max(0, Math.min(20, parseInt(document.getElementById("admin-fanta-final-a")?.value, 10) || 0));
+        const finalB = Math.max(0, Math.min(20, parseInt(document.getElementById("admin-fanta-final-b")?.value, 10) || 0));
+        const realOutcome = finalA > finalB ? "A" : (finalB > finalA ? "B" : "X");
+
+        try {
+          const [picksRes, lbRes] = await Promise.all([
+            fetch(`${FANTA_BASE_URL}/picks/${encodeURIComponent(fantaMatch.matchId)}.json?_t=${Date.now()}`, { cache: "no-store" }),
+            fetch(`${FANTA_BASE_URL}/leaderboard.json?_t=${Date.now()}`, { cache: "no-store" })
+          ]);
+          const picks = picksRes.ok ? (await picksRes.json() || {}) : {};
+          const lb = lbRes.ok ? (await lbRes.json() || {}) : {};
+
+          let scoredCount = 0;
+          Object.entries(picks).forEach(([psnKey, p]) => {
+            if (!p || !p.psn) return;
+            scoredCount++;
+            const cur = lb[psnKey] || { psn: p.psn, points: 0, hits: 0, exact: 0, played: 0 };
+            cur.psn = p.psn;
+            cur.played = Number(cur.played || 0) + 1;
+            const hitOutcome = p.pick === realOutcome;
+            const hitExact = Number(p.scoreA) === finalA && Number(p.scoreB) === finalB;
+            if (hitOutcome) {
+              cur.points = Number(cur.points || 0) + 3;
+              cur.hits = Number(cur.hits || 0) + 1;
+            }
+            if (hitExact) {
+              cur.points = Number(cur.points || 0) + 2;
+              cur.exact = Number(cur.exact || 0) + 1;
+            }
+            lb[psnKey] = cur;
+          });
+
+          const closedMatch = {
+            ...fantaMatch,
+            active: false,
+            scored: true,
+            result: realOutcome,
+            finalScore: `${finalA}-${finalB}`
+          };
+
+          const [r1, r2] = await Promise.all([
+            fetch(`${FANTA_BASE_URL}/leaderboard.json?auth=${encodeURIComponent(token)}`, {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(lb)
+            }),
+            fetch(`${FANTA_BASE_URL}/match.json?auth=${encodeURIComponent(token)}`, {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(closedMatch)
+            })
+          ]);
+          if (!r1.ok || !r2.ok) throw new Error("Errore scrittura Firebase.");
+
+          fantaLeaderboard = lb;
+          fantaMatch = closedMatch;
+          renderFantaUI();
+          setSheetVisibility("fanta-admin-sheet", false);
+          notify(`Punti assegnati a ${scoredCount} pronostici (${finalA}-${finalB})!`);
+        } catch (err) {
+          notify("Errore calcolo punti: " + err.message);
+        }
+      });
+
+      document.getElementById("btn-reset-fanta-lb")?.addEventListener("click", async () => {
+        if (!isAdminActive()) return;
+        if (!confirm("Azzerare l'intera classifica stagionale Fanta-Torneo?")) return;
+        const token = window.getAdminAuthToken ? await window.getAdminAuthToken() : "";
+        if (!token) { notify("Sessione Admin non valida."); return; }
+
+        try {
+          const res = await fetch(`${FANTA_BASE_URL}/leaderboard.json?auth=${encodeURIComponent(token)}`, { method: "DELETE" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          fantaLeaderboard = {};
+          renderFantaUI();
+          setSheetVisibility("fanta-admin-sheet", false);
+          notify("Classifica stagionale azzerata.");
+        } catch (err) {
+          notify("Errore reset: " + err.message);
         }
       });
 
       // =========================================================
-      // 5. ANIMAZIONI DISTINTE: FUOCHI D'ARTIFICIO vs PALLONE IN RETE
+      // 6. BACHECA "LIBERO ORA" (MATCHMAKING 1V1 + ANTI-SPAM)
+      // =========================================================
+      async function fetchLiberoBoard() {
+        const listEl = document.getElementById("libero-board-list");
+        const countEl = document.getElementById("libero-count");
+        try {
+          const url = `${LIBERO_BASE_URL}.json?orderBy=%22ts%22&limitToLast=25&_t=${Date.now()}`;
+          const res = await fetch(url, { cache: "no-store" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = (await res.json()) || {};
+          const nowMs = Date.now();
+
+          const activeItems = Object.entries(data)
+            .map(([key, val]) => ({ key, ...(val || {}) }))
+            .filter((item) => item.psn && typeof item.ts === "number" && (nowMs - item.ts) <= LIBERO_EXPIRE_MS)
+            .sort((a, b) => b.ts - a.ts);
+
+          if (countEl) countEl.textContent = `${activeItems.length} online`;
+          if (!listEl) return;
+
+          if (!activeItems.length) {
+            listEl.innerHTML = `<div class="empty-state-box">Nessun giocatore disponibile negli ultimi 60 minuti. Pubblica tu per primo!</div>`;
+            return;
+          }
+
+          listEl.innerHTML = activeItems.map((item) => {
+            const minsLeft = Math.max(1, Math.ceil((LIBERO_EXPIRE_MS - (nowMs - item.ts)) / 60000));
+            return `
+              <div class="board-item-card">
+                <div class="board-item-head">
+                  <span class="board-psn">🎮 ${escapeHtml(item.psn)}</span>
+                  <button type="button" class="btn-mini is-green" data-copy-psn="${escapeHtml(item.psn)}">📋 Copia PSN</button>
+                </div>
+                <div class="board-tags">
+                  <span class="meta-tag">${escapeHtml(item.platform || "PS5")}</span>
+                  <span class="meta-tag">🕒 ${escapeHtml(item.window || "Ora (60 min)")}</span>
+                  <span class="meta-tag">⏳ Scade tra ${minsLeft} min</span>
+                </div>
+                ${item.note ? `<div class="board-note">${escapeHtml(item.note)}</div>` : ""}
+                <div class="admin-only" style="display:flex;justify-content:flex-end;">
+                  <button type="button" class="btn-mini is-red" data-del-libero="${escapeHtml(item.key)}">🗑 Rimuovi</button>
+                </div>
+              </div>
+            `;
+          }).join("");
+
+          listEl.querySelectorAll("[data-copy-psn]").forEach((btn) => {
+            btn.addEventListener("click", async () => {
+              const psn = btn.dataset.copyPsn || "";
+              try {
+                await navigator.clipboard.writeText(psn);
+                notify(`ID PSN copiato: ${psn}`);
+              } catch (_) {
+                notify(`ID PSN: ${psn}`);
+              }
+            });
+          });
+
+          listEl.querySelectorAll("[data-del-libero]").forEach((btn) => {
+            btn.addEventListener("click", () => deleteLiberoItemAdmin(btn.dataset.delLibero));
+          });
+        } catch (err) {
+          if (listEl) {
+            listEl.innerHTML = `<div class="empty-state-box">Impossibile caricare la bacheca (${escapeHtml(err.message)}). Pubblica le nuove regole Firebase.</div>`;
+          }
+        }
+      }
+
+      async function deleteLiberoItemAdmin(psnKey) {
+        if (!isAdminActive() || !psnKey) return;
+        const token = window.getAdminAuthToken ? await window.getAdminAuthToken() : "";
+        if (!token) { notify("Sessione Admin non valida."); return; }
+        try {
+          const res = await fetch(`${LIBERO_BASE_URL}/${encodeURIComponent(psnKey)}.json?auth=${encodeURIComponent(token)}`, { method: "DELETE" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          notify("Annuncio rimosso.");
+          fetchLiberoBoard();
+        } catch (err) {
+          notify("Errore rimozione: " + err.message);
+        }
+      }
+
+      document.getElementById("btn-refresh-libero")?.addEventListener("click", async () => {
+        await fetchLiberoBoard();
+        notify("Bacheca aggiornata.");
+      });
+
+      document.getElementById("btn-post-libero")?.addEventListener("click", async () => {
+        const lastPostAt = Number(localStorage.getItem("odd_libero_last_post") || 0);
+        const waitMs = LIBERO_COOLDOWN_MS - (Date.now() - lastPostAt);
+        if (waitMs > 0 && !isAdminActive()) {
+          notify(`Anti-spam attivo: riprova tra ${Math.ceil(waitMs / 60000)} min.`);
+          return;
+        }
+
+        const psnRaw = (document.getElementById("libero-psn")?.value || "").trim();
+        const psnKey = normalizePsnKey(psnRaw);
+        if (psnKey.length < 3) {
+          notify("Inserisci un ID PSN valido (almeno 3 caratteri).");
+          return;
+        }
+
+        const platform = document.getElementById("libero-platform")?.value || "PS5";
+        const win = document.getElementById("libero-window")?.value || "Ora (60 min)";
+        const note = (document.getElementById("libero-note")?.value || "").trim().slice(0, 60);
+        const btn = document.getElementById("btn-post-libero");
+        if (btn) btn.disabled = true;
+
+        try {
+          const res = await fetch(`${LIBERO_BASE_URL}/${psnKey}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              psn: psnRaw.slice(0, 20),
+              platform,
+              window: win,
+              note,
+              ts: { ".sv": "timestamp" }
+            })
+          });
+          if (!res.ok) {
+            throw new Error(res.status === 401 ? "Anti-spam server: attendi 5 minuti prima di ripubblicare questo PSN." : `HTTP ${res.status}`);
+          }
+          localStorage.setItem("odd_libero_last_post", String(Date.now()));
+          saveUserPsn(psnRaw);
+          notify("Sei in bacheca per i prossimi 60 minuti!");
+          await fetchLiberoBoard();
+        } catch (err) {
+          notify(err.message || "Errore pubblicazione.");
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      });
+
+      document.getElementById("btn-clean-libero-admin")?.addEventListener("click", async () => {
+        if (!isAdminActive()) return;
+        const token = window.getAdminAuthToken ? await window.getAdminAuthToken() : "";
+        if (!token) { notify("Sessione Admin non valida."); return; }
+
+        try {
+          const res = await fetch(`${LIBERO_BASE_URL}.json?_t=${Date.now()}`, { cache: "no-store" });
+          const data = res.ok ? (await res.json() || {}) : {};
+          const nowMs = Date.now();
+          const patch = {};
+          let removed = 0;
+
+          Object.entries(data).forEach(([k, v]) => {
+            if (!v || typeof v.ts !== "number" || (nowMs - v.ts) > LIBERO_EXPIRE_MS) {
+              patch[k] = null;
+              removed++;
+            }
+          });
+
+          if (!removed) {
+            notify("Nessun annuncio scaduto da pulire.");
+            return;
+          }
+
+          const delRes = await fetch(`${LIBERO_BASE_URL}.json?auth=${encodeURIComponent(token)}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(patch)
+          });
+          if (!delRes.ok) throw new Error(`HTTP ${delRes.status}`);
+          notify(`Eliminati ${removed} annunci scaduti.`);
+          fetchLiberoBoard();
+        } catch (err) {
+          notify("Errore pulizia: " + err.message);
+        }
+      });
+
+      // =========================================================
+      // 7. RISULTATI IN-APP (SOLO PUNTEGGI + CONFERMA AVVERSARIO)
+      // =========================================================
+      const REPORT_STATUS_META = {
+        pending:   { label: "🟡 In attesa conferma", badgeClass: "badge-soon" },
+        confirmed: { label: "🟢 Confermato da entrambi", badgeClass: "badge-active" },
+        disputed:  { label: "🔴 Contestato · Admin", badgeClass: "badge-closed" },
+        approved:  { label: "✅ Ufficiale (Admin)", badgeClass: "badge-active" }
+      };
+
+      async function fetchMatchReports() {
+        const listEl = document.getElementById("reports-list");
+        const countEl = document.getElementById("reports-count");
+        try {
+          const url = `${REPORTS_BASE_URL}.json?orderBy=%22ts%22&limitToLast=30&_t=${Date.now()}`;
+          const res = await fetch(url, { cache: "no-store" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = (await res.json()) || {};
+          const items = Object.entries(data)
+            .map(([id, val]) => ({ id, ...(val || {}) }))
+            .filter((r) => r.playerA && r.playerB)
+            .sort((a, b) => (b.ts || 0) - (a.ts || 0));
+
+          if (countEl) countEl.textContent = `${items.length} match`;
+          if (!listEl) return;
+
+          if (!items.length) {
+            listEl.innerHTML = `<div class="empty-state-box">Nessun risultato inviato al momento.</div>`;
+            return;
+          }
+
+          const savedPsn = escapeHtml(getSavedPsn());
+          listEl.innerHTML = items.map((r) => {
+            const meta = REPORT_STATUS_META[r.status] || REPORT_STATUS_META.pending;
+            const isPending = r.status === "pending";
+            return `
+              <div class="board-item-card is-report status-${escapeHtml(r.status)}">
+                <div class="board-item-head">
+                  <span class="meta-tag">${escapeHtml(r.stage)}</span>
+                  <span class="status-badge ${meta.badgeClass}" style="font-size:0.66rem;">${meta.label}</span>
+                </div>
+                <div class="report-score-big">
+                  ${escapeHtml(r.playerA)} &nbsp; ${Number(r.scoreA)} - ${Number(r.scoreB)} &nbsp; ${escapeHtml(r.playerB)}
+                </div>
+                <div class="lb-meta">
+                  Inviato da: <strong>${escapeHtml(r.submittedBy)}</strong>
+                  ${r.confirmedBy ? ` · Risposta di: <strong>${escapeHtml(r.confirmedBy)}</strong>` : ""}
+                </div>
+                ${isPending ? `
+                  <div class="report-confirm-row">
+                    <input type="text" class="pass-input" style="min-height:36px;padding:6px 9px;flex:1;min-width:130px;font-size:0.8rem;" maxlength="20" placeholder="ID PSN Avversario" value="${savedPsn}" data-confirm-psn="${escapeHtml(r.id)}" />
+                    <button type="button" class="btn-mini is-green" data-report-action="confirmed" data-report-id="${escapeHtml(r.id)}" data-submitter="${escapeHtml(r.submittedBy)}">✅ Conferma</button>
+                    <button type="button" class="btn-mini is-red" data-report-action="disputed" data-report-id="${escapeHtml(r.id)}" data-submitter="${escapeHtml(r.submittedBy)}">⚠️ Contesta</button>
+                  </div>
+                ` : ""}
+                <div class="admin-only" style="display:flex;gap:6px;justify-content:flex-end;padding-top:6px;border-top:1px dashed rgba(248,113,113,0.4);">
+                  ${r.status !== "approved" ? `<button type="button" class="btn-mini is-gold" data-admin-approve="${escapeHtml(r.id)}">✔ Approva ufficiale</button>` : ""}
+                  <button type="button" class="btn-mini is-red" data-admin-del-report="${escapeHtml(r.id)}">🗑 Elimina</button>
+                </div>
+              </div>
+            `;
+          }).join("");
+
+          listEl.querySelectorAll("[data-report-action]").forEach((btn) => {
+            btn.addEventListener("click", () => handleReportConfirm(btn.dataset.reportId, btn.dataset.reportAction, btn.dataset.submitter));
+          });
+          listEl.querySelectorAll("[data-admin-approve]").forEach((btn) => {
+            btn.addEventListener("click", () => adminApproveReport(btn.dataset.adminApprove));
+          });
+          listEl.querySelectorAll("[data-admin-del-report]").forEach((btn) => {
+            btn.addEventListener("click", () => adminDeleteReport(btn.dataset.adminDelReport));
+          });
+        } catch (err) {
+          if (listEl) {
+            listEl.innerHTML = `<div class="empty-state-box">Impossibile caricare i risultati (${escapeHtml(err.message)}). Pubblica le nuove regole Firebase.</div>`;
+          }
+        }
+      }
+
+      document.getElementById("btn-refresh-reports")?.addEventListener("click", async () => {
+        await fetchMatchReports();
+        notify("Risultati aggiornati.");
+      });
+
+      document.getElementById("btn-submit-report")?.addEventListener("click", async () => {
+        const lastRepAt = Number(localStorage.getItem("odd_report_last_post") || 0);
+        if ((Date.now() - lastRepAt) < REPORT_COOLDOWN_MS && !isAdminActive()) {
+          notify("Attendi 1 minuto prima di inviare un altro risultato.");
+          return;
+        }
+
+        const stage = (document.getElementById("rep-stage")?.value || "").trim().slice(0, 40);
+        const submittedBy = (document.getElementById("rep-submitter")?.value || "").trim().slice(0, 20);
+        const playerA = (document.getElementById("rep-player-a")?.value || "").trim().slice(0, 20);
+        const playerB = (document.getElementById("rep-player-b")?.value || "").trim().slice(0, 20);
+        const scoreA = Math.max(0, Math.min(30, parseInt(document.getElementById("rep-score-a")?.value, 10) || 0));
+        const scoreB = Math.max(0, Math.min(30, parseInt(document.getElementById("rep-score-b")?.value, 10) || 0));
+
+        if (stage.length < 2 || submittedBy.length < 3 || playerA.length < 3 || playerB.length < 3) {
+          notify("Compila Girone/Turno, il tuo PSN e i nomi di entrambi i giocatori (min 3 caratteri).");
+          return;
+        }
+        if (playerA.toLowerCase() === playerB.toLowerCase()) {
+          notify("I due giocatori devono avere ID PSN diversi.");
+          return;
+        }
+
+        const reportId = `rep_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        const btn = document.getElementById("btn-submit-report");
+        if (btn) btn.disabled = true;
+
+        try {
+          const res = await fetch(`${REPORTS_BASE_URL}/${reportId}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              stage,
+              playerA,
+              playerB,
+              scoreA,
+              scoreB,
+              submittedBy,
+              status: "pending",
+              confirmedBy: "",
+              ts: { ".sv": "timestamp" }
+            })
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          localStorage.setItem("odd_report_last_post", String(Date.now()));
+          saveUserPsn(submittedBy);
+          notify("Risultato inviato! Ora l'avversario può confermarlo.");
+          await fetchMatchReports();
+        } catch (err) {
+          notify("Errore invio risultato: " + err.message);
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      });
+
+      async function handleReportConfirm(reportId, nextStatus, submitter) {
+        const inputEl = document.querySelector(`[data-confirm-psn="${CSS.escape(reportId)}"]`);
+        const responder = (inputEl?.value || "").trim().slice(0, 20);
+        if (responder.length < 3) {
+          notify("Inserisci il tuo ID PSN (min 3 caratteri) per confermare o contestare.");
+          return;
+        }
+        if (responder.toLowerCase() === String(submitter || "").toLowerCase()) {
+          notify("Non puoi auto-confermare il risultato che hai inviato tu.");
+          return;
+        }
+
+        try {
+          const res = await fetch(`${REPORTS_BASE_URL}/${encodeURIComponent(reportId)}.json`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ status: nextStatus, confirmedBy: responder })
+          });
+          if (!res.ok) throw new Error(res.status === 401 ? "Azione non consentita (già confermato o stesso PSN)." : `HTTP ${res.status}`);
+          saveUserPsn(responder);
+          notify(nextStatus === "confirmed" ? "Risultato confermato!" : "Contestazione segnalata agli Admin.");
+          fetchMatchReports();
+        } catch (err) {
+          notify(err.message || "Errore aggiornamento risultato.");
+        }
+      }
+
+      async function adminApproveReport(reportId) {
+        if (!isAdminActive()) return;
+        const token = window.getAdminAuthToken ? await window.getAdminAuthToken() : "";
+        if (!token) { notify("Sessione Admin non valida."); return; }
+        try {
+          const res = await fetch(`${REPORTS_BASE_URL}/${encodeURIComponent(reportId)}.json?auth=${encodeURIComponent(token)}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ status: "approved" })
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          notify("Risultato approvato come ufficiale!");
+          fetchMatchReports();
+        } catch (err) {
+          notify("Errore approvazione: " + err.message);
+        }
+      }
+
+      async function adminDeleteReport(reportId) {
+        if (!isAdminActive()) return;
+        const token = window.getAdminAuthToken ? await window.getAdminAuthToken() : "";
+        if (!token) { notify("Sessione Admin non valida."); return; }
+        try {
+          const res = await fetch(`${REPORTS_BASE_URL}/${encodeURIComponent(reportId)}.json?auth=${encodeURIComponent(token)}`, {
+            method: "DELETE"
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          notify("Risultato eliminato.");
+          fetchMatchReports();
+        } catch (err) {
+          notify("Errore eliminazione: " + err.message);
+        }
+      }
+
+      // =========================================================
+      // 8. ANIMAZIONI DISTINTE: FUOCHI D'ARTIFICIO vs PALLONE IN RETE
       // =========================================================
       const HYPE_QUOTES = {
         prematch: [
@@ -1649,7 +3153,6 @@
       let currentQuoteIndex = 0;
       let hypeRaf = null;
       let hypeModeCurrent = "prematch";
-      let hypeElapsed = 0;
       let hypeLastTime = 0;
 
       let fwParticles = [];
@@ -1711,8 +3214,7 @@
           const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.22;
           const speed = 90 + Math.random() * 190;
           fwParticles.push({
-            x,
-            y,
+            x, y,
             vx: Math.cos(angle) * speed,
             vy: Math.sin(angle) * speed,
             life: 0,
@@ -1731,13 +3233,10 @@
         const targetY = h * (0.14 + Math.random() * 0.24);
         const palette = FIREWORK_PALETTES[Math.floor(Math.random() * FIREWORK_PALETTES.length)];
         fwRockets.push({
-          x: startX,
-          y: h * 0.86,
+          x: startX, y: h * 0.86,
           vx: (Math.random() - 0.5) * 40,
           vy: -(440 + Math.random() * 140),
-          targetY,
-          palette,
-          color: palette[0]
+          targetY, palette, color: palette[0]
         });
       }
 
@@ -1762,10 +3261,8 @@
         c.save();
         c.translate(x, y);
         c.rotate(rotation);
-
         c.shadowColor = "rgba(250, 204, 21, 0.55)";
         c.shadowBlur = 16;
-
         c.beginPath();
         c.arc(0, 0, radius, 0, Math.PI * 2);
         c.fillStyle = "#f8fafc";
@@ -1773,7 +3270,6 @@
         c.lineWidth = 2.5;
         c.strokeStyle = "#0f172a";
         c.stroke();
-
         c.shadowBlur = 0;
         c.fillStyle = "#0f172a";
         const pR = radius * 0.36;
@@ -1782,12 +3278,10 @@
           const a = (Math.PI * 2 * i) / 5 - Math.PI / 2;
           const px = Math.cos(a) * pR;
           const py = Math.sin(a) * pR;
-          if (i === 0) c.moveTo(px, py);
-          else c.lineTo(px, py);
+          if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
         }
         c.closePath();
         c.fill();
-
         c.strokeStyle = "#0f172a";
         c.lineWidth = 2;
         for (let i = 0; i < 5; i++) {
@@ -1797,7 +3291,6 @@
           c.lineTo(Math.cos(a) * radius * 0.92, Math.sin(a) * radius * 0.92);
           c.stroke();
         }
-
         c.restore();
       }
 
@@ -1807,13 +3300,11 @@
           fwSpawnAcc = 0;
           launchFireworkRocket();
         }
-
         for (let i = fwRockets.length - 1; i >= 0; i--) {
           const r = fwRockets[i];
           r.x += r.vx * dt;
           r.y += r.vy * dt;
           r.vy += 120 * dt;
-
           hypeFxCtx.save();
           hypeFxCtx.fillStyle = r.color;
           hypeFxCtx.shadowColor = r.color;
@@ -1822,30 +3313,22 @@
           hypeFxCtx.arc(r.x, r.y, 4, 0, Math.PI * 2);
           hypeFxCtx.fill();
           hypeFxCtx.restore();
-
           if (r.y <= r.targetY || r.vy >= 0) {
             createFireworkExplosion(r.x, r.y, r.palette);
             fwRockets.splice(i, 1);
           }
         }
-
         for (let j = fwParticles.length - 1; j >= 0; j--) {
           const p = fwParticles[j];
           p.life += dt;
-          if (p.life >= p.maxLife) {
-            fwParticles.splice(j, 1);
-            continue;
-          }
+          if (p.life >= p.maxLife) { fwParticles.splice(j, 1); continue; }
           p.trail.push({ x: p.x, y: p.y });
           if (p.trail.length > 5) p.trail.shift();
-
           p.vy += 140 * dt;
           p.vx *= 0.985;
           p.x += p.vx * dt;
           p.y += p.vy * dt;
-
           const alpha = Math.max(0, 1 - p.life / p.maxLife);
-
           if (p.trail.length > 1) {
             hypeFxCtx.save();
             hypeFxCtx.globalAlpha = alpha * 0.45;
@@ -1853,13 +3336,10 @@
             hypeFxCtx.lineWidth = p.size * 0.7;
             hypeFxCtx.beginPath();
             hypeFxCtx.moveTo(p.trail[0].x, p.trail[0].y);
-            for (let k = 1; k < p.trail.length; k++) {
-              hypeFxCtx.lineTo(p.trail[k].x, p.trail[k].y);
-            }
+            for (let k = 1; k < p.trail.length; k++) hypeFxCtx.lineTo(p.trail[k].x, p.trail[k].y);
             hypeFxCtx.stroke();
             hypeFxCtx.restore();
           }
-
           hypeFxCtx.save();
           hypeFxCtx.globalAlpha = alpha;
           hypeFxCtx.fillStyle = p.color;
@@ -1875,11 +3355,11 @@
       function renderGoalFrame(dt, w, h) {
         goalAnimTime += dt;
         const cycle = goalAnimTime % 3.2;
-
-        const goalW = Math.min(w * 0.72, 280);
-        const goalH = Math.min(h * 0.2, 130);
+        const isShortLandscape = h < 500;
+        const goalW = Math.min(w * (isShortLandscape ? 0.34 : 0.72), 260);
+        const goalH = Math.min(h * (isShortLandscape ? 0.22 : 0.2), 120);
         const goalX = (w - goalW) / 2;
-        const goalY = Math.max(76, h * 0.12);
+        const goalY = isShortLandscape ? Math.max(46, h * 0.08) : Math.max(76, h * 0.12);
         const goalCenterX = goalX + goalW / 2;
         const goalCenterY = goalY + goalH * 0.62;
 
@@ -1893,7 +3373,6 @@
 
         const impactPhase = cycle >= 0.65 ? Math.sin(Math.min(1, (cycle - 0.65) / 0.55) * Math.PI) : 0;
         const bulge = impactPhase * 18;
-
         hypeFxCtx.strokeStyle = impactPhase > 0.1 ? "rgba(250, 204, 21, 0.62)" : "rgba(226, 232, 240, 0.35)";
         hypeFxCtx.lineWidth = 1.4;
         const backTopY = goalY - 14 - bulge * 0.4;
@@ -1901,9 +3380,8 @@
         const backLeftX = goalX + 18 - bulge;
         const backRightX = goalX + goalW - 18 + bulge;
 
-        const cols = 7;
-        for (let c = 0; c <= cols; c++) {
-          const t = c / cols;
+        for (let c = 0; c <= 7; c++) {
+          const t = c / 7;
           const frontX = goalX + t * goalW;
           const backX = backLeftX + t * (backRightX - backLeftX);
           hypeFxCtx.beginPath();
@@ -1912,10 +3390,8 @@
           hypeFxCtx.lineTo(backX, backBotY);
           hypeFxCtx.stroke();
         }
-
-        const rows = 4;
-        for (let r = 0; r <= rows; r++) {
-          const t = r / rows;
+        for (let r = 0; r <= 4; r++) {
+          const t = r / 4;
           const frontY = goalY + t * goalH;
           const backY = backTopY + t * (backBotY - backTopY);
           hypeFxCtx.beginPath();
@@ -1925,7 +3401,6 @@
           hypeFxCtx.lineTo(goalX + goalW, frontY);
           hypeFxCtx.stroke();
         }
-
         hypeFxCtx.strokeStyle = "#ffffff";
         hypeFxCtx.lineWidth = 6;
         hypeFxCtx.lineCap = "round";
@@ -1941,27 +3416,22 @@
         hypeFxCtx.restore();
 
         const startBallX = w * 0.22;
-        const startBallY = h * 0.44;
-        let ballX = startBallX;
-        let ballY = startBallY;
-        let ballRadius = 20;
-        let ballRot = 0;
+        const startBallY = h * (isShortLandscape ? 0.56 : 0.44);
+        let ballX = startBallX, ballY = startBallY, ballRadius = isShortLandscape ? 16 : 20, ballRot = 0;
 
         if (cycle < 0.65) {
           const p = cycle / 0.65;
           const easeOut = 1 - Math.pow(1 - p, 2.2);
           ballX = startBallX + (goalCenterX - startBallX) * easeOut;
-          const arcLift = Math.sin(p * Math.PI) * 34;
-          ballY = startBallY + (goalCenterY - startBallY) * easeOut - arcLift;
-          ballRadius = 22 - p * 4;
+          ballY = startBallY + (goalCenterY - startBallY) * easeOut - Math.sin(p * Math.PI) * (isShortLandscape ? 22 : 34);
+          ballRadius = (isShortLandscape ? 17 : 22) - p * 4;
           ballRot = p * Math.PI * 5;
         } else {
           const after = Math.min(1, (cycle - 0.65) / 0.7);
           ballX = goalCenterX + Math.sin(after * Math.PI * 3) * (10 * (1 - after));
           ballY = goalCenterY + Math.cos(after * Math.PI * 2) * (8 * (1 - after));
-          ballRadius = 18;
+          ballRadius = isShortLandscape ? 14 : 18;
           ballRot = 3.2 + after * 2;
-
           if (!goalBurstDone) {
             goalBurstDone = true;
             const colors = ["#facc15", "#38bdf8", "#fb923c", "#4ade80", "#f472b6"];
@@ -1969,37 +3439,25 @@
               const ang = (Math.PI * 2 * k) / 38;
               const spd = 80 + Math.random() * 170;
               goalBurstSparks.push({
-                x: goalCenterX,
-                y: goalCenterY,
-                vx: Math.cos(ang) * spd,
-                vy: Math.sin(ang) * spd - 40,
-                life: 0,
-                maxLife: 0.75 + Math.random() * 0.4,
-                size: 3 + Math.random() * 3,
-                color: colors[k % colors.length]
+                x: goalCenterX, y: goalCenterY,
+                vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 40,
+                life: 0, maxLife: 0.75 + Math.random() * 0.4,
+                size: 3 + Math.random() * 3, color: colors[k % colors.length]
               });
             }
           }
         }
-
-        if (cycle < 0.1) {
-          goalBurstDone = false;
-        }
-
+        if (cycle < 0.1) goalBurstDone = false;
         drawSoccerBall(hypeFxCtx, ballX, ballY, ballRadius, ballRot);
 
         for (let sIdx = goalBurstSparks.length - 1; sIdx >= 0; sIdx--) {
           const sp = goalBurstSparks[sIdx];
           sp.life += dt;
-          if (sp.life >= sp.maxLife) {
-            goalBurstSparks.splice(sIdx, 1);
-            continue;
-          }
+          if (sp.life >= sp.maxLife) { goalBurstSparks.splice(sIdx, 1); continue; }
           sp.vy += 150 * dt;
           sp.x += sp.vx * dt;
           sp.y += sp.vy * dt;
           const a = Math.max(0, 1 - sp.life / sp.maxLife);
-
           hypeFxCtx.save();
           hypeFxCtx.globalAlpha = a;
           hypeFxCtx.fillStyle = sp.color;
@@ -2015,59 +3473,33 @@
       function startHypeAnimation() {
         stopHypeAnimation();
         resizeHypeCanvas();
-
         hypeModeCurrent = hypeMoodEl?.value || "prematch";
-        hypeElapsed = 0;
-
         if (hypeFsBadgeEl) {
           hypeFsBadgeEl.textContent = hypeModeCurrent === "goal"
             ? "⚽ GOLAZO · ESULTANZA IN RETE"
             : "🎆 FUOCHI D'ARTIFICIO · PRE-MATCH";
         }
-
-        if (hypeModeCurrent === "goal") {
-          initGoalScene();
-        } else {
-          initPrematchFireworks();
-        }
-
+        if (hypeModeCurrent === "goal") initGoalScene(); else initPrematchFireworks();
         hypeLastTime = performance.now();
 
         function frame(now) {
-          if (!hypeScreenEl || hypeScreenEl.classList.contains("hidden")) {
-            hypeRaf = null;
-            return;
-          }
+          if (!hypeScreenEl || hypeScreenEl.classList.contains("hidden")) { hypeRaf = null; return; }
           const dt = Math.min(Math.max((now - hypeLastTime) / 1000, 0.001), 0.05);
           hypeLastTime = now;
-          hypeElapsed += dt;
-
           const w = window.innerWidth || 390;
           const h = window.innerHeight || 844;
-
           if (hypeFxCtx) {
             hypeFxCtx.clearRect(0, 0, w, h);
-            if (hypeModeCurrent === "goal") {
-              renderGoalFrame(dt, w, h);
-            } else {
-              renderPrematchFrame(dt, w, h);
-            }
+            if (hypeModeCurrent === "goal") renderGoalFrame(dt, w, h); else renderPrematchFrame(dt, w, h);
           }
-
           hypeRaf = requestAnimationFrame(frame);
         }
-
         hypeRaf = requestAnimationFrame(frame);
       }
 
       function stopHypeAnimation() {
-        if (hypeRaf) {
-          cancelAnimationFrame(hypeRaf);
-          hypeRaf = null;
-        }
-        if (hypeFxCtx && hypeFxCanvas) {
-          hypeFxCtx.clearRect(0, 0, window.innerWidth || 390, window.innerHeight || 844);
-        }
+        if (hypeRaf) { cancelAnimationFrame(hypeRaf); hypeRaf = null; }
+        if (hypeFxCtx && hypeFxCanvas) hypeFxCtx.clearRect(0, 0, window.innerWidth || 390, window.innerHeight || 844);
       }
 
       function openHypeOverlay() {
@@ -2084,7 +3516,6 @@
 
       document.getElementById("btn-launch-hype-screen")?.addEventListener("click", openHypeOverlay);
       document.getElementById("btn-replay-hype")?.addEventListener("click", startHypeAnimation);
-
       document.getElementById("btn-close-hype-screen")?.addEventListener("click", () => {
         hypeScreenEl?.classList.add("hidden");
         document.body.style.overflow = "";
@@ -2092,9 +3523,7 @@
       });
 
       window.addEventListener("resize", () => {
-        if (hypeScreenEl && !hypeScreenEl.classList.contains("hidden")) {
-          resizeHypeCanvas();
-        }
+        if (hypeScreenEl && !hypeScreenEl.classList.contains("hidden")) resizeHypeCanvas();
       });
     })();
   </script>
