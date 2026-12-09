@@ -61,6 +61,10 @@
       padding-bottom: calc(92px + env(safe-area-inset-bottom));
     }
 
+    .hidden {
+      display: none !important;
+    }
+
     /* Elementi riservati ai 2 Admin autenticati */
     body:not(.is-admin-authenticated) .admin-only {
       display: none !important;
@@ -727,6 +731,100 @@
     }
 
     /* =========================================================
+       PLAYER TWITCH RESPONSIVE & FULLSCREEN STABILE
+       ========================================================= */
+    .twitch-embed-wrap {
+      position: relative;
+      margin-top: 10px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: 220px;
+      background: #050d1c;
+    }
+
+    .twitch-embed-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .twitch-embed-wrap.is-fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 2500;
+      margin: 0;
+      width: 100dvw;
+      height: 100dvh;
+      max-width: none;
+      aspect-ratio: auto;
+      border: 0;
+      border-radius: 0;
+      background: #000000;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+
+    .btn-exit-fullscreen {
+      display: none;
+      position: fixed;
+      top: calc(10px + env(safe-area-inset-top));
+      right: calc(12px + env(safe-area-inset-right));
+      z-index: 2600;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      background: rgba(5, 13, 28, 0.85);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .twitch-embed-wrap.is-fullscreen .btn-exit-fullscreen {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .hub-live-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .hub-live-actions.is-player-open #btn-hub-tifo {
+      grid-column: 1 / -1;
+    }
+
+    body.player-lock {
+      overflow: hidden !important;
+      touch-action: none;
+    }
+
+    @media (orientation: landscape) and (max-height: 540px) {
+      .app-shell {
+        max-width: 720px;
+      }
+      .top-bar-inner {
+        padding: 6px 14px;
+      }
+      .bottom-dock {
+        bottom: 4px;
+        padding: 4px;
+      }
+      .twitch-embed-wrap:not(.is-fullscreen) {
+        min-height: 300px;
+      }
+    }
+
+    /* =========================================================
        SEZIONE CANALI UFFICIALI (TWITCH, TIKTOK + DISCORD LARGO)
        ========================================================= */
     .social-grid {
@@ -1154,7 +1252,7 @@
       <div class="admin-edit-inner">
         <span><strong>Admin · Hub OFF DUTY DADS</strong></span>
         <div class="admin-edit-actions">
-          <button type="button" id="btn-open-banner-admin" style="background:#38bdf8;color:#082f49;">Banner Live</button>
+          <button type="button" id="btn-open-banner-admin" style="background:#38bdf8;color:#082f49;">Banner &amp; Player</button>
           <button type="button" id="btn-save-hub-online" style="background:#22c55e;color:#052e16;">Salva Hub</button>
           <button type="button" id="btn-hub-logout" style="background:#ef4444;color:#fff;">Esci</button>
         </div>
@@ -1514,100 +1612,51 @@
         </details>
       </div>
     </section>
-    <!-- BOX DINAMICO MATCH IN DIRETTA ORA -->
-    <section id="box-match-in-diretta" class="section-block hidden" aria-label="Match in Diretta Ora">
+
+    <!-- BOX DINAMICO MATCH / PLAYER TWITCH (LIVE, VOD, CLIP) -->
+    <section id="box-match-in-diretta" class="section-block hidden" aria-label="Diretta e Replay Twitch">
       <div class="section-head">
-        <h2 class="section-title">Match in Diretta Ora</h2>
-        <span class="section-count" style="background:rgba(239,68,68,0.2);border-color:rgba(239,68,68,0.6);color:#fca5a5;">LIVE</span>
+        <h2 class="section-title">Diretta &amp; Replay Twitch</h2>
+        <span id="hub-lm-badge" class="section-count" style="background:rgba(239,68,68,0.2);border-color:rgba(239,68,68,0.6);color:#fca5a5;">LIVE</span>
       </div>
 
       <article class="event-card" data-status="active">
         <div class="event-card-top">
           <span class="status-badge badge-active">
             <span class="status-dot dot-green" aria-hidden="true"></span>
-            <span id="hub-lm-stage">Girone 08 · Scontro diretto</span>
+            <span id="hub-lm-stage">Canale Ufficiale Twitch</span>
           </span>
-          <span class="platform-tag">TWITCH LIVE</span>
+          <span class="platform-tag">TWITCH</span>
         </div>
 
         <h3 id="hub-lm-scoreline" class="event-title" style="text-align:center;font-size:1.15rem;margin-top:6px;">
-          PLAYER A &nbsp; 0 - 0 &nbsp; PLAYER B
+          OFF DUTY DADS STREAMING
         </h3>
 
-        <div id="hub-twitch-embed-wrap" class="hidden" style="margin-top:10px;border-radius:12px;overflow:hidden;border:1px solid rgba(192,132,252,0.4);aspect-ratio:16/9;background:#050d1c;">
+        <div id="hub-twitch-embed-wrap" class="twitch-embed-wrap hidden">
+          <button type="button" id="btn-exit-hub-fullscreen" class="btn-exit-fullscreen">✕ Esci</button>
           <iframe
             id="hub-twitch-iframe"
             src=""
-            width="100%"
-            height="100%"
+            allow="autoplay; fullscreen; picture-in-picture"
             allowfullscreen
-            style="border:0;display:block;"
             title="Player Twitch OFF DUTY DADS"
           ></iframe>
         </div>
 
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
+        <div id="hub-live-actions" class="hub-live-actions">
           <button type="button" id="btn-toggle-hub-twitch" class="event-cta cta-soon">
-            <span>▶ Player Live</span>
+            <span>▶ Apri Player</span>
           </button>
-          <a href="fan-zone.html#tifo-live" class="event-cta cta-primary">
+          <button type="button" id="btn-expand-hub-twitch" class="event-cta cta-muted hidden">
+            <span>⛶ Schermo intero</span>
+          </button>
+          <a href="fan-zone.html#tifo-live" id="btn-hub-tifo" class="event-cta cta-primary">
             <span>🔥 Tifo Live</span>
           </a>
         </div>
       </article>
     </section>
-
-    <script>
-      (() => {
-        const LIVE_MATCH_URL = "https://torneo-fifa-27-default-rtdb.europe-west1.firebasedatabase.app/live_match.json";
-        const boxEl = document.getElementById("box-match-in-diretta");
-        const stageEl = document.getElementById("hub-lm-stage");
-        const scoreEl = document.getElementById("hub-lm-scoreline");
-        const embedWrap = document.getElementById("hub-twitch-embed-wrap");
-        const iframeEl = document.getElementById("hub-twitch-iframe");
-        const toggleBtn = document.getElementById("btn-toggle-hub-twitch");
-
-        async function refreshHubLiveMatch() {
-          try {
-            const res = await fetch(LIVE_MATCH_URL, { cache: "no-store" });
-            if (!res.ok) return;
-            const data = await res.json();
-            if (!data || !data.isLive) {
-              boxEl?.classList.add("hidden");
-              return;
-            }
-            boxEl?.classList.remove("hidden");
-            if (stageEl) stageEl.textContent = data.stage || "Match in Diretta";
-            if (scoreEl) {
-              const a = data.playerA || "PLAYER A";
-              const b = data.playerB || "PLAYER B";
-              const sa = data.scoreA ?? 0;
-              const sb = data.scoreB ?? 0;
-              scoreEl.textContent = `${a}   ${sa} - ${sb}   ${b}`;
-            }
-          } catch (_) {}
-        }
-
-        toggleBtn?.addEventListener("click", () => {
-          if (!embedWrap || !iframeEl) return;
-          const willOpen = embedWrap.classList.contains("hidden");
-          embedWrap.classList.toggle("hidden", !willOpen);
-          if (willOpen) {
-            const parentHost = window.location.hostname || "localhost";
-            iframeEl.src = `https://player.twitch.tv/?channel=offdutydadsstreaming&parent=${encodeURIComponent(parentHost)}`;
-            toggleBtn.querySelector("span").textContent = "■ Chiudi Player";
-          } else {
-            iframeEl.src = "";
-            toggleBtn.querySelector("span").textContent = "▶ Player Live";
-          }
-        });
-
-        refreshHubLiveMatch();
-        setInterval(() => {
-          if (!document.hidden) refreshHubLiveMatch();
-        }, 5000);
-      })();
-    </script>
 
     <!-- 6. FOOTER PULITO CREDIBILITA' & SPONSOR -->
     <footer class="app-footer" aria-label="Informazioni legali e contatti">
@@ -1704,12 +1753,12 @@
     </div>
   </div>
 
-  <!-- BOTTOM SHEET 3: CONFIGURAZIONE BANNER LIVE (SOLO ADMIN) -->
-  <div id="admin-banner-sheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Gestione Banner Avviso">
+  <!-- BOTTOM SHEET 3: CONFIGURAZIONE BANNER & PLAYER TWITCH (SOLO ADMIN) -->
+  <div id="admin-banner-sheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Gestione Banner e Player Twitch">
     <div class="sheet-panel">
       <div class="sheet-handle" aria-hidden="true"></div>
       <div class="sheet-header">
-        <h3 class="sheet-title">Gestione Banner Avviso / Live</h3>
+        <h3 class="sheet-title">Gestione Banner &amp; Player</h3>
         <button type="button" class="sheet-close" data-close-sheet="admin-banner-sheet">Chiudi ✕</button>
       </div>
 
@@ -1737,6 +1786,23 @@
         </select>
       </div>
 
+      <hr style="border:0;border-top:1px solid rgba(56,189,248,0.2);margin:14px 0;">
+
+      <label class="admin-toggle-row">
+        <span>Mostra box Player anche senza match live</span>
+        <input type="checkbox" id="admin-player-force" style="width:20px;height:20px;" />
+      </label>
+
+      <div class="admin-field-group">
+        <label for="admin-player-url">Link Twitch da riprodurre (Live, VOD o Clip)</label>
+        <input
+          type="url"
+          id="admin-player-url"
+          class="admin-input"
+          placeholder="https://www.twitch.tv/offdutydadsstreaming o /videos/123456"
+        />
+      </div>
+
       <button type="button" id="btn-apply-banner-admin" class="event-cta cta-primary">
         Applica e Salva Online
       </button>
@@ -1752,6 +1818,7 @@
     (() => {
       const DB_URL = "https://torneo-fifa-27-default-rtdb.europe-west1.firebasedatabase.app";
       const HUB_STATE_ENDPOINT = `${DB_URL}/hub_state.json`;
+      const LIVE_MATCH_URL = `${DB_URL}/live_match.json`;
 
       function isAdminActive() {
         return Boolean(window.__isTorneoAdmin === true || window.__isAdminAuthenticated === true);
@@ -1770,6 +1837,10 @@
           next_community: "soon",
           live_nights: "soon",
           archive: "closed"
+        },
+        player: {
+          forceShow: false,
+          mediaUrl: "https://www.twitch.tv/offdutydadsstreaming"
         }
       };
 
@@ -1778,6 +1849,18 @@
         soon:   { label: "In arrivo",             badgeClass: "badge-soon",   dotClass: "dot-yellow" },
         closed: { label: "Conclusi",              badgeClass: "badge-closed", dotClass: "dot-gray" }
       };
+
+      // Riferimenti Player Twitch
+      const boxEl = document.getElementById("box-match-in-diretta");
+      const stageEl = document.getElementById("hub-lm-stage");
+      const scoreEl = document.getElementById("hub-lm-scoreline");
+      const embedWrap = document.getElementById("hub-twitch-embed-wrap");
+      const iframeEl = document.getElementById("hub-twitch-iframe");
+      const actionsWrap = document.getElementById("hub-live-actions");
+      const toggleBtn = document.getElementById("btn-toggle-hub-twitch");
+      const expandBtn = document.getElementById("btn-expand-hub-twitch");
+      const exitFsBtn = document.getElementById("btn-exit-hub-fullscreen");
+      let lastMatchData = null;
 
       // =========================================================
       // 1. TOAST NOTIFICHE
@@ -1870,7 +1953,6 @@
             await navigator.share(shareData);
             return;
           } catch (_) {
-            // Utente ha annullato la condivisione
             return;
           }
         }
@@ -1887,7 +1969,7 @@
       // 4. FILTRO EVENTI + AGGIORNAMENTO STATI CARD
       // =========================================================
       const filterButtons = document.querySelectorAll(".filter-pill");
-      const eventCards = document.querySelectorAll(".event-card");
+      const eventCards = document.querySelectorAll("#events-list .event-card");
       const counterEl = document.getElementById("events-counter");
       let currentFilter = "all";
 
@@ -1940,7 +2022,6 @@
         });
       });
 
-      // Cambio stato evento da parte degli Admin
       document.querySelectorAll(".admin-status-select").forEach((sel) => {
         sel.addEventListener("change", () => {
           if (!isAdminActive()) return;
@@ -1955,13 +2036,99 @@
       });
 
       // =========================================================
-      // 5. BANNER LIVE + SALVATAGGIO / LETTURA FIREBASE
+      // 5. PLAYER TWITCH (LIVE, VOD, CLIP + FULLSCREEN STABILE)
+      // =========================================================
+      function buildTwitchEmbedUrl(rawInput) {
+        const input = (rawInput || "offdutydadsstreaming").trim();
+        const parent = encodeURIComponent(window.location.hostname || "localhost");
+
+        // 1. Registrazione / VOD (es. twitch.tv/videos/123456789)
+        const vodMatch = input.match(/twitch\.tv\/videos\/(\d+)/i);
+        if (vodMatch) {
+          return `https://player.twitch.tv/?video=v${vodMatch[1]}&parent=${parent}&autoplay=true`;
+        }
+
+        // 2. Clip (es. clips.twitch.tv/Slug oppure twitch.tv/canale/clip/Slug)
+        const clipMatch = input.match(/(?:clips\.twitch\.tv\/|\/clip\/)([A-Za-z0-9_-]+)/i);
+        if (clipMatch) {
+          return `https://clips.twitch.tv/embed?clip=${encodeURIComponent(clipMatch[1])}&parent=${parent}&autoplay=true`;
+        }
+
+        // 3. Canale Live (es. twitch.tv/offdutydadsstreaming oppure solo nome canale)
+        const channelMatch = input.match(/twitch\.tv\/([A-Za-z0-9_]+)/i);
+        const channel = channelMatch ? channelMatch[1] : input.replace(/^@/, "");
+        return `https://player.twitch.tv/?channel=${encodeURIComponent(channel)}&parent=${parent}&autoplay=true`;
+      }
+
+      function updateLiveBoxVisibility() {
+        const isMatchLive = Boolean(lastMatchData && lastMatchData.isLive);
+        const shouldShow = isMatchLive || Boolean(hubState.player?.forceShow);
+        boxEl?.classList.toggle("hidden", !shouldShow);
+
+        if (isMatchLive) {
+          if (stageEl) stageEl.textContent = lastMatchData.stage || "Match in Diretta";
+          if (scoreEl) {
+            scoreEl.textContent = `${lastMatchData.playerA || "PLAYER A"}   ${lastMatchData.scoreA ?? 0} - ${lastMatchData.scoreB ?? 0}   ${lastMatchData.playerB || "PLAYER B"}`;
+          }
+        } else if (shouldShow) {
+          if (stageEl) stageEl.textContent = "Streaming & Replay";
+          if (scoreEl) scoreEl.textContent = "OFF DUTY DADS STREAMING";
+        }
+      }
+
+      async function refreshHubLiveMatch() {
+        try {
+          const res = await fetch(LIVE_MATCH_URL, { cache: "no-store" });
+          if (res.ok) lastMatchData = await res.json();
+        } catch (_) {}
+        updateLiveBoxVisibility();
+      }
+
+      function setPlayerFullscreen(enable) {
+        if (!embedWrap) return;
+        embedWrap.classList.toggle("is-fullscreen", enable);
+        document.body.classList.toggle("player-lock", enable);
+        if (enable && embedWrap.requestFullscreen) {
+          embedWrap.requestFullscreen().catch(() => {});
+        } else if (!enable && document.fullscreenElement) {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+
+      toggleBtn?.addEventListener("click", () => {
+        if (!embedWrap || !iframeEl) return;
+        const willOpen = embedWrap.classList.contains("hidden");
+        embedWrap.classList.toggle("hidden", !willOpen);
+        expandBtn?.classList.toggle("hidden", !willOpen);
+        actionsWrap?.classList.toggle("is-player-open", willOpen);
+
+        if (willOpen) {
+          iframeEl.src = buildTwitchEmbedUrl(hubState.player?.mediaUrl);
+          toggleBtn.querySelector("span").textContent = "■ Chiudi Player";
+        } else {
+          setPlayerFullscreen(false);
+          iframeEl.src = "";
+          toggleBtn.querySelector("span").textContent = "▶ Apri Player";
+        }
+      });
+
+      expandBtn?.addEventListener("click", () => setPlayerFullscreen(true));
+      exitFsBtn?.addEventListener("click", () => setPlayerFullscreen(false));
+
+      document.addEventListener("fullscreenchange", () => {
+        if (!document.fullscreenElement && embedWrap?.classList.contains("is-fullscreen")) {
+          embedWrap.classList.remove("is-fullscreen");
+          document.body.classList.remove("player-lock");
+        }
+      });
+
+      // =========================================================
+      // 6. BANNER LIVE + SALVATAGGIO / LETTURA FIREBASE
       // =========================================================
       const bannerEl = document.getElementById("live-alert-banner");
       const bannerTextEl = document.getElementById("live-alert-text");
 
       function renderHubState() {
-        // Banner
         const b = hubState.banner || {};
         if (bannerEl) {
           bannerEl.classList.toggle("is-hidden", !b.enabled);
@@ -1982,7 +2149,6 @@
           bannerTextEl.textContent = b.text;
         }
 
-        // Stati delle card eventi
         const st = hubState.statuses || {};
         eventCards.forEach((card) => {
           const id = card.dataset.eventId;
@@ -1991,6 +2157,7 @@
           }
         });
         applyFilter(currentFilter);
+        updateLiveBoxVisibility();
       }
 
       async function saveHubStateOnline() {
@@ -2032,19 +2199,26 @@
           if (data && typeof data === "object") {
             if (data.banner) hubState.banner = { ...hubState.banner, ...data.banner };
             if (data.statuses) hubState.statuses = { ...hubState.statuses, ...data.statuses };
+            if (data.player) hubState.player = { ...hubState.player, ...data.player };
             renderHubState();
           }
         })
         .catch(() => {});
 
       renderHubState();
+      refreshHubLiveMatch();
+      setInterval(() => {
+        if (!document.hidden) refreshHubLiveMatch();
+      }, 5000);
 
-      // Gestione pannello Admin del Banner
+      // Gestione pannello Admin del Banner & Player
       document.getElementById("btn-open-banner-admin")?.addEventListener("click", () => {
         document.getElementById("admin-banner-enabled").checked = Boolean(hubState.banner.enabled);
         document.getElementById("admin-banner-text").value = hubState.banner.text || "";
         document.getElementById("admin-banner-url").value = hubState.banner.url || "";
         document.getElementById("admin-banner-theme").value = hubState.banner.theme || "purple";
+        document.getElementById("admin-player-force").checked = Boolean(hubState.player?.forceShow);
+        document.getElementById("admin-player-url").value = hubState.player?.mediaUrl || "https://www.twitch.tv/offdutydadsstreaming";
         toggleSheet("admin-banner-sheet", true);
       });
 
@@ -2055,6 +2229,13 @@
           url: document.getElementById("admin-banner-url").value.trim(),
           theme: document.getElementById("admin-banner-theme").value
         };
+        hubState.player = {
+          forceShow: document.getElementById("admin-player-force").checked,
+          mediaUrl: document.getElementById("admin-player-url").value.trim() || "https://www.twitch.tv/offdutydadsstreaming"
+        };
+        if (embedWrap && iframeEl && !embedWrap.classList.contains("hidden")) {
+          iframeEl.src = buildTwitchEmbedUrl(hubState.player.mediaUrl);
+        }
         renderHubState();
         toggleSheet("admin-banner-sheet", false);
         await saveHubStateOnline();
@@ -2072,7 +2253,7 @@
       });
 
       // =========================================================
-      // 6. EVIDENZIAZIONE ATTIVA SULLA BARRA IN BASSO
+      // 7. EVIDENZIAZIONE ATTIVA SULLA BARRA IN BASSO
       // =========================================================
       const dockHome = document.querySelector('[data-dock="home"]');
       const dockEventi = document.querySelector('[data-dock="eventi"]');
