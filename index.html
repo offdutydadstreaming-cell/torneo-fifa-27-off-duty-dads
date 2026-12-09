@@ -817,6 +817,10 @@
       grid-template-columns: 1fr;
     }
 
+    .hub-live-actions.span-third > :nth-child(3) {
+      grid-column: 1 / -1;
+    }
+
     .hub-live-actions.is-player-open .full-span-when-open {
       grid-column: 1 / -1;
     }
@@ -1223,12 +1227,13 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
       padding: 10px 12px;
       border-radius: 10px;
       background: rgba(15, 38, 72, 0.85);
       border: 1px solid rgba(56, 189, 248, 0.3);
       margin-bottom: 12px;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 800;
     }
 
@@ -1359,7 +1364,7 @@
       </div>
     </section>
 
-    <!-- 2B. PLAYER PROMO / SPOT / MEDIA UNIVERSALE (SEMPRE PRESENTE, CHIUSO A TENDINA) -->
+    <!-- 2B. PLAYER PROMO / SPOT / MEDIA UNIVERSALE (SEMPRE PRESENTE, GESTIBILE DA ADMIN) -->
     <section id="box-promo-player" class="section-block" aria-label="In Evidenza e Player Media">
       <article class="event-card promo-card">
         <div class="event-card-top">
@@ -1391,7 +1396,7 @@
             id="btn-promo-link"
             target="_blank"
             rel="noopener noreferrer"
-            class="event-cta cta-primary full-span-when-open hidden"
+            class="event-cta cta-primary hidden"
           >
             <span>Scopri di più ↗</span>
           </a>
@@ -1869,7 +1874,7 @@
       </div>
 
       <button type="button" id="btn-apply-banner-admin" class="event-cta cta-primary">
-        Applica e Salva Online
+        Applica e Salva Online per Tutti
       </button>
     </div>
   </div>
@@ -1882,6 +1887,20 @@
         <h3 class="sheet-title">Regia Spot / Player in Evidenza</h3>
         <button type="button" class="sheet-close" data-close-sheet="admin-promo-sheet">Chiudi ✕</button>
       </div>
+
+      <div class="admin-field-group">
+        <label for="admin-promo-mode">Stato tendina Spot / Player</label>
+        <select id="admin-promo-mode" class="admin-select">
+          <option value="modifiable">Modificabile (parte chiuso)</option>
+          <option value="open">Aperto</option>
+          <option value="closed">Chiuso</option>
+        </select>
+      </div>
+
+      <label class="admin-toggle-row">
+        <span>Consenti agli utenti di aprire/chiudere la tendina</span>
+        <input type="checkbox" id="admin-promo-allow-toggle" checked style="width:20px;height:20px;" />
+      </label>
 
       <div class="admin-field-group">
         <label for="admin-promo-badge">Etichetta in alto (es. SPOT · SPONSOR / LIVE)</label>
@@ -1902,7 +1921,7 @@
           placeholder="https://www.twitch.tv/offdutydadsstreaming oppure ./spot.mp4"
         />
         <span class="admin-hint">
-          Accetta: link Twitch (live, VOD, clip), YouTube (video, live, Shorts), file video/immagine sul tuo sito (es. <code>./spot.mp4</code>) o qualsiasi link incorporabile.
+          Accetta: link Twitch (live, VOD, clip), YouTube (video, live, Shorts), file video/immagine sul tuo sito (es. <code>./spot.mp4</code>) o link incorporabile.
         </span>
       </div>
 
@@ -1910,7 +1929,7 @@
         <label for="admin-promo-file">Oppure carica Immagine / GIF dal dispositivo (max 450 KB)</label>
         <input type="file" id="admin-promo-file" accept="image/*,video/*" class="admin-input" />
         <span class="admin-hint">
-          Immagini/GIF ≤ 450 KB vengono salvate direttamente su Firebase. Per video <code>.mp4</code> caricali nella cartella del sito e scrivi <code>./nomefile.mp4</code> sopra.
+          Immagini/GIF ≤ 450 KB vengono salvate su Firebase. Per video <code>.mp4</code> caricali nella cartella del sito e scrivi <code>./nomefile.mp4</code> sopra.
         </span>
       </div>
 
@@ -1920,7 +1939,7 @@
       </div>
 
       <button type="button" id="btn-apply-promo-admin" class="event-cta cta-primary">
-        Salva Spot / Player Online
+        Salva Spot / Player Online per Tutti
       </button>
     </div>
   </div>
@@ -1962,7 +1981,9 @@
           badge: "IN EVIDENZA · SPOT",
           title: "Video & Dirette in Evidenza",
           mediaUrl: "https://www.twitch.tv/offdutydadsstreaming",
-          ctaUrl: ""
+          ctaUrl: "",
+          displayMode: "modifiable", // "modifiable" | "open" | "closed"
+          allowUserToggle: true
         }
       };
 
@@ -1983,6 +2004,7 @@
       const expandBtn = document.getElementById("btn-expand-hub-twitch");
       const exitFsBtn = document.getElementById("btn-exit-hub-fullscreen");
       let lastMatchData = null;
+      let currentLiveMountedUrl = "";
 
       // Riferimenti Player Promo / Spot Universale (sotto la Hero)
       const promoBadgeEl = document.getElementById("promo-badge-text");
@@ -1995,6 +2017,10 @@
       const promoExpandBtn = document.getElementById("btn-expand-promo");
       const promoExitFsBtn = document.getElementById("btn-exit-promo-fullscreen");
       const promoLinkBtn = document.getElementById("btn-promo-link");
+
+      let promoUserOverride = null; // null = segui impostazione admin; true/false = scelta utente
+      let lastPromoPolicyKey = "";
+      let currentPromoMountedKey = "";
 
       // =========================================================
       // 1. TOAST NOTIFICHE
@@ -2022,6 +2048,13 @@
       // =========================================================
       // 2. GESTIONE BOTTOM SHEETS (TEAM, INSTALLA, ADMIN BANNER, SPOT)
       // =========================================================
+      function isAnyAdminSheetOpen() {
+        return Boolean(
+          document.getElementById("admin-banner-sheet")?.classList.contains("is-open") ||
+          document.getElementById("admin-promo-sheet")?.classList.contains("is-open")
+        );
+      }
+
       function toggleSheet(sheetId, open) {
         const el = document.getElementById(sheetId);
         if (!el) return;
@@ -2172,68 +2205,65 @@
       // =========================================================
       // 5. MOTORE MEDIA UNIVERSALE + FULLSCREEN CONDIVISO
       // =========================================================
-      function buildTwitchEmbedUrl(rawInput) {
+      function buildTwitchEmbedUrl(rawInput, autoMuted = false) {
         const input = (rawInput || "offdutydadsstreaming").trim();
         const parent = encodeURIComponent(window.location.hostname || "localhost");
+        const mutedParam = autoMuted ? "&muted=true" : "";
 
         const vodMatch = input.match(/twitch\.tv\/videos\/(\d+)/i);
         if (vodMatch) {
-          return `https://player.twitch.tv/?video=v${vodMatch[1]}&parent=${parent}&autoplay=true`;
+          return `https://player.twitch.tv/?video=v${vodMatch[1]}&parent=${parent}&autoplay=true${mutedParam}`;
         }
 
         const clipMatch = input.match(/(?:clips\.twitch\.tv\/|\/clip\/)([A-Za-z0-9_-]+)/i);
         if (clipMatch) {
-          return `https://clips.twitch.tv/embed?clip=${encodeURIComponent(clipMatch[1])}&parent=${parent}&autoplay=true`;
+          return `https://clips.twitch.tv/embed?clip=${encodeURIComponent(clipMatch[1])}&parent=${parent}&autoplay=true${mutedParam}`;
         }
 
         const channelMatch = input.match(/twitch\.tv\/([A-Za-z0-9_]+)/i);
         const channel = channelMatch ? channelMatch[1] : input.replace(/^@/, "");
-        return `https://player.twitch.tv/?channel=${encodeURIComponent(channel)}&parent=${parent}&autoplay=true`;
+        return `https://player.twitch.tv/?channel=${encodeURIComponent(channel)}&parent=${parent}&autoplay=true${mutedParam}`;
       }
 
-      function detectMediaDescriptor(rawUrl) {
+      function detectMediaDescriptor(rawUrl, autoMuted = false) {
         const input = (rawUrl || "").trim();
         if (!input) return { type: "none", tag: "VUOTO", src: "" };
 
-        // Immagine Data URL o estensione immagine
         if (/^data:image\//i.test(input) || /\.(png|jpe?g|gif|webp|avif|svg)(\?.*)?$/i.test(input)) {
           return { type: "image", tag: "IMMAGINE", src: input };
         }
 
-        // Video Data URL o file video diretto (.mp4, .webm, .ogg, .mov, .m4v)
         if (/^data:video\//i.test(input) || /\.(mp4|webm|ogg|mov|m4v)(\?.*)?$/i.test(input)) {
           return { type: "video", tag: "VIDEO", src: input };
         }
 
-        // Twitch (Live, VOD, Clip)
         if (/twitch\.tv/i.test(input)) {
           const isVod = /\/videos\/\d+/i.test(input);
           const isClip = /(?:clips\.twitch\.tv\/|\/clip\/)/i.test(input);
           return {
             type: "iframe",
             tag: isVod ? "TWITCH VOD" : (isClip ? "TWITCH CLIP" : "TWITCH LIVE"),
-            src: buildTwitchEmbedUrl(input)
+            src: buildTwitchEmbedUrl(input, autoMuted)
           };
         }
 
-        // YouTube (Watch, Short, Live, youtu.be, Embed)
         const ytMatch = input.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|live\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i);
         if (ytMatch) {
+          const muteQ = autoMuted ? "&mute=1" : "";
           return {
             type: "iframe",
             tag: "YOUTUBE",
-            src: `https://www.youtube-nocookie.com/embed/${ytMatch[1]}?autoplay=1&rel=0&playsinline=1`
+            src: `https://www.youtube-nocookie.com/embed/${ytMatch[1]}?autoplay=1&rel=0&playsinline=1${muteQ}`
           };
         }
 
-        // URL generico (fallback iframe)
         return { type: "iframe", tag: "WEB", src: input };
       }
 
-      function mountUniversalMedia(slotEl, rawUrl, ctaUrl) {
+      function mountUniversalMedia(slotEl, rawUrl, ctaUrl, autoOpened = false) {
         if (!slotEl) return;
         slotEl.innerHTML = "";
-        const info = detectMediaDescriptor(rawUrl);
+        const info = detectMediaDescriptor(rawUrl, autoOpened);
 
         if (info.type === "video") {
           const v = document.createElement("video");
@@ -2242,6 +2272,7 @@
           v.autoplay = true;
           v.playsInline = true;
           v.loop = true;
+          if (autoOpened) v.muted = true;
           slotEl.appendChild(v);
         } else if (info.type === "image") {
           const img = document.createElement("img");
@@ -2287,11 +2318,34 @@
       });
 
       // =========================================================
-      // 5A. PLAYER PROMO / SPOT UNIVERSALE (SEMPRE VISIBILE, A TENDINA)
+      // 5A. PLAYER PROMO / SPOT UNIVERSALE (CONTROLLO TENDINA DA ADMIN)
       // =========================================================
+      function updatePromoActionsGrid() {
+        if (!promoActions) return;
+        const visibleButtons = [promoToggleBtn, promoExpandBtn, promoLinkBtn].filter(
+          (b) => b && !b.classList.contains("hidden")
+        );
+        promoActions.classList.toggle("hidden", visibleButtons.length === 0);
+        promoActions.classList.toggle("single-col", visibleButtons.length === 1);
+        promoActions.classList.toggle("span-third", visibleButtons.length === 3);
+      }
+
       function renderPromoCardMeta() {
         const p = hubState.promoPlayer || {};
+        const mode = p.displayMode || "modifiable";
+        const canUserToggle = mode === "modifiable" ? true : Boolean(p.allowUserToggle);
+        const defaultOpen = mode === "open";
+        const policyKey = `${mode}|${canUserToggle}`;
+
+        // Se un admin cambia modalità o permessi da remoto, rispetta subito il nuovo comando
+        if (policyKey !== lastPromoPolicyKey) {
+          promoUserOverride = null;
+          lastPromoPolicyKey = policyKey;
+        }
+
+        const isOpen = canUserToggle && promoUserOverride !== null ? promoUserOverride : defaultOpen;
         const info = detectMediaDescriptor(p.mediaUrl);
+
         if (promoBadgeEl) promoBadgeEl.textContent = p.badge || "IN EVIDENZA · SPOT";
         if (promoTitleEl) promoTitleEl.textContent = p.title || "Video & Dirette in Evidenza";
         if (promoSourceTagEl) promoSourceTagEl.textContent = info.tag;
@@ -2301,32 +2355,42 @@
           promoLinkBtn.classList.toggle("hidden", !hasCta);
           if (hasCta) promoLinkBtn.href = p.ctaUrl.trim();
         }
-        updatePromoActionsGrid();
-      }
 
-      function updatePromoActionsGrid() {
-        if (!promoActions || !promoWrap) return;
-        const isOpen = !promoWrap.classList.contains("hidden");
-        const hasCta = Boolean(promoLinkBtn && !promoLinkBtn.classList.contains("hidden"));
-        promoActions.classList.toggle("is-player-open", isOpen);
-        promoActions.classList.toggle("single-col", !isOpen && !hasCta);
+        if (promoToggleBtn) {
+          promoToggleBtn.classList.toggle("hidden", !canUserToggle);
+          promoToggleBtn.querySelector("span").textContent = isOpen ? "■ Chiudi Player" : "▶ Apri Player";
+        }
+
+        if (promoWrap) promoWrap.classList.toggle("hidden", !isOpen);
+        if (promoExpandBtn) promoExpandBtn.classList.toggle("hidden", !isOpen);
+
+        const mediaKey = `${p.mediaUrl || ""}|${p.ctaUrl || ""}`;
+        if (isOpen) {
+          if (currentPromoMountedKey !== mediaKey) {
+            const autoOpened = promoUserOverride === null && defaultOpen;
+            mountUniversalMedia(promoSlot, p.mediaUrl, p.ctaUrl, autoOpened);
+            currentPromoMountedKey = mediaKey;
+          }
+        } else {
+          if (currentPromoMountedKey !== "") {
+            setContainerFullscreen(promoWrap, false);
+            if (promoSlot) promoSlot.innerHTML = "";
+            currentPromoMountedKey = "";
+          }
+        }
+
+        updatePromoActionsGrid();
       }
 
       promoToggleBtn?.addEventListener("click", () => {
-        if (!promoWrap || !promoSlot) return;
-        const willOpen = promoWrap.classList.contains("hidden");
-        promoWrap.classList.toggle("hidden", !willOpen);
-        promoExpandBtn?.classList.toggle("hidden", !willOpen);
-        updatePromoActionsGrid();
+        const p = hubState.promoPlayer || {};
+        const mode = p.displayMode || "modifiable";
+        const canUserToggle = mode === "modifiable" ? true : Boolean(p.allowUserToggle);
+        if (!canUserToggle) return;
 
-        if (willOpen) {
-          mountUniversalMedia(promoSlot, hubState.promoPlayer?.mediaUrl, hubState.promoPlayer?.ctaUrl);
-          promoToggleBtn.querySelector("span").textContent = "■ Chiudi Player";
-        } else {
-          setContainerFullscreen(promoWrap, false);
-          promoSlot.innerHTML = "";
-          promoToggleBtn.querySelector("span").textContent = "▶ Apri Player";
-        }
+        const currentlyOpen = Boolean(promoWrap && !promoWrap.classList.contains("hidden"));
+        promoUserOverride = !currentlyOpen;
+        renderPromoCardMeta();
       });
 
       promoExpandBtn?.addEventListener("click", () => setContainerFullscreen(promoWrap, true));
@@ -2349,11 +2413,20 @@
           if (stageEl) stageEl.textContent = "Streaming & Replay";
           if (scoreEl) scoreEl.textContent = "OFF DUTY DADS STREAMING";
         }
+
+        // Se il player in basso è già aperto e un admin cambia link da remoto, aggiorna il video
+        if (embedWrap && iframeEl && !embedWrap.classList.contains("hidden")) {
+          const targetUrl = hubState.player?.mediaUrl || "https://www.twitch.tv/offdutydadsstreaming";
+          if (currentLiveMountedUrl !== targetUrl) {
+            iframeEl.src = buildTwitchEmbedUrl(targetUrl);
+            currentLiveMountedUrl = targetUrl;
+          }
+        }
       }
 
       async function refreshHubLiveMatch() {
         try {
-          const res = await fetch(LIVE_MATCH_URL, { cache: "no-store" });
+          const res = await fetch(`${LIVE_MATCH_URL}?_t=${Date.now()}`, { cache: "no-store" });
           if (res.ok) lastMatchData = await res.json();
         } catch (_) {}
         updateLiveBoxVisibility();
@@ -2367,11 +2440,14 @@
         actionsWrap?.classList.toggle("is-player-open", willOpen);
 
         if (willOpen) {
-          iframeEl.src = buildTwitchEmbedUrl(hubState.player?.mediaUrl);
+          const targetUrl = hubState.player?.mediaUrl || "https://www.twitch.tv/offdutydadsstreaming";
+          iframeEl.src = buildTwitchEmbedUrl(targetUrl);
+          currentLiveMountedUrl = targetUrl;
           toggleBtn.querySelector("span").textContent = "■ Chiudi Player";
         } else {
           setContainerFullscreen(embedWrap, false);
           iframeEl.src = "";
+          currentLiveMountedUrl = "";
           toggleBtn.querySelector("span").textContent = "▶ Apri Player";
         }
       });
@@ -2380,7 +2456,7 @@
       exitFsBtn?.addEventListener("click", () => setContainerFullscreen(embedWrap, false));
 
       // =========================================================
-      // 6. BANNER LIVE + SPOT + SALVATAGGIO / LETTURA FIREBASE
+      // 6. SINCRONIZZAZIONE REALTIME HUB_STATE SU FIREBASE
       // =========================================================
       const bannerEl = document.getElementById("live-alert-banner");
       const bannerTextEl = document.getElementById("live-alert-text");
@@ -2418,12 +2494,30 @@
         updateLiveBoxVisibility();
       }
 
-      async function saveHubStateOnline() {
-        if (!isAdminActive()) return;
+      async function fetchHubState() {
+        try {
+          const res = await fetch(`${HUB_STATE_ENDPOINT}?_t=${Date.now()}`, { cache: "no-store" });
+          if (!res.ok) return false;
+          const data = await res.json();
+          if (data && typeof data === "object") {
+            if (data.banner) hubState.banner = { ...hubState.banner, ...data.banner };
+            if (data.statuses) hubState.statuses = { ...hubState.statuses, ...data.statuses };
+            if (data.player) hubState.player = { ...hubState.player, ...data.player };
+            if (data.promoPlayer) hubState.promoPlayer = { ...hubState.promoPlayer, ...data.promoPlayer };
+            renderHubState();
+            return true;
+          }
+        } catch (_) {}
+        return false;
+      }
+
+      // PATCH aggiorna su Firebase solo la sezione modificata, evitando di sovrascrivere il lavoro dell'altro Admin
+      async function saveHubPatchOnline(patchPayload, successMsg = "Salvato online per tutti!") {
+        if (!isAdminActive()) return false;
         const token = window.getAdminAuthToken ? await window.getAdminAuthToken() : "";
         if (!token) {
           showToast("Sessione Admin non valida. Effettua di nuovo il login.");
-          return;
+          return false;
         }
 
         const saveBtn = document.getElementById("btn-save-hub-online");
@@ -2433,15 +2527,18 @@
         }
 
         try {
+          const bodyWithTs = { ...patchPayload, updatedAt: new Date().toISOString() };
           const res = await fetch(`${HUB_STATE_ENDPOINT}?auth=${encodeURIComponent(token)}`, {
-            method: "PUT",
+            method: "PATCH",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(hubState)
+            body: JSON.stringify(bodyWithTs)
           });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          showToast("Hub salvato online su Firebase!");
+          showToast(successMsg);
+          return true;
         } catch (err) {
           showToast("Errore salvataggio Firebase: " + err.message);
+          return false;
         } finally {
           if (saveBtn) {
             saveBtn.disabled = false;
@@ -2450,32 +2547,62 @@
         }
       }
 
-      // Carica lo stato salvato da Firebase all'apertura
-      fetch(HUB_STATE_ENDPOINT, { cache: "no-store" })
-        .then((r) => (r.ok ? r.json() : null))
-        .then((data) => {
-          if (data && typeof data === "object") {
-            if (data.banner) hubState.banner = { ...hubState.banner, ...data.banner };
-            if (data.statuses) hubState.statuses = { ...hubState.statuses, ...data.statuses };
-            if (data.player) hubState.player = { ...hubState.player, ...data.player };
-            if (data.promoPlayer) hubState.promoPlayer = { ...hubState.promoPlayer, ...data.promoPlayer };
-            renderHubState();
-          }
-        })
-        .catch(() => {});
-
       renderHubState();
+      fetchHubState();
       refreshHubLiveMatch();
+
+      // Polling automatico su tutti i dispositivi (utenti + entrambi gli Admin)
       setInterval(() => {
-        if (!document.hidden) refreshHubLiveMatch();
+        if (!document.hidden) {
+          refreshHubLiveMatch();
+        }
       }, 5000);
 
-      // Pannello Admin: Spot / Player Universale
+      setInterval(() => {
+        if (!document.hidden && !isAnyAdminSheetOpen()) {
+          fetchHubState();
+        }
+      }, 10000);
+
+      // Ri-sincronizza subito quando l'utente riapre l'app dal background sul telefono
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && !isAnyAdminSheetOpen()) {
+          fetchHubState();
+          refreshHubLiveMatch();
+        }
+      });
+
+      // =========================================================
+      // 6A. PANNELLO ADMIN: SPOT / PLAYER UNIVERSALE
+      // =========================================================
+      const promoModeSelect = document.getElementById("admin-promo-mode");
+      const promoAllowToggleChk = document.getElementById("admin-promo-allow-toggle");
       const promoFileInput = document.getElementById("admin-promo-file");
       const promoUrlInput = document.getElementById("admin-promo-url");
 
-      document.getElementById("btn-open-promo-admin")?.addEventListener("click", () => {
+      promoModeSelect?.addEventListener("change", () => {
+        if (!promoAllowToggleChk) return;
+        if (promoModeSelect.value === "modifiable") {
+          promoAllowToggleChk.checked = true;
+        }
+      });
+
+      promoAllowToggleChk?.addEventListener("change", () => {
+        if (!promoModeSelect) return;
+        if (!promoAllowToggleChk.checked && promoModeSelect.value === "modifiable") {
+          promoModeSelect.value = "closed";
+        }
+      });
+
+      document.getElementById("btn-open-promo-admin")?.addEventListener("click", async () => {
+        await fetchHubState();
         const p = hubState.promoPlayer || {};
+        if (promoModeSelect) promoModeSelect.value = p.displayMode || "modifiable";
+        if (promoAllowToggleChk) {
+          promoAllowToggleChk.checked = (p.displayMode || "modifiable") === "modifiable"
+            ? true
+            : Boolean(p.allowUserToggle);
+        }
         document.getElementById("admin-promo-badge").value = p.badge || "IN EVIDENZA · SPOT";
         document.getElementById("admin-promo-title").value = p.title || "Video & Dirette in Evidenza";
         if (promoUrlInput) promoUrlInput.value = p.mediaUrl || "";
@@ -2501,29 +2628,35 @@
         reader.onload = () => {
           if (typeof reader.result === "string" && promoUrlInput) {
             promoUrlInput.value = reader.result;
-            showToast("File caricato. Premi 'Salva Spot / Player Online' per pubblicarlo.");
+            showToast("File caricato. Premi 'Salva Spot / Player Online per Tutti'.");
           }
         };
         reader.readAsDataURL(file);
       });
 
       document.getElementById("btn-apply-promo-admin")?.addEventListener("click", async () => {
+        const mode = promoModeSelect?.value || "modifiable";
+        const allowToggle = mode === "modifiable" ? true : Boolean(promoAllowToggleChk?.checked);
+
         hubState.promoPlayer = {
           badge: document.getElementById("admin-promo-badge").value.trim() || "IN EVIDENZA · SPOT",
           title: document.getElementById("admin-promo-title").value.trim() || "Video & Dirette in Evidenza",
           mediaUrl: (promoUrlInput?.value || "").trim() || "https://www.twitch.tv/offdutydadsstreaming",
-          ctaUrl: document.getElementById("admin-promo-cta-url").value.trim()
+          ctaUrl: document.getElementById("admin-promo-cta-url").value.trim(),
+          displayMode: mode,
+          allowUserToggle: allowToggle
         };
-        if (promoWrap && promoSlot && !promoWrap.classList.contains("hidden")) {
-          mountUniversalMedia(promoSlot, hubState.promoPlayer.mediaUrl, hubState.promoPlayer.ctaUrl);
-        }
+        promoUserOverride = null;
         renderHubState();
         toggleSheet("admin-promo-sheet", false);
-        await saveHubStateOnline();
+        await saveHubPatchOnline({ promoPlayer: hubState.promoPlayer }, "Spot / Player salvato online per tutti!");
       });
 
-      // Pannello Admin: Banner & Match Live
-      document.getElementById("btn-open-banner-admin")?.addEventListener("click", () => {
+      // =========================================================
+      // 6B. PANNELLO ADMIN: BANNER & MATCH LIVE
+      // =========================================================
+      document.getElementById("btn-open-banner-admin")?.addEventListener("click", async () => {
+        await fetchHubState();
         document.getElementById("admin-banner-enabled").checked = Boolean(hubState.banner.enabled);
         document.getElementById("admin-banner-text").value = hubState.banner.text || "";
         document.getElementById("admin-banner-url").value = hubState.banner.url || "";
@@ -2544,15 +2677,25 @@
           forceShow: document.getElementById("admin-player-force").checked,
           mediaUrl: document.getElementById("admin-player-url").value.trim() || "https://www.twitch.tv/offdutydadsstreaming"
         };
-        if (embedWrap && iframeEl && !embedWrap.classList.contains("hidden")) {
-          iframeEl.src = buildTwitchEmbedUrl(hubState.player.mediaUrl);
-        }
         renderHubState();
         toggleSheet("admin-banner-sheet", false);
-        await saveHubStateOnline();
+        await saveHubPatchOnline(
+          { banner: hubState.banner, player: hubState.player },
+          "Banner e Player Live salvati online per tutti!"
+        );
       });
 
-      document.getElementById("btn-save-hub-online")?.addEventListener("click", saveHubStateOnline);
+      document.getElementById("btn-save-hub-online")?.addEventListener("click", async () => {
+        await saveHubPatchOnline(
+          {
+            banner: hubState.banner,
+            statuses: hubState.statuses,
+            player: hubState.player,
+            promoPlayer: hubState.promoPlayer
+          },
+          "Hub completo salvato online per tutti!"
+        );
+      });
 
       document.getElementById("btn-hub-logout")?.addEventListener("click", async () => {
         try {
