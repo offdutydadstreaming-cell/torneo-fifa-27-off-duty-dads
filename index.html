@@ -588,6 +588,11 @@
       background: rgba(11, 21, 38, 0.78);
     }
 
+    .event-card.promo-card {
+      border-color: rgba(250, 204, 21, 0.48);
+      background: linear-gradient(155deg, rgba(28, 22, 12, 0.92), rgba(8, 18, 38, 0.96));
+    }
+
     .event-card-top {
       display: flex;
       align-items: center;
@@ -731,7 +736,7 @@
     }
 
     /* =========================================================
-       PLAYER TWITCH RESPONSIVE & FULLSCREEN STABILE
+       PLAYER MEDIA / TWITCH RESPONSIVE & FULLSCREEN STABILE
        ========================================================= */
     .twitch-embed-wrap {
       position: relative;
@@ -745,13 +750,22 @@
       background: #050d1c;
     }
 
-    .twitch-embed-wrap iframe {
+    .twitch-embed-wrap iframe,
+    .twitch-embed-wrap video,
+    .twitch-embed-wrap img,
+    .media-slot {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       border: 0;
       display: block;
+    }
+
+    .twitch-embed-wrap video,
+    .twitch-embed-wrap img {
+      object-fit: contain;
+      background: #000000;
     }
 
     .twitch-embed-wrap.is-fullscreen {
@@ -799,7 +813,11 @@
       margin-top: 12px;
     }
 
-    .hub-live-actions.is-player-open #btn-hub-tifo {
+    .hub-live-actions.single-col {
+      grid-template-columns: 1fr;
+    }
+
+    .hub-live-actions.is-player-open .full-span-when-open {
       grid-column: 1 / -1;
     }
 
@@ -1054,7 +1072,7 @@
     }
 
     /* =========================================================
-       BOTTOM SHEETS (TEAM, INSTALLA APP, ADMIN BANNER)
+       BOTTOM SHEETS (TEAM, INSTALLA APP, ADMIN BANNER, SPOT)
        ========================================================= */
     .sheet-backdrop {
       position: fixed;
@@ -1183,6 +1201,12 @@
       color: #cbd5e1;
     }
 
+    .admin-hint {
+      font-size: 0.72rem;
+      color: #94a3b8;
+      line-height: 1.4;
+    }
+
     .admin-input,
     .admin-select {
       width: 100%;
@@ -1252,7 +1276,8 @@
       <div class="admin-edit-inner">
         <span><strong>Admin · Hub OFF DUTY DADS</strong></span>
         <div class="admin-edit-actions">
-          <button type="button" id="btn-open-banner-admin" style="background:#38bdf8;color:#082f49;">Banner &amp; Player</button>
+          <button type="button" id="btn-open-promo-admin" style="background:#facc15;color:#1c1204;">Spot / Player</button>
+          <button type="button" id="btn-open-banner-admin" style="background:#38bdf8;color:#082f49;">Banner &amp; Live</button>
           <button type="button" id="btn-save-hub-online" style="background:#22c55e;color:#052e16;">Salva Hub</button>
           <button type="button" id="btn-hub-logout" style="background:#ef4444;color:#fff;">Esci</button>
         </div>
@@ -1332,6 +1357,46 @@
           <span>Condividi</span>
         </button>
       </div>
+    </section>
+
+    <!-- 2B. PLAYER PROMO / SPOT / MEDIA UNIVERSALE (SEMPRE PRESENTE, CHIUSO A TENDINA) -->
+    <section id="box-promo-player" class="section-block" aria-label="In Evidenza e Player Media">
+      <article class="event-card promo-card">
+        <div class="event-card-top">
+          <span class="status-badge badge-soon">
+            <span class="status-dot dot-yellow" aria-hidden="true"></span>
+            <span id="promo-badge-text">IN EVIDENZA · SPOT</span>
+          </span>
+          <span id="promo-source-tag" class="platform-tag">PLAYER</span>
+        </div>
+
+        <h3 id="promo-title-text" class="event-title" style="margin-bottom:4px;">
+          Video &amp; Dirette in Evidenza
+        </h3>
+
+        <div id="promo-embed-wrap" class="twitch-embed-wrap hidden">
+          <button type="button" id="btn-exit-promo-fullscreen" class="btn-exit-fullscreen">✕ Esci</button>
+          <div id="promo-media-slot" class="media-slot"></div>
+        </div>
+
+        <div id="promo-actions" class="hub-live-actions single-col">
+          <button type="button" id="btn-toggle-promo" class="event-cta cta-soon">
+            <span>▶ Apri Player</span>
+          </button>
+          <button type="button" id="btn-expand-promo" class="event-cta cta-muted hidden">
+            <span>⛶ Schermo intero</span>
+          </button>
+          <a
+            href="#"
+            id="btn-promo-link"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="event-cta cta-primary full-span-when-open hidden"
+          >
+            <span>Scopri di più ↗</span>
+          </a>
+        </div>
+      </article>
     </section>
 
     <!-- 3. SEZIONE EVENTI CON I 3 PALLINI + CONTROLLO STATO ADMIN -->
@@ -1651,7 +1716,7 @@
           <button type="button" id="btn-expand-hub-twitch" class="event-cta cta-muted hidden">
             <span>⛶ Schermo intero</span>
           </button>
-          <a href="fan-zone.html#tifo-live" id="btn-hub-tifo" class="event-cta cta-primary">
+          <a href="fan-zone.html#tifo-live" id="btn-hub-tifo" class="event-cta cta-primary full-span-when-open">
             <span>🔥 Tifo Live</span>
           </a>
         </div>
@@ -1753,12 +1818,12 @@
     </div>
   </div>
 
-  <!-- BOTTOM SHEET 3: CONFIGURAZIONE BANNER & PLAYER TWITCH (SOLO ADMIN) -->
-  <div id="admin-banner-sheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Gestione Banner e Player Twitch">
+  <!-- BOTTOM SHEET 3: CONFIGURAZIONE BANNER & PLAYER LIVE IN BASSO (SOLO ADMIN) -->
+  <div id="admin-banner-sheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Gestione Banner e Player Live">
     <div class="sheet-panel">
       <div class="sheet-handle" aria-hidden="true"></div>
       <div class="sheet-header">
-        <h3 class="sheet-title">Gestione Banner &amp; Player</h3>
+        <h3 class="sheet-title">Gestione Banner &amp; Match Live</h3>
         <button type="button" class="sheet-close" data-close-sheet="admin-banner-sheet">Chiudi ✕</button>
       </div>
 
@@ -1789,12 +1854,12 @@
       <hr style="border:0;border-top:1px solid rgba(56,189,248,0.2);margin:14px 0;">
 
       <label class="admin-toggle-row">
-        <span>Mostra box Player anche senza match live</span>
+        <span>Mostra box Match Live anche senza partita attiva</span>
         <input type="checkbox" id="admin-player-force" style="width:20px;height:20px;" />
       </label>
 
       <div class="admin-field-group">
-        <label for="admin-player-url">Link Twitch da riprodurre (Live, VOD o Clip)</label>
+        <label for="admin-player-url">Link Twitch box Match Live (Live, VOD o Clip)</label>
         <input
           type="url"
           id="admin-player-url"
@@ -1805,6 +1870,57 @@
 
       <button type="button" id="btn-apply-banner-admin" class="event-cta cta-primary">
         Applica e Salva Online
+      </button>
+    </div>
+  </div>
+
+  <!-- BOTTOM SHEET 4: CONFIGURAZIONE PLAYER SPOT / PROMO UNIVERSALE (SOLO ADMIN) -->
+  <div id="admin-promo-sheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Gestione Spot e Player Universale">
+    <div class="sheet-panel">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h3 class="sheet-title">Regia Spot / Player in Evidenza</h3>
+        <button type="button" class="sheet-close" data-close-sheet="admin-promo-sheet">Chiudi ✕</button>
+      </div>
+
+      <div class="admin-field-group">
+        <label for="admin-promo-badge">Etichetta in alto (es. SPOT · SPONSOR / LIVE)</label>
+        <input type="text" id="admin-promo-badge" class="admin-input" placeholder="IN EVIDENZA · SPOT" />
+      </div>
+
+      <div class="admin-field-group">
+        <label for="admin-promo-title">Titolo del box</label>
+        <input type="text" id="admin-promo-title" class="admin-input" placeholder="Video & Dirette in Evidenza" />
+      </div>
+
+      <div class="admin-field-group">
+        <label for="admin-promo-url">URL Media (Twitch Live/VOD/Clip, YouTube, ./file.mp4, link diretto)</label>
+        <input
+          type="text"
+          id="admin-promo-url"
+          class="admin-input"
+          placeholder="https://www.twitch.tv/offdutydadsstreaming oppure ./spot.mp4"
+        />
+        <span class="admin-hint">
+          Accetta: link Twitch (live, VOD, clip), YouTube (video, live, Shorts), file video/immagine sul tuo sito (es. <code>./spot.mp4</code>) o qualsiasi link incorporabile.
+        </span>
+      </div>
+
+      <div class="admin-field-group">
+        <label for="admin-promo-file">Oppure carica Immagine / GIF dal dispositivo (max 450 KB)</label>
+        <input type="file" id="admin-promo-file" accept="image/*,video/*" class="admin-input" />
+        <span class="admin-hint">
+          Immagini/GIF ≤ 450 KB vengono salvate direttamente su Firebase. Per video <code>.mp4</code> caricali nella cartella del sito e scrivi <code>./nomefile.mp4</code> sopra.
+        </span>
+      </div>
+
+      <div class="admin-field-group">
+        <label for="admin-promo-cta-url">Link pulsante "Scopri di più" (opzionale, lascia vuoto per nasconderlo)</label>
+        <input type="url" id="admin-promo-cta-url" class="admin-input" placeholder="https://..." />
+      </div>
+
+      <button type="button" id="btn-apply-promo-admin" class="event-cta cta-primary">
+        Salva Spot / Player Online
       </button>
     </div>
   </div>
@@ -1841,6 +1957,12 @@
         player: {
           forceShow: false,
           mediaUrl: "https://www.twitch.tv/offdutydadsstreaming"
+        },
+        promoPlayer: {
+          badge: "IN EVIDENZA · SPOT",
+          title: "Video & Dirette in Evidenza",
+          mediaUrl: "https://www.twitch.tv/offdutydadsstreaming",
+          ctaUrl: ""
         }
       };
 
@@ -1850,7 +1972,7 @@
         closed: { label: "Conclusi",              badgeClass: "badge-closed", dotClass: "dot-gray" }
       };
 
-      // Riferimenti Player Twitch
+      // Riferimenti Player Match Live (in basso)
       const boxEl = document.getElementById("box-match-in-diretta");
       const stageEl = document.getElementById("hub-lm-stage");
       const scoreEl = document.getElementById("hub-lm-scoreline");
@@ -1861,6 +1983,18 @@
       const expandBtn = document.getElementById("btn-expand-hub-twitch");
       const exitFsBtn = document.getElementById("btn-exit-hub-fullscreen");
       let lastMatchData = null;
+
+      // Riferimenti Player Promo / Spot Universale (sotto la Hero)
+      const promoBadgeEl = document.getElementById("promo-badge-text");
+      const promoSourceTagEl = document.getElementById("promo-source-tag");
+      const promoTitleEl = document.getElementById("promo-title-text");
+      const promoWrap = document.getElementById("promo-embed-wrap");
+      const promoSlot = document.getElementById("promo-media-slot");
+      const promoActions = document.getElementById("promo-actions");
+      const promoToggleBtn = document.getElementById("btn-toggle-promo");
+      const promoExpandBtn = document.getElementById("btn-expand-promo");
+      const promoExitFsBtn = document.getElementById("btn-exit-promo-fullscreen");
+      const promoLinkBtn = document.getElementById("btn-promo-link");
 
       // =========================================================
       // 1. TOAST NOTIFICHE
@@ -1873,7 +2007,7 @@
         toastEl.textContent = message;
         toastEl.classList.add("show");
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3200);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3600);
       }
 
       document.querySelectorAll("[data-toast-msg]").forEach((el) => {
@@ -1886,7 +2020,7 @@
       });
 
       // =========================================================
-      // 2. GESTIONE BOTTOM SHEETS (TEAM, INSTALLA, ADMIN BANNER)
+      // 2. GESTIONE BOTTOM SHEETS (TEAM, INSTALLA, ADMIN BANNER, SPOT)
       // =========================================================
       function toggleSheet(sheetId, open) {
         const el = document.getElementById(sheetId);
@@ -2036,30 +2170,171 @@
       });
 
       // =========================================================
-      // 5. PLAYER TWITCH (LIVE, VOD, CLIP + FULLSCREEN STABILE)
+      // 5. MOTORE MEDIA UNIVERSALE + FULLSCREEN CONDIVISO
       // =========================================================
       function buildTwitchEmbedUrl(rawInput) {
         const input = (rawInput || "offdutydadsstreaming").trim();
         const parent = encodeURIComponent(window.location.hostname || "localhost");
 
-        // 1. Registrazione / VOD (es. twitch.tv/videos/123456789)
         const vodMatch = input.match(/twitch\.tv\/videos\/(\d+)/i);
         if (vodMatch) {
           return `https://player.twitch.tv/?video=v${vodMatch[1]}&parent=${parent}&autoplay=true`;
         }
 
-        // 2. Clip (es. clips.twitch.tv/Slug oppure twitch.tv/canale/clip/Slug)
         const clipMatch = input.match(/(?:clips\.twitch\.tv\/|\/clip\/)([A-Za-z0-9_-]+)/i);
         if (clipMatch) {
           return `https://clips.twitch.tv/embed?clip=${encodeURIComponent(clipMatch[1])}&parent=${parent}&autoplay=true`;
         }
 
-        // 3. Canale Live (es. twitch.tv/offdutydadsstreaming oppure solo nome canale)
         const channelMatch = input.match(/twitch\.tv\/([A-Za-z0-9_]+)/i);
         const channel = channelMatch ? channelMatch[1] : input.replace(/^@/, "");
         return `https://player.twitch.tv/?channel=${encodeURIComponent(channel)}&parent=${parent}&autoplay=true`;
       }
 
+      function detectMediaDescriptor(rawUrl) {
+        const input = (rawUrl || "").trim();
+        if (!input) return { type: "none", tag: "VUOTO", src: "" };
+
+        // Immagine Data URL o estensione immagine
+        if (/^data:image\//i.test(input) || /\.(png|jpe?g|gif|webp|avif|svg)(\?.*)?$/i.test(input)) {
+          return { type: "image", tag: "IMMAGINE", src: input };
+        }
+
+        // Video Data URL o file video diretto (.mp4, .webm, .ogg, .mov, .m4v)
+        if (/^data:video\//i.test(input) || /\.(mp4|webm|ogg|mov|m4v)(\?.*)?$/i.test(input)) {
+          return { type: "video", tag: "VIDEO", src: input };
+        }
+
+        // Twitch (Live, VOD, Clip)
+        if (/twitch\.tv/i.test(input)) {
+          const isVod = /\/videos\/\d+/i.test(input);
+          const isClip = /(?:clips\.twitch\.tv\/|\/clip\/)/i.test(input);
+          return {
+            type: "iframe",
+            tag: isVod ? "TWITCH VOD" : (isClip ? "TWITCH CLIP" : "TWITCH LIVE"),
+            src: buildTwitchEmbedUrl(input)
+          };
+        }
+
+        // YouTube (Watch, Short, Live, youtu.be, Embed)
+        const ytMatch = input.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|live\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i);
+        if (ytMatch) {
+          return {
+            type: "iframe",
+            tag: "YOUTUBE",
+            src: `https://www.youtube-nocookie.com/embed/${ytMatch[1]}?autoplay=1&rel=0&playsinline=1`
+          };
+        }
+
+        // URL generico (fallback iframe)
+        return { type: "iframe", tag: "WEB", src: input };
+      }
+
+      function mountUniversalMedia(slotEl, rawUrl, ctaUrl) {
+        if (!slotEl) return;
+        slotEl.innerHTML = "";
+        const info = detectMediaDescriptor(rawUrl);
+
+        if (info.type === "video") {
+          const v = document.createElement("video");
+          v.src = info.src;
+          v.controls = true;
+          v.autoplay = true;
+          v.playsInline = true;
+          v.loop = true;
+          slotEl.appendChild(v);
+        } else if (info.type === "image") {
+          const img = document.createElement("img");
+          img.src = info.src;
+          img.alt = hubState.promoPlayer?.title || "Contenuto in evidenza";
+          if (ctaUrl) {
+            const a = document.createElement("a");
+            a.href = ctaUrl;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            a.style.cssText = "position:absolute;inset:0;display:block;";
+            a.appendChild(img);
+            slotEl.appendChild(a);
+          } else {
+            slotEl.appendChild(img);
+          }
+        } else if (info.type === "iframe" && info.src) {
+          const f = document.createElement("iframe");
+          f.src = info.src;
+          f.allow = "autoplay; fullscreen; picture-in-picture; encrypted-media";
+          f.allowFullscreen = true;
+          f.title = hubState.promoPlayer?.title || "Player Media";
+          slotEl.appendChild(f);
+        }
+      }
+
+      function setContainerFullscreen(wrapEl, enable) {
+        if (!wrapEl) return;
+        wrapEl.classList.toggle("is-fullscreen", enable);
+        document.body.classList.toggle("player-lock", enable);
+        if (enable && wrapEl.requestFullscreen) {
+          wrapEl.requestFullscreen().catch(() => {});
+        } else if (!enable && document.fullscreenElement) {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+
+      document.addEventListener("fullscreenchange", () => {
+        if (!document.fullscreenElement) {
+          [embedWrap, promoWrap].forEach((w) => w?.classList.remove("is-fullscreen"));
+          document.body.classList.remove("player-lock");
+        }
+      });
+
+      // =========================================================
+      // 5A. PLAYER PROMO / SPOT UNIVERSALE (SEMPRE VISIBILE, A TENDINA)
+      // =========================================================
+      function renderPromoCardMeta() {
+        const p = hubState.promoPlayer || {};
+        const info = detectMediaDescriptor(p.mediaUrl);
+        if (promoBadgeEl) promoBadgeEl.textContent = p.badge || "IN EVIDENZA · SPOT";
+        if (promoTitleEl) promoTitleEl.textContent = p.title || "Video & Dirette in Evidenza";
+        if (promoSourceTagEl) promoSourceTagEl.textContent = info.tag;
+
+        const hasCta = Boolean(p.ctaUrl && p.ctaUrl.trim());
+        if (promoLinkBtn) {
+          promoLinkBtn.classList.toggle("hidden", !hasCta);
+          if (hasCta) promoLinkBtn.href = p.ctaUrl.trim();
+        }
+        updatePromoActionsGrid();
+      }
+
+      function updatePromoActionsGrid() {
+        if (!promoActions || !promoWrap) return;
+        const isOpen = !promoWrap.classList.contains("hidden");
+        const hasCta = Boolean(promoLinkBtn && !promoLinkBtn.classList.contains("hidden"));
+        promoActions.classList.toggle("is-player-open", isOpen);
+        promoActions.classList.toggle("single-col", !isOpen && !hasCta);
+      }
+
+      promoToggleBtn?.addEventListener("click", () => {
+        if (!promoWrap || !promoSlot) return;
+        const willOpen = promoWrap.classList.contains("hidden");
+        promoWrap.classList.toggle("hidden", !willOpen);
+        promoExpandBtn?.classList.toggle("hidden", !willOpen);
+        updatePromoActionsGrid();
+
+        if (willOpen) {
+          mountUniversalMedia(promoSlot, hubState.promoPlayer?.mediaUrl, hubState.promoPlayer?.ctaUrl);
+          promoToggleBtn.querySelector("span").textContent = "■ Chiudi Player";
+        } else {
+          setContainerFullscreen(promoWrap, false);
+          promoSlot.innerHTML = "";
+          promoToggleBtn.querySelector("span").textContent = "▶ Apri Player";
+        }
+      });
+
+      promoExpandBtn?.addEventListener("click", () => setContainerFullscreen(promoWrap, true));
+      promoExitFsBtn?.addEventListener("click", () => setContainerFullscreen(promoWrap, false));
+
+      // =========================================================
+      // 5B. PLAYER MATCH LIVE (IN BASSO)
+      // =========================================================
       function updateLiveBoxVisibility() {
         const isMatchLive = Boolean(lastMatchData && lastMatchData.isLive);
         const shouldShow = isMatchLive || Boolean(hubState.player?.forceShow);
@@ -2084,17 +2359,6 @@
         updateLiveBoxVisibility();
       }
 
-      function setPlayerFullscreen(enable) {
-        if (!embedWrap) return;
-        embedWrap.classList.toggle("is-fullscreen", enable);
-        document.body.classList.toggle("player-lock", enable);
-        if (enable && embedWrap.requestFullscreen) {
-          embedWrap.requestFullscreen().catch(() => {});
-        } else if (!enable && document.fullscreenElement) {
-          document.exitFullscreen().catch(() => {});
-        }
-      }
-
       toggleBtn?.addEventListener("click", () => {
         if (!embedWrap || !iframeEl) return;
         const willOpen = embedWrap.classList.contains("hidden");
@@ -2106,24 +2370,17 @@
           iframeEl.src = buildTwitchEmbedUrl(hubState.player?.mediaUrl);
           toggleBtn.querySelector("span").textContent = "■ Chiudi Player";
         } else {
-          setPlayerFullscreen(false);
+          setContainerFullscreen(embedWrap, false);
           iframeEl.src = "";
           toggleBtn.querySelector("span").textContent = "▶ Apri Player";
         }
       });
 
-      expandBtn?.addEventListener("click", () => setPlayerFullscreen(true));
-      exitFsBtn?.addEventListener("click", () => setPlayerFullscreen(false));
-
-      document.addEventListener("fullscreenchange", () => {
-        if (!document.fullscreenElement && embedWrap?.classList.contains("is-fullscreen")) {
-          embedWrap.classList.remove("is-fullscreen");
-          document.body.classList.remove("player-lock");
-        }
-      });
+      expandBtn?.addEventListener("click", () => setContainerFullscreen(embedWrap, true));
+      exitFsBtn?.addEventListener("click", () => setContainerFullscreen(embedWrap, false));
 
       // =========================================================
-      // 6. BANNER LIVE + SALVATAGGIO / LETTURA FIREBASE
+      // 6. BANNER LIVE + SPOT + SALVATAGGIO / LETTURA FIREBASE
       // =========================================================
       const bannerEl = document.getElementById("live-alert-banner");
       const bannerTextEl = document.getElementById("live-alert-text");
@@ -2157,6 +2414,7 @@
           }
         });
         applyFilter(currentFilter);
+        renderPromoCardMeta();
         updateLiveBoxVisibility();
       }
 
@@ -2200,6 +2458,7 @@
             if (data.banner) hubState.banner = { ...hubState.banner, ...data.banner };
             if (data.statuses) hubState.statuses = { ...hubState.statuses, ...data.statuses };
             if (data.player) hubState.player = { ...hubState.player, ...data.player };
+            if (data.promoPlayer) hubState.promoPlayer = { ...hubState.promoPlayer, ...data.promoPlayer };
             renderHubState();
           }
         })
@@ -2211,7 +2470,59 @@
         if (!document.hidden) refreshHubLiveMatch();
       }, 5000);
 
-      // Gestione pannello Admin del Banner & Player
+      // Pannello Admin: Spot / Player Universale
+      const promoFileInput = document.getElementById("admin-promo-file");
+      const promoUrlInput = document.getElementById("admin-promo-url");
+
+      document.getElementById("btn-open-promo-admin")?.addEventListener("click", () => {
+        const p = hubState.promoPlayer || {};
+        document.getElementById("admin-promo-badge").value = p.badge || "IN EVIDENZA · SPOT";
+        document.getElementById("admin-promo-title").value = p.title || "Video & Dirette in Evidenza";
+        if (promoUrlInput) promoUrlInput.value = p.mediaUrl || "";
+        if (promoFileInput) promoFileInput.value = "";
+        document.getElementById("admin-promo-cta-url").value = p.ctaUrl || "";
+        toggleSheet("admin-promo-sheet", true);
+      });
+
+      promoFileInput?.addEventListener("change", () => {
+        const file = promoFileInput.files?.[0];
+        if (!file) return;
+        if (file.type.startsWith("video/")) {
+          showToast("I video non possono essere salvati nel DB JSON: carica il file nella cartella del sito e scrivi ./" + file.name);
+          promoFileInput.value = "";
+          return;
+        }
+        if (file.size > 450 * 1024) {
+          showToast("File troppo grande (max 450 KB). Comprimilo oppure usa un link diretto.");
+          promoFileInput.value = "";
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (typeof reader.result === "string" && promoUrlInput) {
+            promoUrlInput.value = reader.result;
+            showToast("File caricato. Premi 'Salva Spot / Player Online' per pubblicarlo.");
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById("btn-apply-promo-admin")?.addEventListener("click", async () => {
+        hubState.promoPlayer = {
+          badge: document.getElementById("admin-promo-badge").value.trim() || "IN EVIDENZA · SPOT",
+          title: document.getElementById("admin-promo-title").value.trim() || "Video & Dirette in Evidenza",
+          mediaUrl: (promoUrlInput?.value || "").trim() || "https://www.twitch.tv/offdutydadsstreaming",
+          ctaUrl: document.getElementById("admin-promo-cta-url").value.trim()
+        };
+        if (promoWrap && promoSlot && !promoWrap.classList.contains("hidden")) {
+          mountUniversalMedia(promoSlot, hubState.promoPlayer.mediaUrl, hubState.promoPlayer.ctaUrl);
+        }
+        renderHubState();
+        toggleSheet("admin-promo-sheet", false);
+        await saveHubStateOnline();
+      });
+
+      // Pannello Admin: Banner & Match Live
       document.getElementById("btn-open-banner-admin")?.addEventListener("click", () => {
         document.getElementById("admin-banner-enabled").checked = Boolean(hubState.banner.enabled);
         document.getElementById("admin-banner-text").value = hubState.banner.text || "";
