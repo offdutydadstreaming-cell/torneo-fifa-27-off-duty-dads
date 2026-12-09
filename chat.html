@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Chat Community · OFF DUTY DADS</title>
+
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body.chat-page {
+      height: 100dvh;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding-bottom: calc(86px + env(safe-area-inset-bottom));
+    }
+
+    .chat-main {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      max-width: var(--max-app-width);
+      margin: 0 auto;
+      padding: 10px 12px 4px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chat-frame-card {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      border-radius: var(--radius-card);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: #313338;
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    widgetbot {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+  </style>
+</head>
+<body class="chat-page">
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+  </div>
+
+  <!-- TOP BAR UNIFICATA -->
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <a href="index.html" class="brand-left">
+        <div class="brand-text">
+          <span class="brand-name">OFF DUTY DADS</span>
+          <span class="brand-sub">Community Chat</span>
+        </div>
+      </a>
+      <div class="top-right-actions">
+        <a href="index.html" class="back-hub-pill">← Home</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENITORE CHAT DISCORD -->
+  <main class="chat-main">
+    <div class="chat-frame-card">
+      <widgetbot
+        server="1578746108379922482"
+        channel="1579383545372217427"
+        width="100%"
+        height="100%"
+      ></widgetbot>
+    </div>
+  </main>
+
+  <!-- BARRA INFERIORE UNIFICATA (CHAT ATTIVA) -->
+  <nav class="bottom-dock" aria-label="Menu rapido app">
+    <a href="index.html" class="dock-btn">
+      <span class="dock-icon" aria-hidden="true">🏠</span>
+      <span>Home</span>
+    </a>
+    <a href="index.html#sezione-eventi" class="dock-btn">
+      <span class="dock-icon" aria-hidden="true">🏆</span>
+      <span>Eventi</span>
+    </a>
+    <a href="fan-zone.html" class="dock-btn">
+      <span class="dock-icon" aria-hidden="true">🔥</span>
+      <span>Fan Zone</span>
+    </a>
+    <a href="chat.html" class="dock-btn is-active" aria-current="page">
+      <span class="dock-icon" aria-hidden="true">💬</span>
+      <span>Chat</span>
+    </a>
+    <button type="button" class="dock-btn" id="btn-open-credits-sheet">
+      <span class="dock-icon" aria-hidden="true">👥</span>
+      <span>Team</span>
+    </button>
+  </nav>
+
+  <!-- BOTTOM SHEET TEAM -->
+  <div id="credits-sheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Team OFF DUTY DADS">
+    <div class="sheet-panel">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h3 class="sheet-title">Team · OFF DUTY DADS</h3>
+        <button type="button" class="sheet-close" data-close-sheet="credits-sheet">Chiudi ✕</button>
+      </div>
+      <p style="margin:0 0 12px;font-size:0.84rem;color:#cbd5e1;line-height:1.45;">
+        App e format ideati e sviluppati direttamente da <strong>Flavio &amp; Donato</strong> per tutta la community.
+      </p>
+      <div class="founder-card">
+        <div class="founder-name">Flavio Barattucci</div>
+        <div class="founder-links">
+          <a href="https://www.twitch.tv/flaviojustchill" target="_blank" rel="noopener noreferrer">Twitch ↗</a>
+          <a href="https://www.instagram.com/flaviobarattucci/" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+          <a href="https://www.tiktok.com/@flaviojustchilling" target="_blank" rel="noopener noreferrer">TikTok ↗</a>
+        </div>
+      </div>
+      <div class="founder-card">
+        <div class="founder-name">Donato Ciavattella</div>
+        <div class="founder-links">
+          <a href="https://www.twitch.tv/xmizuma" target="_blank" rel="noopener noreferrer">Twitch ↗</a>
+          <a href="https://www.instagram.com/xmizuma/" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+          <a href="https://www.tiktok.com/@xmizuma" target="_blank" rel="noopener noreferrer">TikTok ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@widgetbot/html-embed"></script>
+  <script>
+    (() => {
+      const sheet = document.getElementById("credits-sheet");
+      const openBtn = document.getElementById("btn-open-credits-sheet");
+      const closeBtn = sheet?.querySelector("[data-close-sheet]");
+
+      const setSheet = (open) => sheet?.classList.toggle("is-open", open);
+
+      openBtn?.addEventListener("click", () => setSheet(true));
+      closeBtn?.addEventListener("click", () => setSheet(false));
+      sheet?.addEventListener("click", (e) => {
+        if (e.target === sheet) setSheet(false);
+      });
+    })();
+  </script>
+</body>
+</html>

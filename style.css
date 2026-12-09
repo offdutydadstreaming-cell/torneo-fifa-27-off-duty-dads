@@ -1491,7 +1491,8 @@ table.form-sheet thead th {
   max-width: calc(var(--max-app-width) - 24px);
   z-index: 200;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   gap: 4px;
   padding: 7px;
   border-radius: 18px;
@@ -1508,15 +1509,16 @@ table.form-sheet thead th {
   align-items: center;
   justify-content: center;
   gap: 3px;
-  padding: 7px 4px;
+  padding: 7px 2px;
   border-radius: 12px;
   border: none;
   background: transparent;
   color: var(--text-muted);
   text-decoration: none;
   font-family: inherit;
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   font-weight: 800;
+  white-space: nowrap;
   cursor: pointer;
   transition: background 0.2s ease, color 0.2s ease;
 }
